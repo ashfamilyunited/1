@@ -1,0 +1,8 @@
+{
+  "ad": "FamilyUnited",
+  "state": "0000",
+  "discord": "",
+  "github": { "kullanici": "", "depo": "" },
+  "duyuru": { "aktif": false, "metin": "Acil duyuru metni" },
+  "diller": [ { "kod": "tr", "ad": "Türkçe" }, { "kod": "en", "ad": "English" } ]
+}

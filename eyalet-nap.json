@@ -1,0 +1,94 @@
+{
+ "kurallar": [
+  "Örnek kural: NAP üyelerine saldırı yok"
+ ],
+ "tesisler": [
+  {
+   "ad": "Tesis 1",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 2",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 3",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 4",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 5",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 6",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 7",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 8",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 9",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 10",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 11",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Tesis 12",
+   "sahip": "-",
+   "kilit": false
+  }
+ ],
+ "kale": [
+  {
+   "ad": "Güneş Kalesi",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Taret 1",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Taret 2",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Taret 3",
+   "sahip": "-",
+   "kilit": false
+  },
+  {
+   "ad": "Taret 4",
+   "sahip": "-",
+   "kilit": false
+  }
+ ]
+}

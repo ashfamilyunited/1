@@ -1,0 +1,4 @@
+{ "gruplar": [
+ { "ad": "Lejyon 1", "oyuncular": [ { "ad": "Örnek1", "guc": "100M" } ] },
+ { "ad": "Lejyon 2", "oyuncular": [ { "ad": "Örnek2", "guc": "80M" } ] },
+ { "ad": "Yedek", "oyuncular": [ { "ad": "Örnek3", "guc": "60M" } ] } ] }

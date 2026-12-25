@@ -1,0 +1,13 @@
+KURULUM
+1. Zip'i bilgisayarda açın.
+2. GitHub'da yeni bir Public depo oluşturun.
+3. "Add file > Upload files" ile klasörün İÇİNDEKİ her şeyi sürükleyip bırakın, "Commit changes".
+4. Gizli dosya .nojekyll görünmüyorsa: "Add file > Create new file", adı .nojekyll, kaydedin.
+5. Settings > Pages > Deploy from a branch > main > /(root) > Save.
+6. veri/ayarlar.json içine GitHub kullanıcı adı ve depo adını yazın (kalem simgesi).
+
+GÜNCELLEME
+- Veriler: veri/ klasöründeki .json dosyaları. Tarih biçimi 2027-01-31, saatler UTC.
+- Yeni araç: .html dosyasını araclar/ klasörüne yükleyin (en geç 10 dk içinde görünür).
+- Yeni ittifak: veri/ittifaklar.json'a satır ekleyin, veri/KOD/ altına iki dosyayı kopyalayın.
+- Yeni dil: diller/xx.json ekleyin ve ayarlar.json "diller" listesine yazın.

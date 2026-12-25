@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<body><div class="kart"><b>Hızlandırma toplamı (dakika → gün)</b><p><input id="dk" type="number" min="0" inputmode="numeric"></p><div class="sayac" id="s"></div></div>
+<script>
+const i=document.getElementById('dk');
+function h(){document.getElementById('s').textContent=((+i.value||0)/1440).toFixed(2)+' gün';try{localStorage.setItem('portal_dk',i.value)}catch{}}
+try{i.value=localStorage.getItem('portal_dk')||''}catch{}
+i.oninput=h;h();
+new ResizeObserver(()=>parent.postMessage({tur:'boy',boy:document.body.offsetHeight+20},location.origin)).observe(document.body);
+</script>
