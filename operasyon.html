@@ -28,6 +28,7 @@ textarea{width:100%;min-height:90px}
 .sm small{display:flex;gap:8px;align-items:center;color:var(--soluk)}.sm small b{color:var(--acik)}.sm p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .sm small button{margin-inline-start:auto;min-height:28px;padding:0 8px;background:transparent;border:0;color:#f87171}
 .sm a.cev{display:inline-block;padding:6px 0 2px;font-size:.8rem;color:var(--buz)}
+.sm p.ceviri{border-top:1px dashed var(--cizgi);padding-top:4px;margin-top:4px;color:var(--acik)}
 .yaz{display:flex;gap:8px;padding:4px 4px 8px}.yaz input{flex:1;min-width:0}#sohbetAd{width:100%;margin-bottom:8px}
 .bolumler button.yeni::after{content:' ●';color:#f87171}
 .ortakNot{color:var(--soluk);margin-top:0}
@@ -379,6 +380,23 @@ async function sohbetOku(kod, adet) {
   return r.json();
 }
 const cihazDili = () => { const d = navigator.language; return d.startsWith('zh') ? (/TW|HK|Hant/.test(d) ? 'zh-TW' : 'zh-CN') : d.slice(0, 2); };   // okuyanın dili
+const ceviriler = new Map();
+/* Çeviri mesajın altında görünür. Ücretsiz Google uç noktası cevap vermezse bağlantı Google Çeviri'yi açar. */
+async function cevirMesaj(e, x, c, hedef) {
+  if (c.dataset.disari) return;            // ikinci dokunuş: bağlantı normal açılır
+  e.preventDefault();
+  if (c.dataset.bekliyor) return;
+  c.dataset.bekliyor = 1; c.textContent = '🌐 Çevriliyor...';
+  try {
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${cihazDili()}&dt=t&q=${encodeURIComponent(x.metin)}`);
+    if (!r.ok) throw 0;
+    const m = (await r.json())[0].map(p => p[0]).join('');
+    if (!m) throw 0;
+    ceviriler.set(x.id, m); hedef.textContent = m; hedef.hidden = false; c.hidden = true;
+    sonCizilen = ''; sohbetYenile().catch(() => {});   // liste bu arada yenilendiyse çeviri yine görünsün
+  } catch { c.dataset.disari = 1; c.textContent = "🌐 Google Çeviri'de aç"; }
+  delete c.dataset.bekliyor;
+}
 function sohbetCiz(l) {
   const imza = odaKodu() + l.map(x => x.id).join();
   if (imza === sonCizilen) return;
@@ -396,7 +414,9 @@ function sohbetCiz(l) {
     p.textContent = x.metin; p.className = 'hammetin';
     const c = yeni('a'); c.textContent = '🌐 Çevir'; c.className = 'cev'; c.target = '_blank'; c.rel = 'noopener noreferrer';
     c.href = `https://translate.google.com/?sl=auto&tl=${cihazDili()}&op=translate&text=${encodeURIComponent(x.metin)}`;
-    d.append(u, p, c); return d;
+    const s2 = yeni('p'); s2.className = 'hammetin ceviri'; s2.hidden = !ceviriler.has(x.id); s2.textContent = ceviriler.get(x.id) || ''; c.hidden = !s2.hidden;
+    c.onclick = e => cevirMesaj(e, x, c, s2);
+    d.append(u, p, s2, c); return d;
   }) : [Object.assign(yeni('p'), {className: 'ipucu', textContent: 'Henüz mesaj yok. İlk mesajı siz yazın.'})]));
   if (altta) kutu.scrollTop = kutu.scrollHeight;
 }

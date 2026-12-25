@@ -17,6 +17,8 @@ Mesaj silinsin mi?|Delete this message?
 Silinemedi.|Could not delete.
 Önce oyundaki adınızı yazın.|First write your in-game name.
 🌐 Çevir|🌐 Translate
+🌐 Çevriliyor...|🌐 Translating...
+🌐 Google Çeviri'de aç|🌐 Open in Google Translate
 📜 Kurallar|📜 Rules
 Kurallar|Rules
 İttifak kuralları|Alliance rules
@@ -543,7 +545,7 @@ function c(s) {
 let dil = 'tr';
 const cevir = s => dil === 'tr' || !s ? s : String(s).split('\n').map(c).join('\n');
 function metin(n) {
-  if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName) || n.parentNode?.className === 'hammetin') return;   // sohbet mesajları olduğu gibi kalır
+  if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName) || n.parentNode?.classList?.contains('hammetin')) return;   // sohbet mesajları olduğu gibi kalır
   if (n.nodeValue !== n.__cv) n.__tr = n.nodeValue;   // yeni yazı geldi: aslını sakla
   const y = cevir(n.__tr); n.__cv = y; if (n.nodeValue !== y) n.nodeValue = y;
 }
