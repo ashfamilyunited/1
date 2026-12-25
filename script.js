@@ -80,13 +80,13 @@ function say() {
 /* araclar/ klasörünü GitHub'dan tarar; 10 dk saklar */
 async function araclar() {
   let liste = ['ornek-hesaplayici.html'];
-  const c = hafiza.al('araclar2'), g = ayar.github || {};
+  const c = hafiza.al('araclar3'), g = ayar.github || {};
   if (c && Date.now() - c.z < 6e5) liste = c.liste;
   else if (g.kullanici && g.depo) try {
     const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.kullanici)}/${encodeURIComponent(g.depo)}/contents`);
     if (!r.ok) throw Error(r.status);
-    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html','404.html'].includes(n));
-    hafiza.yaz('araclar2', {z: Date.now(), liste});
+    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html','404.html','yonetim.html'].includes(n) && !n.includes('('));
+    hafiza.yaz('araclar3', {z: Date.now(), liste});
   } catch { liste = c?.liste || liste; }
   const kutu = $('#araclar div');
   for (const ad of liste) {
@@ -121,7 +121,7 @@ addEventListener('error', e => {
 async function basla() {
   ayar = await oku('veri/ayarlar.json') || {};
   const liste = (await oku('veri/ittifaklar.json'))?.ittifaklar || [{id:'TUR', etiket:'TUR'}];
-  const diller = ayar.diller || [{kod:'tr', ad:'Türkçe'}];
+  const diller = [{kod:'tr', ad:'Türkçe'}, {kod:'en', ad:'English'}, {kod:'ru', ad:'Русский'}, {kod:'ar', ad:'العربية'}];  // yeni dil buraya
   $('#dil').append(...diller.map(d => new Option(d.ad, d.kod)));
   $('#ittifak').append(...liste.map(i => new Option(i.etiket, i.id)));
   const tarayici = navigator.language.slice(0, 2);
@@ -143,3 +143,8 @@ async function basla() {
   await ciz(); setInterval(say, 1000); araclar();
 }
 if ($('#menu')) basla();
+
+/* Ana ekrana ekleme (PWA) ve çevrimdışı destek */
+document.head.append(Object.assign(document.createElement('link'), {rel: 'manifest', href: yol('manifest.json')}));
+document.head.append(Object.assign(document.createElement('link'), {rel: 'apple-touch-icon', href: yol('icon.png')}));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register(yol('sw.js')).catch(console.warn);

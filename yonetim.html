@@ -61,7 +61,18 @@ function alan(nesne, k, etiket) {
   } else { if (k === 'son_tarih') i.type = 'date'; i.value = v; i.oninput = () => nesne[k] = i.value; }
   l.append(i); return l;
 }
-function ciz() { $('form').replaceChildren(alan({x: veri}, 'x', $('dosya').selectedOptions[0].text)); }
+function ciz() {
+  $('form').replaceChildren(alan({x: veri}, 'x', $('dosya').selectedOptions[0].text));
+  if (!veri.tesisler) return;
+  const d = yap('button', 'Adil rotasyon uygula');
+  d.onclick = () => { dondur(veri.tesisler); dondur(veri.kale); ciz(); $('durum').textContent = 'Sahipler bir sıra kaydırıldı. Kontrol edip Kaydet deyin.'; };
+  $('form').prepend(d);
+}
+// Kilitli olmayanların sahipleri bir sonraki sıraya geçer
+function dondur(liste) {
+  const acik = liste.filter(x => !x.kilit), eski = acik.map(x => x.sahip);
+  acik.forEach((x, i) => x.sahip = eski[(i - 1 + eski.length) % eski.length]);
+}
 
 async function yukle() {
   dosya = $('dosya').value; veri = null; sha = null; $('form').replaceChildren(); $('durum').textContent = 'Yükleniyor...';
