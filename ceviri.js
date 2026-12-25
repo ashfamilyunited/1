@@ -3,6 +3,12 @@
 (() => {
 const SOZLUK = `
 💬 Sohbet|💬 Chat
+🔑 R4/R5 şifreleri|🔑 R4/R5 passwords
+Şifreyi değiştir|Change password
+Sıfırla|Reset
+Yeni şifreyi kaydet|Save new password
+✅ Şifre değişti.|✅ Password changed.
+✅ Yeni şifre (bir kez görünür, not edin):|✅ New password (shown once, write it down):
 İttifakımız|Our alliance
 Ortak sohbet|All alliances
 Bütün ittifakların R4/R5'leri okur ve yazar.|R4/R5 of every alliance read and write here.
@@ -506,8 +512,9 @@ const P = [
   [/^Oyuncular: (\d+) \(katılan (\d+)\)$/, m => `Players: ${m[1]} (joining ${m[2]})`],
   [/^(\d+) oyuncu eklendi(?:, (\d+) güç güncellendi)?\.$/, m => `${m[1]} players added${m[2] ? `, ${m[2]} power updated` : ''}.`],
   [/^(\d+) oyuncu yerleşti(?:, (\d+) kişi açıkta kaldı)?\.$/, m => `${m[1]} players assigned${m[2] ? `, ${m[2]} left out` : ''}.`],
-  [/^Resim okunuyor (\S+), biraz sürebilir\.\.\.$/, m => `Reading image ${m[1]}, this may take a while...`],
-  [/^(\d+) satır okundu\.$/, m => `${m[1]} lines read.`],
+  [/^Resim okunuyor (\S+)\. İlk seferde biraz sürer, sayfayı kapatmayın\.\.\.$/, m => `Reading image ${m[1]}. The first time takes a while, keep this page open...`],
+  [/^(\d+) oyuncu okundu\. Turuncu çerçeveli isimleri kontrol edin\.$/, m => `${m[1]} players read. Check the names with an orange border.`],
+  [/^İsmi yazın$/, () => `Type the name`],
   [/^(.*) için kişi sayısı$/, m => `Number of players for ${c(m[1])}`],
   [/^(.*) görevleri, her satır bir aşama$/, m => `Tasks of ${c(m[1])}, one phase per line`],
   [/^(.*) silinsin mi\? İçindeki oyuncular bekleyenlere döner\.$/, m => `Delete ${c(m[1])}? Its players go back to waiting.`],

@@ -709,7 +709,7 @@ $('hizliYapistir').onclick = () => { $('oyuncuKutu').open = true; $('yapistirKut
 /* Ekran görüntüsü okuma */
 function ayikla(metin) {
   const sonuc = []; let onceki = '';
-  const sayi = /(\d{1,3}(?:[.,]\d{3}){2,}|\d{6,}|\d+(?:[.,]\d+)?\s?[KMB]\b)/i;
+  const sayi = /(\d{1,3}(?:[.,]\d{3})+|\d{6,}|\d+(?:[.,]\d+)?\s?[KMB]\b)/i;
   const temiz = s => s.replace(/(power|güç)\s*:?/ig, '').replace(/^[\s\d#.\-|)\]]+(?=\s)/, '').replace(/^[\s|:.\-]+|[\s|:.\-]+$/g, '');
   for (const satir of metin.split('\n')) {
     const m = satir.match(sayi);
@@ -720,12 +720,82 @@ function ayikla(metin) {
   }
   return sonuc;
 }
+/* Ekran görüntüsü okuma: önce güç sayıları bulunur, sonra her sayının üstündeki isim ayrıca okunur */
+const OKU_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let okuyucular = {};
+function okuyucu(dil) {
+  return okuyucular[dil] ||= (async () => {
+    if (!window.Tesseract) await new Promise((tamam, hata) => {
+      const s = document.createElement('script'); s.src = OKU_JS;
+      s.onload = tamam; s.onerror = () => { s.remove(); hata(Error('Okuyucu indirilemedi, interneti kontrol edin.')); }; document.head.append(s);
+    });
+    return Tesseract.createWorker(dil);
+  })().catch(h => { delete okuyucular[dil]; throw h; });
+}
+/* resmin bir parçasını gri ya da siyah-beyaz olarak yeni bir tuvale çizer */
+function parca(kaynak, x, y, g, y2, buyut, esik) {
+  const c = document.createElement('canvas'), bosluk = 20;
+  c.width = Math.round(g * buyut) + bosluk * 2; c.height = Math.round(y2 * buyut) + bosluk * 2;
+  const k = c.getContext('2d', {willReadFrequently: true}); k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height);
+  k.drawImage(kaynak, x, y, g, y2, bosluk, bosluk, c.width - bosluk * 2, c.height - bosluk * 2);
+  const d = k.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { let v = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; if (esik) v = v < esik ? 0 : 255; p[i] = p[i + 1] = p[i + 2] = v; }
+  k.putImageData(d, 0, 0); return c;
+}
+async function kartOku(dosya) {
+  const resim = await createImageBitmap(dosya), W = 1152, olcek = W / Math.min(resim.width, resim.height * .7), H = Math.round(resim.height * olcek);
+  const tam = document.createElement('canvas'); tam.width = Math.round(resim.width * olcek); tam.height = H;
+  tam.getContext('2d').drawImage(resim, 0, 0, tam.width, H);
+  const w = await okuyucu('eng+tur'), b = W / 576;          // ölçüler 576 piksellik görüntüye göre
+  // 1. tur: yalnız güç sayılarının durduğu sütun
+  await w.setParameters({tessedit_pageseg_mode: '11'});
+  const bulunan = [], SAYI = /\d{1,3}(?:[.,]\d{3})+/;
+  for (const esik of [160, 0]) {
+    const {data} = await w.recognize(parca(tam, 155 * b, 0, 140 * b, H, 1, esik));
+    for (const s of data.words || []) {
+      const m = s.text.match(SAYI), y = s.bbox.y0 - 20;
+      if (m && !bulunan.some(n => Math.abs(n.y - y) < 20 * b)) bulunan.push({guc: m[0], x: 156 * b, y, h: s.bbox.y1 - s.bbox.y0});
+    }
+  }
+  bulunan.sort((p, q) => p.y - q.y);
+  const sonuc = [];
+  await w.setParameters({tessedit_pageseg_mode: '7'});
+  for (const n of bulunan) {
+    const x = 128 * b, y = Math.max(0, n.y - 31 * b), g = Math.min(300 * b, tam.width - x), y2 = n.y - y - 9 * b;
+    if (y2 < 10) continue;
+    const kutu = parca(tam, x, y, g, y2, 1.5, 165);
+    let r = (await w.recognize(kutu)).data;
+    if (!r.text.trim() || r.confidence < 60) {             // okunamadıysa başka biçimlerde dene
+      for (const [kesit, mod] of [[parca(tam, x, y, g * .65, y2, 1.5, 165), '7'], [parca(tam, x, y, g * .65, y2, 1, 0), '7'], [kutu, '6']]) {
+        await w.setParameters({tessedit_pageseg_mode: mod});
+        const r2 = (await w.recognize(kesit)).data;
+        if (r2.text.trim() && (!r.text.trim() || r2.confidence > r.confidence)) r = r2;
+      }
+      await w.setParameters({tessedit_pageseg_mode: '7'});
+    }
+    if (r.confidence < 60) try { const a = await okuyucu('ara'); await a.setParameters({tessedit_pageseg_mode: '7'}); const r2 = (await a.recognize(kutu)).data; if (/[\u0600-\u06FF]{2}/.test(r2.text) && r2.confidence > r.confidence) r = r2; } catch (h) { console.warn(h); }
+    const ad = r.text.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N})\]]+$/gu, '').trim();
+    sonuc.push({ad: ad || '?', guc: n.guc, emin: r.confidence});
+  }
+  return sonuc;
+}
 async function oku(dosya) {
-  if (!window.Tesseract) await new Promise((tamam, hata) => {
-    const s = yeni('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-    s.onload = tamam; s.onerror = () => { s.remove(); hata(Error('Okuyucu indirilemedi, interneti kontrol edin.')); }; document.head.append(s);
-  });
-  return ayikla((await Tesseract.recognize(dosya, 'eng+tur')).data.text);
+  const l = await kartOku(dosya);
+  if (l.length) return l.map(x => ({...x, ad: x.ad === '?' ? '' : x.ad}));
+  const w = await okuyucu('eng+tur');                      // başka türde bir liste: bütün yazıyı oku
+  await w.setParameters({tessedit_pageseg_mode: '3'});
+  return ayikla((await w.recognize(dosya)).data.text);
+}
+/* üst üste binen görüntülerde aynı oyuncuyu bir kez say */
+function benzer(a, b) {
+  const p = s => { const t = s.toLocaleLowerCase('tr'); return new Set([...t].map((c, i) => c + (t[i + 1] || ''))); };
+  const x = p(a), y = p(b); return !a || !b || [...x].filter(i => y.has(i)).length / Math.max(x.size, y.size) >= .35;
+}
+function tekle(liste, yeniler) {
+  for (const o of yeniler) {
+    const i = liste.findIndex(x => x.guc === o.guc && benzer(x.ad, o.ad));
+    if (i < 0) liste.push(o); else if (o.ad && (!liste[i].ad || o.emin > liste[i].emin)) liste[i] = o;
+  }
 }
 $('ssSec').onclick = () => $('ssDosya').click();
 $('ssDosya').onchange = async () => {
@@ -733,9 +803,9 @@ $('ssDosya').onchange = async () => {
   $('ssSec').disabled = true;
   try {
     okunan = [];
-    for (const [i, f] of l.entries()) { mesaj(`Resim okunuyor ${i + 1}/${l.length}, biraz sürebilir...`); okunan.push(...await oku(f)); }
+    for (const [i, f] of l.entries()) { mesaj(`Resim okunuyor ${i + 1}/${l.length}. İlk seferde biraz sürer, sayfayı kapatmayın...`); tekle(okunan, await oku(f)); }
     if (!okunan.length) throw Error('Oyuncu bulunamadı. Daha net bir görüntü deneyin.');
-    onayCiz(); $('onay').scrollIntoView({block: 'start'}); mesaj(okunan.length + ' satır okundu.');
+    onayCiz(); $('onay').scrollIntoView({block: 'start'}); mesaj(okunan.length + ' oyuncu okundu. Turuncu çerçeveli isimleri kontrol edin.');
   } catch (h) { mesaj(h.message); }
   $('ssSec').disabled = false;
 };
@@ -744,7 +814,7 @@ function onayCiz() {
   $('onayListe').replaceChildren(...okunan.map(o => {
     const r = yeni('div', null, 'dugmeler'); r.style.marginBottom = '6px';
     const a = yeni('input'), g = yeni('input'), s = yeni('button', '✕', 'tehlike');
-    a.value = o.ad; g.value = o.guc; a.style.flex = '2 1 140px'; g.style.flex = '1 1 90px'; g.style.width = '0';
+    a.value = o.ad; g.value = o.guc; a.placeholder = 'İsmi yazın'; if (!o.ad || o.emin < 70) a.style.borderColor = '#ff9431'; a.style.flex = '2 1 140px'; g.style.flex = '1 1 90px'; g.style.width = '0';
     a.oninput = () => o.ad = a.value; g.oninput = () => o.guc = g.value; s.onclick = () => { okunan.splice(okunan.indexOf(o), 1); onayCiz(); };
     r.append(a, g, s); return r;
   }));

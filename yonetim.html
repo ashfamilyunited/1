@@ -83,13 +83,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
  <p class="ipucu" id="veriIpucu"></p>
  <label id="ittSec">İttifak<select id="itt"></select></label>
  <div id="form"></div>
-</section>
-
-<section id="b-sifre" hidden>
- <p class="ipucu">R4/R5 bu şifreyle girer. Biri ayrılırsa buradan değiştirin.</p>
- <div class="kart"><label>İttifak<select id="r4itt"></select></label>
- <label>Yeni şifre (en az 8 karakter)<input id="r4sifre" autocomplete="off"></label>
- <button class="ana" id="r4kaydet" style="width:100%">Şifreyi ayarla</button></div>
+ <div id="sifreler" class="sifreKart" hidden></div>
 </section>
 
 <section id="b-yardim" hidden>
@@ -177,8 +171,7 @@ const BOLUMLER = [   // kimlik, simge, ad, açıklama, yalnızca kurucu
   ['kodlar', '🎁', 'Hediye kodları', 'Kod ekle, sil'],
   ['rehberler', '📖', 'Rehberler', 'Nasıl oynanır yazıları', true],
   ['eyalet-nap', '🛡', 'Eyalet NAP', 'Kale sahipleri, rotasyon'],
-  ['sifre', '🔑', 'R4/R5 şifreleri', 'Şifre ver, değiştir', true],
-  ['ittifaklar', '🤝', 'İttifaklar', 'İttifak ekle, sil', true],
+  ['ittifaklar', '🤝', 'İttifaklar', 'Ekle, sil, R4/R5 şifreleri', true],
   ['yardim', '🧰', 'Yedek ve yardım', 'Yedek, sistem kontrolü']];
 const VERI = {
   etkinlikler: 'Satıra dokunup açın. Tekrar eden etkinlikler kendiliğinden ileri alınır.',
@@ -218,7 +211,7 @@ async function ac(id) {
   } catch (e) { mesaj(e.message, true); }
 }
 $('geri').onclick = () => { if (!kirli || confirm('Kaydetmeden çıkılsın mı? Yaptığınız değişiklik kaybolur.')) evGoster(); };
-for (const olay of ['input', 'change']) document.querySelector('main').addEventListener(olay, e => { if (!['itt', 'r4itt', 'r4sifre', 'logodosya'].includes(e.target.id) && !e.target.closest('#giris') && e.target.type !== 'file') kirli = true; });
+for (const olay of ['input', 'change']) document.querySelector('main').addEventListener(olay, e => { if (!['itt', 'logodosya'].includes(e.target.id) && !e.target.closest('#giris, .sifreKart') && e.target.type !== 'file') kirli = true; });
 addEventListener('beforeunload', e => { if (kirli) e.preventDefault(); });
 
 /* ---------- listeli bölümler ---------- */
@@ -290,25 +283,63 @@ async function ittifakListesi() {
   return l || [{id: 'TUR', etiket: 'TUR'}];
 }
 const secenekler = (id, l) => $(id).replaceChildren(...l.map(x => new Option(x.etiket, x.id)));
-async function r4Ayarla() {
-  const itt = $('r4itt').value, sifre = $('r4sifre').value.trim();
-  if (sifre.length < 8) return mesaj('Şifre en az 8 karakter olmalı.');
+/* İttifaklar ekranındaki R4/R5 şifreleri */
+async function r4Ayarla(itt, sifre) {
   const cagir = () => rest('/rest/v1/rpc/r4_ayarla', {method: 'POST', body: JSON.stringify({itt, sifre})});
-  mesaj('Ayarlanıyor...', true);
-  try {
-    let r = await cagir();
-    if (!r.ok) throw Error((await r.json()).message || r.status);
-    if (await r.json() === false) {          // hesap henüz yok: önce oluştur
-      const k = await fetch(SB + '/auth/v1/signup', {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({email: r4Posta(itt), password: sifre})});
-      if (!k.ok) { const j = await k.json(); throw Error(j.msg || j.message || k.status); }
-      r = await cagir();
-      if (!r.ok || await r.json() !== true) throw Error('yetki verilemedi');
-    }
-    $('r4sifre').value = ''; mesaj('R4/R5 şifresi ayarlandı ✅');
-  } catch (e) { mesaj('Olmadı: ' + e.message); }
+  let r = await cagir();
+  if (!r.ok) throw Error((await r.json()).message || r.status);
+  if (await r.json() === false) {          // hesap henüz yok: önce oluştur
+    const k = await fetch(SB + '/auth/v1/signup', {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({email: r4Posta(itt), password: sifre})});
+    if (!k.ok) { const j = await k.json(); throw Error(j.msg || j.message || k.status); }
+    r = await cagir();
+    if (!r.ok || await r.json() !== true) throw Error('yetki verilemedi');
+  }
+}
+function rastgeleSifre() {                  // karışan harfler (0/o, 1/l) yok
+  const h = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return Array.from(crypto.getRandomValues(new Uint32Array(10)), n => h[n % h.length]).join('');
+}
+function sifreSatiri(x) {
+  const k = yap('div'); k.className = 'kart';
+  const ad = yap('h3', x.etiket), dugmeler = yap('div'), degistir = yap('button', 'Şifreyi değiştir'), sifirla = yap('button', 'Sıfırla'), alt = yap('div'), sonuc = yap('p');
+  dugmeler.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; degistir.style.flex = sifirla.style.flex = '1';
+  const uygula = async (sifre, dugme) => {
+    dugme.disabled = true; sonuc.textContent = 'Ayarlanıyor...';
+    try { await r4Ayarla(x.id, sifre); dugme.disabled = false; return true; }
+    catch (e) { sonuc.textContent = 'Olmadı: ' + e.message; dugme.disabled = false; return false; }
+  };
+  degistir.onclick = () => {
+    sonuc.textContent = '';
+    if (alt.firstChild) return alt.replaceChildren();
+    const g = yap('input'), b = yap('button', 'Yeni şifreyi kaydet'); g.placeholder = 'Yeni şifre (en az 8 karakter)'; g.autocomplete = 'off'; g.setAttribute('aria-label', x.etiket + ' yeni şifre'); b.className = 'ana'; b.style.width = '100%';
+    b.onclick = async () => {
+      const v = g.value.trim();
+      if (v.length < 8) return sonuc.textContent = 'Şifre en az 8 karakter olmalı.';
+      if (await uygula(v, b)) { alt.replaceChildren(); sonuc.textContent = '✅ Şifre değişti.'; }
+    };
+    alt.replaceChildren(g, b); g.focus();
+  };
+  sifirla.onclick = async () => {
+    if (!confirm(x.etiket + ' şifresi sıfırlansın mı? Eski şifre artık çalışmaz.')) return;
+    alt.replaceChildren(); const yeni = rastgeleSifre();
+    if (!await uygula(yeni, sifirla)) return;
+    sonuc.textContent = '✅ Yeni şifre (bir kez görünür, not edin):';
+    const g = yap('input'), b = yap('button', 'Kopyala'); g.value = yeni; g.readOnly = true; g.setAttribute('aria-label', 'Yeni şifre'); b.style.width = '100%';
+    b.onclick = () => { g.select(); navigator.clipboard?.writeText(yeni).then(() => b.textContent = '✓ Kopyalandı', () => {}); };
+    alt.replaceChildren(g, b);
+  };
+  dugmeler.append(degistir, sifirla); k.append(ad, dugmeler, sonuc, alt); return k;
+}
+async function sifreCiz() {
+  const goster = bolum === 'ittifaklar', k = $('sifreler'); k.hidden = !goster; k.replaceChildren();
+  if (!goster) return;
+  const l = await ittifakListesi();
+  if (bolum !== 'ittifaklar') return;
+  const b = yap('h2', '🔑 R4/R5 şifreleri'), i = yap('p', 'Yeni eklediğiniz ittifak, Kaydet dedikten sonra burada görünür.'); i.className = 'ipucu';
+  k.replaceChildren(b, i, ...l.map(sifreSatiri));
 }
 async function veriYukle() {
-  const d = bolum, k = kaynak(); $('veriIpucu').textContent = VERI[d]; $('ittSec').hidden = d !== 'etkinlikler';
+  const d = bolum, k = kaynak(); $('veriIpucu').textContent = VERI[d]; $('ittSec').hidden = d !== 'etkinlikler'; $('sifreler').hidden = true;
   $('form').replaceChildren(yap('p', 'Yükleniyor...'));
   let j = await sunucudan(k);
   if (!j && k.sahip && k.sahip !== 'TUR') j = {etkinlikler: []};
@@ -317,7 +348,7 @@ async function veriYukle() {
   if (j.tesisler) { j.sira ||= []; napIttifak = (await ittifakListesi()).map(x => x.etiket); }
   if (d !== bolum || k.sahip !== kaynak().sahip) return;
   j.etkinlikler?.forEach(x => { x.tekrar ??= ''; x.aciklama ??= ''; });
-  veri = j; yeniSatir = null; $('form').replaceChildren(); ciz();
+  veri = j; yeniSatir = null; $('form').replaceChildren(); ciz(); sifreCiz();
 }
 $('itt').onchange = async () => {
   if (kirli && !confirm('Kaydetmeden diğer ittifaka geçilsin mi?')) return $('itt').value = itt;
@@ -504,7 +535,7 @@ async function yedekIndir() {
 async function ittifaklar() {
   let l = await ittifakListesi();
   if (!kurucu()) l = l.filter(x => x.id === oturum.ittifak);
-  secenekler('itt', l); secenekler('r4itt', l);
+  secenekler('itt', l); sifreCiz();
   if (!l.some(x => x.id === itt)) itt = l[0]?.id || 'TUR';
   $('itt').value = itt;
 }
@@ -525,7 +556,6 @@ $('giris').onsubmit = async e => {
   if (bolum && veri) { $('cubuk').hidden = false; return mesaj('Giriş yapıldı. Kaydet diyebilirsiniz.'); }   // süre dolduysa eldekini koru
   await ittifaklar(); evGoster();
 };
-$('r4kaydet').onclick = r4Ayarla;
 $('kaydet').onclick = kaydet;
 $('geriAl').onclick = geriAl;
 $('yedek').onclick = yedekIndir;
