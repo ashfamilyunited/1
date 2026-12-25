@@ -48,6 +48,20 @@
 </div>
 <div id="form"></div>
 <p><button id="kaydet">Kaydet</button></p>
+<div class="kart">
+ <button id="yedek">Bu bölümün yedeğini indir</button>
+ <button id="kontrol">Sistem kontrolü</button>
+ <button id="temizle">Önbelleği temizle</button>
+ <p id="rapor"></p>
+ <details><summary>Kullanım kılavuzu</summary>
+  <p><b>Bilgi değiştirmek:</b> listeden bölümü seçin, kutuları doldurun, Kaydet deyin, siteyi yenileyin.</p>
+  <p><b>Silmek:</b> satırın altındaki Sil, ardından Kaydet.</p>
+  <p><b>R4/R5 şifresi:</b> kurucu girişi yapın, "R4/R5 şifresi belirle" kutusuna yenisini yazın.</p>
+  <p><b>Kurucu şifresi:</b> supabase.com içinde projeniz, Authentication, Users bölümünden yönetilir.</p>
+  <p><b>Yeni araç:</b> .html dosyasını GitHub deposuna yükleyin (Dosya ekle, Dosya yükle). En geç 10 dakikada sitede görünür.</p>
+  <p><b>Site açılmıyor veya eski görünüyor:</b> Ctrl + F5 yapın. Supabase projesi uzun süre kullanılmazsa duraklar; supabase.com'dan yeniden başlatın.</p>
+ </details>
+</div>
 </div>
 <p id="durum"></p>
 </main>
@@ -194,6 +208,25 @@ async function ssOku() {
   } catch (e) { $('durum').textContent = 'Olmadı: ' + e.message; }
   finally { $('ssoku').disabled = false; }
 }
+function yedekIndir() {
+  if (!veri) return;
+  const a = yap('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(veri, null, 2)], {type: 'application/json'}));
+  a.download = (itt ? itt + '-' : '') + dosya + '-yedek.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function sistemKontrol() {
+  const satir = [], dene = async (ad, is) => { try { await is(); satir.push('✅ ' + ad); } catch { satir.push('❌ ' + ad); } };
+  $('rapor').textContent = 'Kontrol ediliyor...'; $('rapor').style.whiteSpace = 'pre-line';
+  await dene('Veritabanı bağlantısı', async () => { if (!(await rest('/rest/v1/veriler?select=dosya&limit=1')).ok) throw 0; });
+  for (const f of ['ayarlar', 'ittifaklar', 'kodlar', 'eyalet-nap', 'kadro', 'etkinlikler', 'tr', 'en', 'ru', 'ar', 'manifest'])
+    await dene(f + ' dosyası', async () => { const r = await fetch(f + '.json?v=' + Date.now()); if (!r.ok) throw 0; await r.json(); });
+  $('rapor').textContent = satir.join('\n');
+}
+async function onbellekTemizle() {
+  if (window.caches) for (const k of await caches.keys()) if (k.startsWith('eyalet-')) await caches.delete(k);
+  $('rapor').textContent = 'Önbellek temizlendi ✅';
+}
 const ittifakli = () => ['kadro', 'etkinlikler'].includes(dosya);
 async function yukle() {
   dosya = $('dosya').value.replace('.json', ''); $('itt').hidden = !ittifakli();
@@ -248,6 +281,9 @@ $('giris').onsubmit = async e => {
 $('r4kaydet').onclick = r4Ayarla;
 $('logoyukle').onclick = logoYukle;
 $('ssoku').onclick = ssOku;
+$('yedek').onclick = yedekIndir;
+$('kontrol').onclick = sistemKontrol;
+$('temizle').onclick = onbellekTemizle;
 try { $('gemini').value = localStorage.getItem('portal_gemini') || ''; } catch {}
 ittifakListesi().then(l => secenekler('girisItt', l));
 $('cikis').onclick = () => location.reload();
