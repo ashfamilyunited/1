@@ -19,6 +19,11 @@
 </form>
 <p id="kim"></p><button id="cikis" hidden>Çıkış yap</button>
 <div id="panel" hidden>
+<div class="kart" id="logokutu" hidden>
+ <b>Logo yükle</b>
+ <label>Resim (PNG, JPG veya WEBP, en fazla 2 MB)<input id="logodosya" type="file" accept="image/png,image/jpeg,image/webp"></label>
+ <button id="logoyukle">Logoyu yükle</button>
+</div>
 <div class="kart" id="r4kutu" hidden>
  <b>R4/R5 şifresi belirle veya değiştir</b>
  <label>İttifak<select id="r4itt"></select></label>
@@ -41,7 +46,7 @@
 <script>
 if (self !== top) document.getElementById('don').hidden = true;
 const $ = id => document.getElementById(id);
-const AD = {ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
+const AD = {logo:'Logo adresi (yükleme kutusu doldurur)',ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
 const BOS = {ittifaklar:{id:'',etiket:'',isim:''},etkinlikler:{ad:'',utc:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
 let veri, dosya, itt, oturum = null;
@@ -112,6 +117,25 @@ async function r4Ayarla() {
     $('r4sifre').value = ''; $('durum').textContent = 'R4/R5 şifresi ayarlandı ✅';
   } catch (e) { $('durum').textContent = 'Olmadı: ' + e.message; }
 }
+async function logoYukle() {
+  const f = $('logodosya').files[0];
+  if (!f) return $('durum').textContent = 'Önce bir resim seçin.';
+  if (f.size > 2097152 || !['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) return $('durum').textContent = 'PNG, JPG veya WEBP olmalı, en fazla 2 MB.';
+  $('durum').textContent = 'Yükleniyor...';
+  try {
+    const ad = 'logo-' + Date.now() + '.' + f.type.split('/')[1];
+    const y = await rest('/storage/v1/object/gorseller/' + ad, {method: 'POST', headers: {'Content-Type': f.type}, body: f});
+    if (!y.ok) throw Error((await y.json()).message || y.status);
+    const r = await rest('/rest/v1/veriler?select=icerik&ittifak=eq.&dosya=eq.ayarlar');
+    if (!r.ok) throw Error(r.status);
+    const ayar = (await r.json())[0]?.icerik || await (await fetch('ayarlar.json?v=' + Date.now())).json();
+    ayar.logo = SB + '/storage/v1/object/public/gorseller/' + ad;
+    const k = await rest('/rest/v1/veriler?on_conflict=ittifak,dosya', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: JSON.stringify({ittifak: '', dosya: 'ayarlar', icerik: ayar})});
+    if (!k.ok) throw Error(k.status);
+    if (dosya === 'ayarlar') await yukle();
+    $('durum').textContent = 'Logo yüklendi ✅ Siteyi yenileyin.';
+  } catch (e) { $('durum').textContent = 'Olmadı: ' + e.message; }
+}
 const ittifakli = () => ['kadro', 'etkinlikler'].includes(dosya);
 async function yukle() {
   dosya = $('dosya').value.replace('.json', ''); $('itt').hidden = !ittifakli();
@@ -132,7 +156,7 @@ async function ittifaklar() {
   let l = await ittifakListesi();
   if (oturum.rol !== 'kurucu') l = l.filter(x => x.id === oturum.ittifak);
   secenekler('itt', l); secenekler('r4itt', l);
-  $('r4kutu').hidden = oturum.rol !== 'kurucu';
+  $('r4kutu').hidden = $('logokutu').hidden = oturum.rol !== 'kurucu';
 }
 async function kaydet() {
   if (!veri) return;
@@ -164,6 +188,7 @@ $('giris').onsubmit = async e => {
   await ittifaklar(); $('panel').hidden = false; yukle();
 };
 $('r4kaydet').onclick = r4Ayarla;
+$('logoyukle').onclick = logoYukle;
 ittifakListesi().then(l => secenekler('girisItt', l));
 $('cikis').onclick = () => location.reload();
 $('dosya').onchange = yukle;

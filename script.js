@@ -144,6 +144,10 @@ async function basla() {
   $('#dil').value = ilk; $('#ittifak').value = ittifak;
   await dilAyarla(ilk);
   if (ayar.ad) $('#ad').textContent = ayar.ad;
+  if (ayar.logo?.startsWith(SB + '/storage/')) {
+    const img = el('img'); img.alt = ''; img.src = ayar.logo; img.style.cssText = 'width:44px;height:44px';
+    $('header').prepend(img);
+  }
   if (ayar.state) $('#state').textContent = 'State ' + ayar.state;
   if (ayar.discord?.startsWith('https://')) { $('#discord').href = ayar.discord; $('#discord').hidden = false; }
   if (ayar.duyuru?.aktif) { $('#duyuru').textContent = ayar.duyuru.metin; $('#duyuru').hidden = false; }
