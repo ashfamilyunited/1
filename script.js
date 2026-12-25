@@ -91,6 +91,56 @@ async function ciz() {
     pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n')));
   anaSayfa(etkinlikler, kodlar, nap, kadro);
   say();
+  planlariCiz();
+}
+/* R4/R5 operasyon odasından yayınlanan planlar */
+let planSecili = '', planLejyon = 0, planAra = '';
+async function planlariCiz() {
+  const secim = ittifak, kutu = $('#plan > div');
+  if (!kutu) return;
+  let l = [];
+  try {
+    const r = await fetch(`${SB}/rest/v1/yayinlar?select=id,icerik&ittifak=eq.${encodeURIComponent(secim)}`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
+    if (r.ok) l = await r.json();
+  } catch (e) { console.warn(e); }
+  if (secim !== ittifak) return;
+  // 12 saatten eski planlar kendiliğinden gizlenir
+  l = l.map(x => x.icerik).filter(p => OLAYLAR[p.olay] && +new Date(p.saat) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
+  const ana = $('#anaPlan');
+  ana.hidden = !l.length;
+  if (l.length) ana.replaceChildren(el('small', 'Yayında olan plan'), el('b', OLAYLAR[l[0].olay].ad), el('span', new Date(l[0].saat).toLocaleString(dil, {dateStyle: 'medium', timeStyle: 'short'}) + ' · Görevini gör →'));
+  const rehber = el('div');
+  rehber.append(el('h3', 'Bina bilgileri'), ...['dokumhane', 'kanyon'].map(id => { const d = el('details', null, 'kart'); d.append(el('summary', OLAYLAR[id].ad + ': binalar ve bonuslar'), binaRehberi(OLAYLAR[id])); return d; }));
+  if (!l.length) return kutu.replaceChildren(kart('Henüz yayınlanmış plan yok', 'R4/R5 bir plan yayınlayınca burada görünür.'), rehber);
+  const p = l.find(x => x.olay === planSecili) || l[0];
+  planSecili = p.olay; if (planLejyon >= p.lejyonlar.length) planLejyon = 0;
+  const sekmeler = el('div', null, 'sekmeler'), lejSekme = el('div', null, 'sekmeler'), harita = el('div'), liste = el('div', null, 'gorevler'), benim = el('p', null, 'benim');
+  sekmeler.append(...l.map(x => { const b = el('button', OLAYLAR[x.olay].ad, x.olay === planSecili ? 'secili' : ''); b.onclick = () => { planSecili = x.olay; planLejyon = 0; planlariCiz(); }; return b; }));
+  lejSekme.hidden = p.lejyonlar.length < 2;
+  const lejyonCiz = () => {
+    const lj = p.lejyonlar[planLejyon];
+    lejSekme.replaceChildren(...p.lejyonlar.map((_, i) => { const b = el('button', `${i + 1}. Lejyon`, i === planLejyon ? 'secili' : ''); b.onclick = () => { planLejyon = i; lejyonCiz(); }; return b; }));
+    haritaCiz(harita, p.bolgeler, id => lj.binalar[id] || [], p.arka);
+    liste.replaceChildren(...p.bolgeler.filter(b => lj.binalar[b.id]?.length).map(b => kart(b.ad, lj.binalar[b.id].join('\n'))), ...(lj.yedek.length ? [kart('Yedekler', lj.yedek.join('\n'))] : []));
+  };
+  const ara = el('input'); ara.type = 'search'; ara.placeholder = 'Adını yaz, görevini gör'; ara.setAttribute('aria-label', 'Adını yaz'); ara.value = planAra; ara.className = 'adara';
+  const bul = () => {
+    planAra = ara.value;
+    const q = ara.value.trim().toLocaleLowerCase('tr'), bulunan = [];
+    if (q.length > 1) p.lejyonlar.forEach((lj, i) => {
+      const yaz = (ad, yer) => { if (ad.toLocaleLowerCase('tr').includes(q)) bulunan.push(`${ad.replace('★', '')}: ${yer}${p.lejyonlar.length > 1 ? ` (${i + 1}. lejyon)` : ''}`); };
+      for (const b of p.bolgeler) (lj.binalar[b.id] || []).forEach(ad => yaz(ad, b.ad));
+      lj.yedek.forEach(ad => yaz(ad, 'Yedek'));
+    });
+    benim.hidden = q.length < 2; benim.textContent = bulunan.join('\n') || 'Bu isim planda yok.';
+  };
+  ara.oninput = bul;
+  const zaman = el('article', null, 'kart planzaman'), s = el('div', null, 'sayac'); s.dataset.z = +new Date(p.saat);
+  zaman.append(el('b', OLAYLAR[p.olay].ad), el('span', new Date(p.saat).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'}) + ` (UTC ${p.saat.slice(11, 16)})`), s);
+  if (p.talimat) zaman.append(el('p', p.talimat));
+  lejyonCiz(); bul();
+  kutu.replaceChildren(sekmeler, zaman, ara, benim, lejSekme, harita, liste, rehber);
+  say();
 }
 const metinListe = l => l.map(x => `${x.ad}: ${x.sahip}${x.kilit ? ' 🔒' : ''}`).join('\n');
 /* Başlık çubuklu pencere */
@@ -171,7 +221,9 @@ function menuDuzeni() {
   for (const [kap, secici, once] of [[menu, ':scope > a[href^="#"]', son], [$('.kisayollar'), 'a', null]]) {
     const l = [...kap.querySelectorAll(secici)], ids = l.map(a => a.getAttribute('href').slice(1));
     l.forEach(a => a.hidden = (d.menuGizli || []).includes(a.getAttribute('href').slice(1)));
-    if (d.menu) sirala(ids, d.menu).forEach(id => kap.insertBefore(l[ids.indexOf(id)], once));
+    // yeni bölüm, eski kayıtlı menü sırasında yoksa ana sayfanın altına gelsin
+    const sira = d.menu && !d.menu.includes('plan') ? d.menu.flatMap(x => x === 'ana' ? ['ana', 'plan'] : [x]) : d.menu;
+    if (d.menu) sirala(ids, sira).forEach(id => kap.insertBefore(l[ids.indexOf(id)], once));
   }
 }
 /* Her bölüm ayrı ekran gibi açılır */
@@ -185,7 +237,6 @@ function sayfaGoster() {
   if (arac) hesapAc(arac);
   scrollTo(0, 0);
 }
-if ($('#ana')) { addEventListener('hashchange', sayfaGoster); sayfaGoster(); }
 function say() {
   document.querySelectorAll('.sayac[data-z]').forEach(s => {
     let n = Math.floor((s.dataset.z - Date.now()) / 1000);
@@ -209,6 +260,13 @@ const ARAC = {
   'binalar.html': ['Bina yükseltme', 'Şehir ve asker', 'bina', 'Seviye aralığı için maliyet'],
   'etkinlik-puanı.html': ['Etkinlik puanı', 'Etkinlik', 'kupa', 'SvS, KOI ve diğerleri'],
   'kahramanlar.html': ['Kahramanlar', 'Kahraman', 'kisi', 'Nesil ve sınıfa göre tablo']};
+const RESIM = 'https://raw.githubusercontent.com/chiefpansancolt/whiteout-survival-data/main/images/';
+const KART_RESMI = {'sef-ekipmani.html': 'chief-gear/Coat-Legendary.png', 'sef-tilsimi.html': 'chief-charm/Infantry-12.png', 'asker.html': 'troops/infantry/infantry-t10.png',
+  'binalar.html': 'buildings/Furnace.png', 'etkinlik-puanı.html': 'events/svs-state-of-power.png', 'kahramanlar.html': 'heroes/Smith/Smith.png'};
+function kartResmi(ad, ikon) {
+  if (!KART_RESMI[ad]) return simge(ikon);
+  const i = el('img', null, 'kartresim'); i.src = RESIM + KART_RESMI[ad]; i.alt = ''; i.onerror = () => i.replaceWith(simge(ikon)); return i;
+}
 const KATEGORI = ['Şef', 'Şehir ve asker', 'Etkinlik', 'Kahraman', 'Diğer'];
 let aracListe = [];
 const aracBilgi = ad => ARAC[ad] || [ad.slice(0, -5).replace(/-/g, ' ').replace(/^./, h => h.toLocaleUpperCase('tr')), 'Diğer', 'hesap', ''];
@@ -223,7 +281,7 @@ function aracKartlari() {
     const kutu = el('div', null, 'kategori renk' + sira), izgara = el('div', null, 'arac-izgara');
     izgara.append(...l.map(ad => {
       const [baslik, , ikon, aciklama] = aracBilgi(ad), a = el('a', null, 'arac'), m = el('span');
-      a.href = '#h/' + encodeURIComponent(ad.slice(0, -5)); m.append(el('b', baslik), el('small', aciklama)); a.append(simge(ikon), m); return a;
+      a.href = '#h/' + encodeURIComponent(ad.slice(0, -5)); m.append(el('b', baslik), el('small', aciklama)); a.append(kartResmi(ad, ikon), m); return a;
     }));
     kutu.append(el('h3', k), izgara); return kutu;
   }).filter(Boolean);
@@ -235,7 +293,7 @@ async function araclar() {
   else if (g.kullanici && g.depo) try {
     const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.kullanici)}/${encodeURIComponent(g.depo)}/contents`);
     if (!r.ok) throw Error(r.status);
-    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html', '404.html', 'yonetim.html', 'ornek-hesaplayici.html'].includes(n) && !n.includes('('));
+    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html', '404.html', 'yonetim.html', 'operasyon.html', 'ornek-hesaplayici.html'].includes(n) && !n.includes('('));
     hafiza.yaz('araclar4', {z: Date.now(), liste});
   } catch { liste = c?.liste || liste; }
   aracListe = liste;
@@ -281,7 +339,7 @@ async function dilAyarla(kod) {
 /* Kırık görsel yerine logo */
 addEventListener('error', e => {
   const i = e.target;
-  if (i.tagName === 'IMG' && !i.dataset.yedek) { i.dataset.yedek = 1; i.src = yol('gorseller/logo.svg'); }
+  if (i.tagName === 'IMG' && !i.dataset.yedek && !i.onerror) { i.dataset.yedek = 1; i.src = yol('gorseller/logo.svg'); }
 }, true);
 
 async function basla() {
@@ -313,6 +371,7 @@ async function basla() {
   $('#ittifak').onchange = e => { ittifak = e.target.value; hafiza.yaz('ittifak', ittifak); degisti(); };
   await ciz(); setInterval(say, 1000); araclar();
 }
+if ($('#ana')) { addEventListener('hashchange', sayfaGoster); sayfaGoster(); }
 if ($('#menu')) basla();
 
 /* Ana ekrana ekleme (PWA) ve çevrimdışı destek */

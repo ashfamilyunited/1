@@ -11,6 +11,7 @@
 <title>Eyalet Portalı</title>
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
+<script src="harita.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body class="portal">
@@ -21,6 +22,7 @@
  <nav id="menu">
   <a href="#ana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span data-i18n="ana"></span></a>
   <b data-i18n="g_ittifak"></b>
+  <a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span>Planlar</span></a>
   <a href="#etkinlik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><span data-i18n="etkinlik"></span></a>
   <a href="#rehber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><span data-i18n="rehber"></span></a>
   <a href="#kadro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-5 14-5 14 0M17 4a3.5 3.5 0 0 1 0 7M18 15c3 1 4 3 4 6"/></svg><span data-i18n="kadro"></span></a>
@@ -28,6 +30,7 @@
   <a href="#nap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/></svg><span data-i18n="nap"></span></a>
   <a href="#kod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6C9 1 5 4 8 6M12 6c3-5 7-2 4 0"/></svg><span data-i18n="kod"></span></a>
   <a href="#araclar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span data-i18n="araclar"></span></a>
+  <a href="operasyon.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM9 12l2 2 4-4"/></svg><span>Operasyon odası</span></a>
   <!-- Bu bağlantının adresini değiştirmeyin: paneli sayfa içinde açar -->
   <a href="yonetim.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Yönetim</span></a>
  </nav>
@@ -40,9 +43,11 @@
    <div class="yazi"><p data-i18n="sonraki"></p><h1 id="sonrakiAd"></h1><p id="sonrakiZaman"></p></div>
    <div class="sayac bloklu" id="sonrakiSayac"></div>
   </div>
+  <a id="anaPlan" class="anaplan" href="#plan" hidden></a>
   <div id="anaAraclar"></div>
   <div class="pano" id="pano"></div>
  </section>
+ <section id="plan"><h2>Etkinlik planları</h2><div></div></section>
  <section id="etkinlik"><h2 data-i18n="etkinlik"></h2><div class="izgara"></div></section>
  <section id="rehber"><h2 data-i18n="rehber"></h2><div class="izgara"></div></section>
  <section id="kod"><h2 data-i18n="kod"></h2><div class="izgara"></div></section>
@@ -52,7 +57,7 @@
  <section id="hesap"><div class="hbaslik"><a href="#araclar">← Hesaplayıcılar</a><h2></h2></div><div></div></section>
  <!-- YENİ ARAÇ BURAYA EKLENECEK: kod yazmayın, dosyayı araclar/ klasörüne yükleyin -->
 </main>
-<div class="kisayollar"><a class="kisayol" href="#ana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span data-i18n="ana"></span></a><a class="kisayol" href="#etkinlik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><span data-i18n="etkinlik"></span></a><a class="kisayol" href="#kod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6C9 1 5 4 8 6M12 6c3-5 7-2 4 0"/></svg><span data-i18n="kod"></span></a><a class="kisayol" href="#nap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/></svg><span data-i18n="nap"></span></a><a class="kisayol" href="#kadro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-5 14-5 14 0M17 4a3.5 3.5 0 0 1 0 7M18 15c3 1 4 3 4 6"/></svg><span data-i18n="kadro"></span></a><a class="kisayol" href="#araclar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span data-i18n="araclar"></span></a></div>
+<div class="kisayollar"><a class="kisayol" href="#ana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span data-i18n="ana"></span></a><a class="kisayol" href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span>Planlar</span></a><a class="kisayol" href="#etkinlik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><span data-i18n="etkinlik"></span></a><a class="kisayol" href="#kod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6C9 1 5 4 8 6M12 6c3-5 7-2 4 0"/></svg><span data-i18n="kod"></span></a><a class="kisayol" href="#nap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/></svg><span data-i18n="nap"></span></a><a class="kisayol" href="#araclar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span data-i18n="araclar"></span></a></div>
 <footer><a id="discord" hidden target="_blank" rel="noopener">Discord</a> <span id="state"></span></footer>
 </body>
 </html>

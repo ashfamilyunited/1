@@ -6,29 +6,6 @@
 <div id="liste"></div></div>
 <aside class="sonuc"><div class="kart"><h3>Sonuç</h3><div class="ozetler"><div><span>Güç artışı</span><b id="guc">0</b></div><div><span>Ekipman puanı artışı</span><b id="puan">0</b></div></div>
 <table id="ihtiyac"></table><button id="sifirla" class="ince">Sıfırla</button></div></aside></div>
-<footer><small id="kaynak">Kayıtlı veri gösteriliyor.</small><small>Topluluk verisidir, oyundaki değerleri kontrol edin. Kaynak: whiteout-survival-data, MIT lisansı.</small>
-<details><summary><small>Lisans metni</small></summary><pre style="white-space:pre-wrap"><small>MIT License
-
-Copyright (c) 2026 Christopher Pezza
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-</small></pre></details></footer>
 <script>
 const GRUP=[["Piyade",[["coat","Mont"],["pants","Pantolon"]]],["Mızraklı",[["cap","Şapka"],["watch","Saat"]]],["Nişancı",[["ring","Yüzük"],["weapon","Silah"]]]], AD={"hardened-alloy":["Sert Alaşım","Hardened Alloy"],"polishing-solution":["Cila Solüsyonu","Polishing Solution"],"design-plans":["Tasarım Planı","Design Plans"],"lunar-amber":["Ay Kehribarı","Lunar Amber"]};
 const sade=L=>[...L].sort((a,b)=>a.order-b.order).map(x=>[String(x.name),Object.fromEntries(x.materials.map(m=>[m.itemId,+m.amount||0])),+x.powerTotal||0,+x.score||0]);
@@ -38,7 +15,7 @@ const tr=a=>a.replace(/^Common/,'Sıradan').replace(/^Rare/,'Nadir').replace(/^E
 const secenekler=s=>{const v=s.value;s.replaceChildren(new Option('Yok',0),...V.map((x,i)=>new Option(tr(x[0]),i+1)));s.value=v&&+v<=V.length?v:0};
 function kur(){
   $('liste').replaceChildren(...GRUP.map(([grup,parcalar])=>{const k=el('div',null,'kart');k.append(el('h3',grup));
-    for(const [id,ad] of parcalar){const r=el('div',null,'parca');r.append(el('b',ad));
+    for(const [id,ad] of parcalar){const r=el('div',null,'parca');const bas=el('b');const g=resim('','parcaresim');g.id=id+'_img';bas.append(g,el('span',ad));r.append(bas);
       for(const [u,y] of [['0','Şu an'],['1','Hedef']]){const l=el('label',y),s=el('select');s.id=id+'_'+u;s.dataset.u=u;s.value=0;secenekler(s);s.value=kayit[s.id]||0;
         s.onchange=()=>{const a=$(id+'_0'),b=$(id+'_1');if(+b.value<+a.value){if(s===a)b.value=a.value;else a.value=b.value}kayit[a.id]=a.value;kayit[b.id]=b.value;sakla();hesapla()};
         l.append(s);r.append(l)}
@@ -47,14 +24,21 @@ function kur(){
   for(const u of ['0','1']){const s=$('t'+u);secenekler(s);s.onchange=()=>{document.querySelectorAll('select[data-u="'+u+'"]').forEach(x=>{x.value=s.value;x.onchange()})}}
   hesapla();
 }
+const PARCA={coat:'Coat',pants:'Pants',cap:'Cap',watch:'Watch',ring:'Ring',weapon:'Weapon'};
+function resimKoy(id,n){const k=n?V[n-1][0].split(' ')[0]:'Common',g=$(id+'_img');g.style.visibility='';g.src=RESIM+'chief-gear/'+PARCA[id]+'-'+k+'.png';g.style.opacity=n?1:.35}
 function hesapla(){
   const top={};let guc=0,puan=0;
   for(const [,parcalar] of GRUP) for(const [id] of parcalar){const a=+$(id+'_0').value,b=+$(id+'_1').value;
     for(let i=a;i<b;i++) for(const [m,n] of Object.entries(V[i][1])) top[m]=(top[m]||0)+n;
+    resimKoy(id,b||a);
     const f=n=>(b?V[b-1][n]:0)-(a?V[a-1][n]:0); guc+=f(2); puan+=f(3)}
   $('guc').textContent=sayi(guc);$('puan').textContent=sayi(puan);ihtiyacTablosu(AD,top,sakla,hesapla);
 }
 $('sifirla').onclick=()=>{kayit={};sakla();document.querySelectorAll('select,input').forEach(x=>x.value=x.tagName==='SELECT'?0:'');hesapla()};
 kur();
 guncelle(['gear-levels.json'],L=>{if(L.length){V=sade(L);kur()}});
+</script><script>
+{const s=document.querySelector('.sonuc'),d=document.createElement('button');d.className='git';d.textContent='Sonucu gör ↓';
+d.onclick=()=>s.scrollIntoView({behavior:'smooth'});document.body.append(d);
+new IntersectionObserver(([g])=>d.hidden=g.isIntersecting).observe(s)}
 </script></body></html>

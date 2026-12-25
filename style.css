@@ -137,7 +137,14 @@ nav .altmenu a{min-height:36px;padding:4px 10px;font-size:.9rem}
 .portal.hesapta footer{display:none}
 .portal.hesapta main{padding-bottom:0}
 @media(max-width:899px){#hesap iframe{height:calc(100dvh - 215px)}}
+a.arac img.kartresim{width:64px;height:64px;flex:none;object-fit:contain;border-radius:10px;background:color-mix(in srgb,var(--renk) 14%,transparent)}
 /* Hesaplayıcı sayfaları */
+img.ikon{width:32px;height:32px;flex:none}
+.hesap td.malzeme{display:flex;gap:8px;align-items:center}
+.parca b{display:flex;gap:8px;align-items:center}img.parcaresim{width:48px;height:48px;flex:none}
+.onizleme{text-align:center;margin-bottom:10px}.onizleme img{height:110px;width:auto}
+img.afis{display:block;width:100%;max-height:180px;aspect-ratio:auto;object-fit:contain;margin-bottom:8px}
+img.kahraman{width:44px;height:44px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-inline-end:8px}
 body.hesap{padding:0 2px 20px}
 .hesap .iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:14px;align-items:start}
 .hesap .kart{margin-bottom:12px}.hesap h3{margin:0 0 10px;font-size:1rem}
@@ -156,3 +163,43 @@ body.hesap{padding:0 2px 20px}
 .hesap td.eksik{color:#f87171;font-weight:700}.hesap td.tamam{color:#68d391}
 .hesap footer{text-align:start;padding:10px 0}.hesap footer small{display:block}
 @media(max-width:699px){.hesap .iki{grid-template-columns:1fr}.sonuc{position:static;max-height:none}.parca{grid-template-columns:1fr 1fr}.parca b{grid-column:1/-1}}
+.parca{grid-template-columns:140px 1fr 1fr}.parca b span{white-space:nowrap}
+.hesap .sonuc td{white-space:nowrap}.hesap td.malzeme{white-space:normal}.hesap td input{width:66px}
+.hesap td:first-child:has(img){white-space:nowrap;color:var(--yazi)}
+@media(max-width:699px){.parca{grid-template-columns:1fr 1fr}}
+button.git{display:none}
+@media(max-width:699px){
+ button.git{display:block;position:fixed;right:10px;bottom:10px;z-index:3;box-shadow:0 4px 14px #0009}
+ .hesap{padding-bottom:64px}
+ .parca{grid-template-columns:64px 1fr 1fr;gap:8px}.parca b{grid-column:auto;flex-direction:column;gap:2px;font-size:.75rem;text-align:center}
+ img.parcaresim{width:40px;height:40px}
+ .arac-izgara{grid-template-columns:1fr 1fr;gap:8px}
+ a.arac{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:10px}a.arac small{display:none}
+}
+@media(max-width:699px){.sonuc .kart{padding:12px 8px}.hesap td,.hesap th{font-size:.72rem;padding:6px 2px}.hesap td input{width:52px;padding:4px 2px;font-size:.8rem}img.ikon{width:22px;height:22px}.hesap td.malzeme{gap:5px}.hesap td small{font-size:.62rem}}
+/* Savaş haritası */
+.savas{position:relative;width:100%;aspect-ratio:1;max-width:560px;margin:0 auto;border-radius:14px;border:1px solid var(--cizgi);overflow:hidden;
+ background-color:#0d141d;background-image:radial-gradient(circle at 50% 50%,#1b2a3b 0 18%,transparent 62%),linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:100% 100%,10% 10%,10% 10%}
+.savas.resimli{background-size:cover;background-position:center}
+.bolge,button.bolge{position:absolute;translate:-50% -50%;width:25%;min-height:44px;padding:4px 3px;border-radius:8px;border:2px solid #4a5a70;background:#141b25ee;color:var(--yazi);font:inherit;line-height:1.2;text-align:center;overflow:hidden}
+.bolge b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(.6rem,2.3vw,.75rem);font-weight:700}
+.bolge span{display:block;font-size:clamp(.55rem,2.1vw,.7rem);font-weight:400;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bolge.merkez{border-color:#e0a84e}.bolge.puan{border-color:#63b3ed}.bolge.bonus{border-color:#68d391}
+.hedefle .bolge{box-shadow:0 0 0 3px #e0a84e66}
+.rehberliste ul{margin:0 0 12px;padding-inline-start:18px;color:var(--soluk);font-size:.9rem}
+.bina{border-inline-start:3px solid #4a5a70;background:var(--zemin);border-radius:6px;padding:8px 12px;margin-bottom:8px}
+.bina.merkez{border-color:#e0a84e}.bina.puan{border-color:#63b3ed}.bina.bonus{border-color:#68d391}
+.bina b,.bina span,.bina small{display:block}.bina span{font-size:.9rem}.bina small{color:var(--soluk)}
+.sekmeler{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.sekmeler button{flex:none;background:var(--kart);border:1px solid var(--cizgi);color:var(--soluk);border-radius:20px;white-space:nowrap}
+.sekmeler button.secili{background:var(--yazi);border-color:var(--yazi);color:#0e1116}
+/* Yayınlanan planlar */
+.anaplan{display:block;margin-top:16px;padding:14px 18px;border:1px solid var(--ates);border-radius:10px;background:color-mix(in srgb,var(--ates) 10%,var(--kart));color:var(--yazi);text-decoration:none}
+.anaplan small,.anaplan span{display:block;color:var(--soluk);font-size:.85rem}.anaplan b{display:block;font-size:1.25rem}
+.planzaman{margin-bottom:12px}.planzaman>b{display:block;font-size:1.2rem}.planzaman>span{display:block;color:var(--soluk)}.planzaman .sayac{color:var(--ates);font-size:1.5rem}
+.planzaman p{color:var(--yazi);border-top:1px solid var(--cizgi);padding-top:10px;margin-bottom:0}
+input.adara{width:100%;min-height:48px;background:var(--zemin);color:var(--yazi);border:1px solid var(--ates);border-radius:10px;padding:10px 14px;font:inherit;margin-bottom:10px}
+.benim{white-space:pre-line;background:var(--ates);color:#1a1205;font-weight:700;border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.gorevler{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.gorevler .kart p{color:var(--yazi);margin:6px 0 0}
+#plan>div>div>h3{margin:20px 0 10px}#plan details{margin-bottom:10px}
