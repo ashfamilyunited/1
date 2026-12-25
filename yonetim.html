@@ -19,6 +19,13 @@
 </form>
 <p id="kim"></p><button id="cikis" hidden>Çıkış yap</button>
 <div id="panel" hidden>
+<div class="kart" id="duzenkutu" hidden>
+ <b>Sayfa düzeni</b>
+ <p>▲ ▼ ile sırayı değiştirin, görünmesini istemediğinizin işaretini kaldırın.</p>
+ <p>Menü</p><div id="duzenMenu"></div>
+ <p>Ana sayfa pencereleri</p><div id="duzenPanel"></div>
+ <button id="duzenKaydet">Düzeni kaydet</button>
+</div>
 <div class="kart" id="logokutu" hidden>
  <b>Logo yükle</b>
  <label>Resim (PNG, JPG veya WEBP, en fazla 2 MB)<input id="logodosya" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -34,6 +41,7 @@
  <option value="etkinlikler.json">Etkinlikler</option>
  <option value="kodlar.json">Hediye kodları</option>
  <option value="kadro.json">Kadro</option>
+ <option value="rehberler.json">Etkinlik rehberleri</option>
  <option value="eyalet-nap.json">Eyalet NAP ve tesisler</option>
  <option value="ayarlar.json">Site ayarları</option>
  <option value="ittifaklar.json">İttifaklar</option>
@@ -68,8 +76,8 @@
 <script>
 if (self !== top) document.getElementById('don').hidden = true;
 const $ = id => document.getElementById(id);
-const AD = {logo:'Logo adresi (yükleme kutusu doldurur)',ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
-const BOS = {ittifaklar:{id:'',etiket:'',isim:''},etkinlikler:{ad:'',utc:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};
+const AD = {rehberler:'Rehberler',baslik:'Başlık',sira:'Rotasyon sırası (yukarıdan aşağıya)',logo:'Logo adresi (yükleme kutusu doldurur)',ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
+const BOS = {rehberler:{baslik:'',metin:''},sira:'',ittifaklar:{id:'',etiket:'',isim:''},etkinlikler:{ad:'',utc:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
 let veri, dosya, itt, oturum = null;
 const rest = (yol, ayar = {}) => fetch(SB + yol, {cache: 'no-store', ...ayar, headers: {apikey: SB_KEY, 'Content-Type': 'application/json', ...(oturum && {Authorization: 'Bearer ' + oturum.token}), ...ayar.headers}});
@@ -89,10 +97,18 @@ function alan(nesne, k, etiket) {
       ekle.onclick = () => { v.push(structuredClone(BOS[k] ?? '')); ciz(); };
       d.append(ekle);
     } else for (const a in v)
-      if (!['github','diller'].includes(a) && !(a === 'son_tarih' && 'utc' in v)) d.append(alan(v, a, AD[a] || a));
+      if (!['github','diller','duzen'].includes(a) && !(a === 'son_tarih' && 'utc' in v)) d.append(alan(v, a, AD[a] || a));
     return d;
   }
-  const l = yap('label', etiket), i = yap('input');
+  if (k === 'sahip' || nesne === veri?.sira) {          // ittifak açılır listeden seçilir
+    const l = yap('label', etiket), s = yap('select');
+    const liste = [...new Set(['-', ...napIttifak, v || '-'])];
+    s.append(...liste.map(x => new Option(x === '-' ? 'Boş' : x, x))); s.value = v || '-';
+    if (!v) nesne[k] = '-';
+    s.onchange = () => nesne[k] = s.value; l.append(s); return l;
+  }
+  const l = yap('label', etiket), i = yap(k === 'metin' && 'baslik' in nesne ? 'textarea' : 'input');
+  if (i.tagName === 'TEXTAREA') { i.rows = 8; i.style.cssText = 'width:100%;font:inherit;padding:8px;background:var(--zemin);color:var(--yazi);border:1px solid var(--cizgi);border-radius:6px'; }
   if (typeof v === 'boolean') { i.type = 'checkbox'; i.checked = v; i.onchange = () => nesne[k] = i.checked; }
   else if (k === 'utc') {
     i.type = 'datetime-local';
@@ -111,12 +127,14 @@ function ciz() {
   }
   if (!veri.tesisler) return;
   const d = yap('button', 'Adil rotasyon uygula');
-  d.onclick = () => { dondur(veri.tesisler); dondur(veri.kale); ciz(); $('durum').textContent = 'Sahipler bir sıra kaydırıldı. Kontrol edip Kaydet deyin.'; };
+  d.onclick = () => { dondur(veri.tesisler); dondur(veri.kale); ciz(); $('durum').textContent = 'Rotasyon uygulandı. Kontrol edip Kaydet deyin.'; };
   $('form').prepend(d);
 }
-// Kilitli olmayanların sahipleri bir sonraki sıraya geçer
+// Sıra listesi doluysa her sahip listedeki bir sonraki ittifaka geçer; boşsa sahipler bir sıra kayar
 function dondur(liste) {
-  const acik = liste.filter(x => !x.kilit), eski = acik.map(x => x.sahip);
+  const acik = liste.filter(x => !x.kilit), sira = (veri.sira || []).filter(x => x && x !== '-');
+  if (sira.length) return acik.forEach(x => { const i = sira.indexOf(x.sahip); if (i >= 0) x.sahip = sira[(i + 1) % sira.length]; });
+  const eski = acik.map(x => x.sahip);
   acik.forEach((x, i) => x.sahip = eski[(i - 1 + eski.length) % eski.length]);
 }
 
@@ -227,6 +245,58 @@ async function onbellekTemizle() {
   if (window.caches) for (const k of await caches.keys()) if (k.startsWith('eyalet-')) await caches.delete(k);
   $('rapor').textContent = 'Önbellek temizlendi ✅';
 }
+const DUZEN = {
+  menu: {ana: 'Ana sayfa', rehber: 'Etkinlik rehberleri', etkinlik: 'Etkinlikler', kadro: 'Kadro', nap: 'Eyalet NAP', kod: 'Hediye kodları', araclar: 'Araçlar'},
+  panel: {etkinlik: 'Etkinlikler', kale: 'Kale ve taretler', kod: 'Hediye kodları', guclu: 'En güçlü oyuncular'}
+};
+let napIttifak = [];
+let duzen = {menu: [], panel: [], gizli: []};
+async function ayarlariOku() {
+  const r = await rest('/rest/v1/veriler?select=icerik&ittifak=eq.&dosya=eq.ayarlar');
+  if (!r.ok) throw Error(r.status);
+  return (await r.json())[0]?.icerik || (await fetch('ayarlar.json?v=' + Date.now())).json();
+}
+// Menü ve pencere gizlemeyi ayrı tutar: aynı adlılar (etkinlik, kod) karışmasın
+function duzenCiz() {
+  for (const [tur, kutu] of [['menu', 'duzenMenu'], ['panel', 'duzenPanel']]) {
+    const l = duzen[tur], gizli = duzen[tur + 'Gizli'];
+    $(kutu).replaceChildren(...l.map((id, i) => {
+      const satir = yap('div'); satir.style.cssText = 'display:flex;gap:6px;align-items:center;margin:4px 0';
+      const c = yap('input'); c.type = 'checkbox'; c.style.margin = 0; c.checked = !gizli.includes(id); c.disabled = id === 'ana';
+      c.onchange = () => duzen[tur + 'Gizli'] = c.checked ? gizli.filter(x => x !== id) : [...gizli, id];
+      const ad = yap('span', DUZEN[tur][id]); ad.style.flex = 1;
+      satir.append(c, ad);
+      for (const [yazi, yon] of [['▲', -1], ['▼', 1]]) {
+        const b = yap('button', yazi); b.setAttribute('aria-label', DUZEN[tur][id] + (yon < 0 ? ' yukarı' : ' aşağı'));
+        b.disabled = !l[i + yon];
+        b.onclick = () => { [l[i], l[i + yon]] = [l[i + yon], l[i]]; duzenCiz(); };
+        satir.append(b);
+      }
+      return satir;
+    }));
+  }
+}
+async function duzenYukle() {
+  let d = {};
+  try { d = (await ayarlariOku()).duzen || {}; } catch { return $('durum').textContent = 'Sayfa düzeni okunamadı.'; }
+  for (const tur of ['menu', 'panel']) {
+    const hepsi = Object.keys(DUZEN[tur]), kayitli = (d[tur] || []).filter(x => hepsi.includes(x));
+    duzen[tur] = [...kayitli, ...hepsi.filter(x => !kayitli.includes(x))];
+    duzen[tur + 'Gizli'] = d[tur + 'Gizli'] || [];
+  }
+  duzenCiz(); $('duzenkutu').hidden = false;
+}
+async function duzenKaydet() {
+  $('durum').textContent = 'Kaydediliyor...';
+  try {
+    const ayar = await ayarlariOku();
+    ayar.duzen = {menu: duzen.menu, panel: duzen.panel, menuGizli: duzen.menuGizli, panelGizli: duzen.panelGizli};
+    const k = await rest('/rest/v1/veriler?on_conflict=ittifak,dosya', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: JSON.stringify({ittifak: '', dosya: 'ayarlar', icerik: ayar})});
+    if (!k.ok) throw Error(k.status);
+    if (dosya === 'ayarlar') await yukle();
+    $('durum').textContent = 'Düzen kaydedildi ✅ Siteyi yenileyin.';
+  } catch (e) { $('durum').textContent = 'Kaydedilemedi: ' + e.message; }
+}
 const ittifakli = () => ['kadro', 'etkinlikler'].includes(dosya);
 async function yukle() {
   dosya = $('dosya').value.replace('.json', ''); $('itt').hidden = !ittifakli();
@@ -238,7 +308,10 @@ async function yukle() {
     if (!r.ok) throw Error(r.status);
     let j = (await r.json())[0]?.icerik;
     if (!j && i && i !== 'TUR') j = d === 'kadro' ? {gruplar: ['Lejyon 1', 'Lejyon 2', 'Yedek'].map(ad => ({ad, oyuncular: []}))} : {etkinlikler: []};
+    if (!j && d === 'rehberler') j = {rehberler: []};
     if (!j) { const f = await fetch(d + '.json?v=' + Date.now()); if (!f.ok) throw Error(f.status); j = await f.json(); }
+    if (d !== dosya || i !== itt) return;
+    if (j.tesisler) { j.sira ||= []; napIttifak = (await ittifakListesi()).map(x => x.etiket); }
     if (d !== dosya || i !== itt) return;
     veri = j; ciz(); $('durum').textContent = '';
   } catch (e) { $('durum').textContent = 'Okunamadı (' + e.message + ').'; }
@@ -275,11 +348,13 @@ $('giris').onsubmit = async e => {
   $('sifre').value = ''; $('giris').hidden = true; $('cikis').hidden = false;
   $('kim').textContent = oturum.rol === 'kurucu' ? 'Kurucu girişi' : 'R4/R5 girişi: ' + oturum.ittifak;
   if (veri) return $('durum').textContent = 'Giriş yapıldı. Kaydet diyebilirsiniz.';
-  for (const o of [...$('dosya').options]) if (oturum.rol !== 'kurucu' && ['ayarlar.json', 'ittifaklar.json'].includes(o.value)) o.remove();
+  for (const o of [...$('dosya').options]) if (oturum.rol !== 'kurucu' && ['ayarlar.json', 'ittifaklar.json', 'rehberler.json'].includes(o.value)) o.remove();
   await ittifaklar(); $('panel').hidden = false; yukle();
+  if (oturum.rol === 'kurucu') duzenYukle();
 };
 $('r4kaydet').onclick = r4Ayarla;
 $('logoyukle').onclick = logoYukle;
+$('duzenKaydet').onclick = duzenKaydet;
 $('ssoku').onclick = ssOku;
 $('yedek').onclick = yedekIndir;
 $('kontrol').onclick = sistemKontrol;
