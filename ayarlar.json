@@ -1,8 +1,8 @@
 {
   "ad": "FamilyUnited",
-  "state": "0000",
+  "state": "3104",
   "discord": "",
-  "github": { "kullanici": "", "depo": "" },
+  "github": { "kullanici": "ashfamilyunited", "depo": "1" },
   "duyuru": { "aktif": false, "metin": "Acil duyuru metni" },
   "diller": [ { "kod": "tr", "ad": "Türkçe" }, { "kod": "en", "ad": "English" } ]
 }
