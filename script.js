@@ -10,7 +10,19 @@ let sozluk = {}, ayar = {}, dil, ittifak;
 const t = k => sozluk[k] || k;
 
 /* Önbellek kıran, hataya dayanıklı veri okuma */
+const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
 async function oku(dosya) {
+  // Önce Supabase; kayıt yoksa depodaki dosya
+  const p = dosya.split('/'), ad = p.at(-1).replace('.json', '');
+  if (p[0] === 'veri') try {
+    const itt = p.length > 2 ? p[1] : '';
+    const r = await fetch(`${SB}/rest/v1/veriler?select=icerik&ittifak=eq.${encodeURIComponent(itt)}&dosya=eq.${ad}`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
+    if (r.ok) {
+      const [kayit] = await r.json();
+      if (kayit) return kayit.icerik;
+      if (itt && itt !== 'TUR') return {gruplar: [], etkinlikler: []};
+    }
+  } catch (e) { console.warn(e); }
   try {
     const r = await fetch(yol(dosya) + '?v=' + Date.now());
     if (!r.ok) throw Error(r.status);

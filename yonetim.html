@@ -11,28 +11,33 @@
 <main>
 <h2>Yönetim</h2>
 <p><a href="./" style="color:var(--buz)">Siteye dön</a></p>
-<div class="kart">
- <label>GitHub anahtarı (yalnızca kaydetmek için; kimseyle paylaşmayın)<input id="anahtar" type="password"></label>
- <button id="unut">Anahtarı sil</button>
-</div>
+<form class="kart" id="giris">
+ <label>E-posta<input id="eposta" type="email" required autocomplete="username"></label>
+ <label>Şifre<input id="sifre" type="password" required autocomplete="current-password"></label>
+ <button>Giriş yap</button>
+</form>
+<p id="kim"></p><button id="cikis" hidden>Çıkış yap</button>
+<div id="panel" hidden>
 <p><select id="dosya">
  <option value="etkinlikler.json">Etkinlikler</option>
  <option value="kodlar.json">Hediye kodları</option>
  <option value="kadro.json">Kadro</option>
  <option value="eyalet-nap.json">Eyalet NAP ve tesisler</option>
  <option value="ayarlar.json">Site ayarları</option>
-</select></p>
+ <option value="ittifaklar.json">İttifaklar</option>
+</select> <select id="itt" aria-label="İttifak"></select></p>
 <div id="form"></div>
 <p><button id="kaydet">Kaydet</button></p>
+</div>
 <p id="durum"></p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const AD = {etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
-const BOS = {etkinlikler:{ad:'',utc:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};
-let veri, sha, dosya, repo = {kullanici:'ashfamilyunited', depo:'1'};
-const api = () => `https://api.github.com/repos/${repo.kullanici}/${repo.depo}/contents/${dosya}`;
-const basliklar = () => ({Authorization: 'Bearer ' + $('anahtar').value.trim()});
+const AD = {ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
+const BOS = {ittifaklar:{id:'',etiket:'',isim:''},etkinlikler:{ad:'',utc:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};
+const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
+let veri, dosya, itt, oturum = null;
+const rest = (yol, ayar = {}) => fetch(SB + yol, {cache: 'no-store', ...ayar, headers: {apikey: SB_KEY, 'Content-Type': 'application/json', ...(oturum && {Authorization: 'Bearer ' + oturum.token}), ...ayar.headers}});
 const yap = (t, m) => { const e = document.createElement(t); if (m != null) e.textContent = m; return e; };
 
 function alan(nesne, k, etiket) {
@@ -74,38 +79,64 @@ function dondur(liste) {
   acik.forEach((x, i) => x.sahip = eski[(i - 1 + eski.length) % eski.length]);
 }
 
+const ittifakli = () => ['kadro', 'etkinlikler'].includes(dosya);
 async function yukle() {
-  dosya = $('dosya').value; veri = null; sha = null; $('form').replaceChildren(); $('durum').textContent = 'Yükleniyor...';
-  const istenen = dosya;
+  dosya = $('dosya').value.replace('.json', ''); $('itt').hidden = !ittifakli();
+  itt = ittifakli() ? $('itt').value : '';
+  veri = null; $('form').replaceChildren(); $('durum').textContent = 'Yükleniyor...';
+  const d = dosya, i = itt;
   try {
-    let j, s;
-    if ($('anahtar').value) {
-      const r = await fetch(api(), {headers: basliklar(), cache: 'no-store'});
-      if (!r.ok) throw Error(r.status);
-      const g = await r.json(); s = g.sha;
-      j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.content.replace(/\n/g, '')), c => c.charCodeAt(0))));
-    } else j = await (await fetch(istenen + '?v=' + Date.now())).json();
-    if (istenen !== dosya) return;
-    veri = j; sha = s; ciz(); $('durum').textContent = '';
-  } catch (e) { $('durum').textContent = 'Dosya okunamadı. Anahtarı kontrol edin. (' + e.message + ')'; }
+    const r = await rest(`/rest/v1/veriler?select=icerik&ittifak=eq.${encodeURIComponent(i)}&dosya=eq.${d}`);
+    if (!r.ok) throw Error(r.status);
+    let j = (await r.json())[0]?.icerik;
+    if (!j && i && i !== 'TUR') j = d === 'kadro' ? {gruplar: ['Lejyon 1', 'Lejyon 2', 'Yedek'].map(ad => ({ad, oyuncular: []}))} : {etkinlikler: []};
+    if (!j) { const f = await fetch(d + '.json?v=' + Date.now()); if (!f.ok) throw Error(f.status); j = await f.json(); }
+    if (d !== dosya || i !== itt) return;
+    veri = j; ciz(); $('durum').textContent = '';
+  } catch (e) { $('durum').textContent = 'Okunamadı (' + e.message + ').'; }
+}
+async function ittifaklar() {
+  let l;
+  try { l = (await (await rest('/rest/v1/veriler?select=icerik&ittifak=eq.&dosya=eq.ittifaklar')).json())[0]?.icerik.ittifaklar; } catch {}
+  if (!l) try { l = (await (await fetch('ittifaklar.json?v=' + Date.now())).json()).ittifaklar; } catch {}
+  l = l || [{id: 'TUR', etiket: 'TUR'}];
+  if (oturum.rol !== 'kurucu') l = l.filter(x => x.id === oturum.ittifak);
+  $('itt').replaceChildren(...l.map(x => new Option(x.etiket, x.id)));
 }
 async function kaydet() {
   if (!veri) return;
-  if (!$('anahtar').value || !sha) return $('durum').textContent = 'Kaydetmek için GitHub anahtarınızı yazın.';
   if (veri.etkinlikler?.some(x => !x.ad || !x.utc)) return $('durum').textContent = 'Etkinlikte ad ve saat boş olamaz.';
+  if (veri.ittifaklar?.some(x => !/^[A-Za-z0-9_-]+$/.test(x.id) || !x.etiket)) return $('durum').textContent = 'Her ittifaka kısa kod (boşluksuz) ve etiket yazın.';
+  if (ittifakli() && !itt) return $('durum').textContent = 'İttifak seçili değil.';
   $('kaydet').disabled = true;
-  const bayt = new TextEncoder().encode(JSON.stringify(veri, null, 2));
-  const r = await fetch(api(), {method: 'PUT', headers: basliklar(), body: JSON.stringify({message: dosya + ' güncellendi', sha, content: btoa(String.fromCharCode(...bayt))})}).catch(() => null);
-  if (r?.ok) { sha = (await r.json()).content.sha; $('durum').textContent = 'Kaydedildi ✅ Site 2-3 dakika içinde güncellenir.'; }
-  else $('durum').textContent = 'Kaydedilemedi (' + (r?.status || 'internet yok') + '). Sayfayı yenileyip tekrar deneyin.';
+  const r = await rest('/rest/v1/veriler?on_conflict=ittifak,dosya', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: JSON.stringify({ittifak: itt, dosya, icerik: veri})}).catch(() => null);
   $('kaydet').disabled = false;
+  if (r?.ok) { $('durum').textContent = 'Kaydedildi ✅ Siteyi yenileyin.'; if (dosya === 'ittifaklar') ittifaklar(); }
+  else if (r?.status === 401) { $('giris').hidden = false; $('durum').textContent = 'Süre doldu. Yukarıdan tekrar giriş yapın, sonra Kaydet deyin.'; }
+  else $('durum').textContent = 'Kaydedilemedi (' + (r?.status || 'internet yok') + ').';
 }
-try { $('anahtar').value = localStorage.getItem('portal_anahtar') || ''; } catch {}
-$('anahtar').onchange = () => { try { localStorage.setItem('portal_anahtar', $('anahtar').value.trim()); } catch {} yukle(); };
-$('unut').onclick = () => { try { localStorage.removeItem('portal_anahtar'); } catch {} $('anahtar').value = ''; yukle(); };
+$('giris').onsubmit = async e => {
+  e.preventDefault(); $('durum').textContent = 'Giriş yapılıyor...';
+  try {
+    oturum = null;
+    const r = await rest('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify({email: $('eposta').value.trim(), password: $('sifre').value})});
+    if (!r.ok) throw Error('E-posta veya şifre yanlış.');
+    oturum = {token: (await r.json()).access_token};
+    const y = (await (await rest('/rest/v1/yetkiler?select=rol,ittifak')).json())[0];
+    if (!y) throw Error('Bu hesabın yetkisi yok.');
+    Object.assign(oturum, y);
+  } catch (h) { oturum = null; return $('durum').textContent = h.message; }
+  $('sifre').value = ''; $('giris').hidden = true; $('cikis').hidden = false;
+  $('kim').textContent = oturum.rol === 'kurucu' ? 'Kurucu girişi' : 'R4/R5 girişi: ' + oturum.ittifak;
+  if (veri) return $('durum').textContent = 'Giriş yapıldı. Kaydet diyebilirsiniz.';
+  for (const o of [...$('dosya').options]) if (oturum.rol !== 'kurucu' && ['ayarlar.json', 'ittifaklar.json'].includes(o.value)) o.remove();
+  await ittifaklar(); $('panel').hidden = false; yukle();
+};
+$('cikis').onclick = () => location.reload();
 $('dosya').onchange = yukle;
+$('itt').onchange = yukle;
 $('kaydet').onclick = kaydet;
-yukle();
+try { localStorage.removeItem('portal_anahtar'); } catch {}
 </script>
 </body>
 </html>
