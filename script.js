@@ -420,14 +420,6 @@ function ozelKutu(k) {
     const f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + v; f.title = 'Video'; f.allowFullscreen = true; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f;
   }
 }
-/* Yönetim kapanınca: ayarlar ve sayfalar yeniden okunur */
-async function tazele() {
-  ayar = await oku('veri/ayarlar.json') || ayar;
-  menuDuzeni(); gorunum();
-  if (ayar.ad) $('#ad').textContent = ayar.ad;
-  $('#duyuru').textContent = ayar.duyuru?.metin || ''; $('#duyuru').hidden = !ayar.duyuru?.aktif;
-  await ozelSayfalar(); await ciz(); sayfaGoster();
-}
 /* Her bölüm ayrı ekran gibi açılır */
 function sayfaGoster() {
   const h = location.hash.slice(1), arac = h.startsWith('h/') ? decodeURIComponent(h.slice(2)) + '.html' : '';
@@ -560,7 +552,7 @@ addEventListener('error', e => {
 async function basla() {
   ayar = await oku('veri/ayarlar.json') || {};
   const liste = (await oku('veri/ittifaklar.json'))?.ittifaklar || [{id:'TUR', etiket:'TUR'}];
-  const diller = [{kod:'tr', ad:'Türkçe'}, {kod:'en', ad:'English'}, {kod:'ru', ad:'Русский'}, {kod:'ar', ad:'العربية'}];  // yeni dil buraya
+  const diller = [{kod:'tr', ad:'Türkçe'}, {kod:'en', ad:'English'}];  // yeni dil buraya
   $('#dil').append(...diller.map(d => new Option(d.ad, d.kod)));
   $('#ittifak').append(...liste.map(i => new Option(i.etiket, i.id)));
   const tarayici = navigator.language.slice(0, 2);
@@ -634,7 +626,7 @@ if (yonetimLink) {
       const f = document.createElement('iframe'); f.title = 'Yönetim';
       f.src = yol('yonetim.html'); f.style.height = 'calc(100% - 52px)';
       kapat.onclick = () => pencere.close();
-      pencere.onclose = () => tazele();       // kapanınca site yenilenir
+      pencere.onclose = () => location.reload();   // yeni ittifak, renk, sayfa: hepsi yeniden okunur
       pencere.append(kapat, f); document.body.append(pencere);
     }
     pencere.showModal();

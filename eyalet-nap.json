@@ -1,7 +1,5 @@
 {
- "kurallar": [
-  "Örnek kural: NAP üyelerine saldırı yok"
- ],
+ "kurallar": [],
  "tesisler": [
   {
    "ad": "Tesis 1",
