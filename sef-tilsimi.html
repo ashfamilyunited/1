@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şef tılsımı</title><link rel="stylesheet" href="style.css"><script src="hesap.js"></script>
+<body class="hesap"><div class="iki"><div>
+<div class="kart"><b>Hepsine birden uygula</b><div class="ikili"><label>Şu an<select id="t0"></select></label><label>Hedef<select id="t1"></select></label></div></div>
+<div id="liste"></div></div>
+<aside class="sonuc"><div class="kart"><h3>Sonuç</h3><div class="ozetler"><div><span>Güç artışı</span><b id="guc">0</b></div><div><span>Tılsım puanı artışı</span><b id="puan">0</b></div></div>
+<table id="ihtiyac"></table><button id="sifirla" class="ince">Sıfırla</button></div></aside></div>
+<footer><small id="kaynak">Kayıtlı veri gösteriliyor.</small><small>Topluluk verisidir, oyundaki değerleri kontrol edin. Kaynak: whiteout-survival-data, MIT lisansı.</small>
+<details><summary><small>Lisans metni</small></summary><pre style="white-space:pre-wrap"><small>MIT License
+
+Copyright (c) 2026 Christopher Pezza
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</small></pre></details></footer>
+<script>
+const GRUP=[["Piyade",[["p1","1. tılsım"],["p2","2. tılsım"],["p3","3. tılsım"],["p4","4. tılsım"],["p5","5. tılsım"],["p6","6. tılsım"]]],["Mızraklı",[["m1","1. tılsım"],["m2","2. tılsım"],["m3","3. tılsım"],["m4","4. tılsım"],["m5","5. tılsım"],["m6","6. tılsım"]]],["Nişancı",[["n1","1. tılsım"],["n2","2. tılsım"],["n3","3. tılsım"],["n4","4. tılsım"],["n5","5. tılsım"],["n6","6. tılsım"]]]], AD={"charm-guide":["Tılsım Rehberi","Charm Guide"],"charm-design":["Tılsım Tasarımı","Charm Design"],"charm-secrets":["Tılsım Sırrı","Jewel Secrets"]};
+const sade=L=>[...L].sort((a,b)=>a.order-b.order).map(x=>[String(x.name),Object.fromEntries(x.materials.map(m=>[m.itemId,+m.amount||0])),+x.powerTotal||0,+x.score||0]);
+let V=[["Level 1",{"charm-guide":5,"charm-design":5},205700,625],["Level 2",{"charm-guide":40,"charm-design":15},288000,1250],["Level 3",{"charm-guide":60,"charm-design":40},370000,3125],["Level 4 Stage 0",{"charm-guide":80,"charm-design":100},452000,8750],["Level 4 Stage 1",{"charm-guide":25,"charm-design":50},483000,2813],["Level 4 Stage 2",{"charm-guide":25,"charm-design":50},514000,2813],["Level 4 Stage 3",{"charm-guide":25,"charm-design":50},545000,2812],["Level 5 Stage 0",{"charm-guide":25,"charm-design":50},576000,2812],["Level 5 Stage 1",{"charm-guide":30,"charm-design":75},607000,3125],["Level 5 Stage 2",{"charm-guide":30,"charm-design":75},638000,3125],["Level 5 Stage 3",{"charm-guide":30,"charm-design":75},669000,3125],["Level 6 Stage 0",{"charm-guide":30,"charm-design":75},700000,3125],["Level 6 Stage 1",{"charm-guide":35,"charm-design":100},731000,3125],["Level 6 Stage 2",{"charm-guide":35,"charm-design":100},762000,3125],["Level 6 Stage 3",{"charm-guide":35,"charm-design":100},793000,3125],["Level 7 Stage 0",{"charm-guide":35,"charm-design":100},824000,3125],["Level 7 Stage 1",{"charm-guide":50,"charm-design":100},855000,3250],["Level 7 Stage 2",{"charm-guide":50,"charm-design":100},886000,3250],["Level 7 Stage 3",{"charm-guide":50,"charm-design":100},917000,3250],["Level 8 Stage 0",{"charm-guide":50,"charm-design":100},948000,3250],["Level 8 Stage 1",{"charm-guide":75,"charm-design":100},979000,3500],["Level 8 Stage 2",{"charm-guide":75,"charm-design":100},1010000,3500],["Level 8 Stage 3",{"charm-guide":75,"charm-design":100},1041000,3500],["Level 9 Stage 0",{"charm-guide":75,"charm-design":100},1072000,3500],["Level 9 Stage 1",{"charm-guide":105,"charm-design":105},1103000,3750],["Level 9 Stage 2",{"charm-guide":105,"charm-design":105},1134000,3750],["Level 9 Stage 3",{"charm-guide":105,"charm-design":105},1165000,3750],["Level 10 Stage 0",{"charm-guide":105,"charm-design":105},1196000,3750],["Level 10 Stage 1",{"charm-guide":140,"charm-design":105},1227000,4000],["Level 10 Stage 2",{"charm-guide":140,"charm-design":105},1258000,4000],["Level 10 Stage 3",{"charm-guide":140,"charm-design":105},1289000,4000],["Level 11 Stage 0",{"charm-guide":140,"charm-design":105},1320000,4000],["Level 11 Stage 1",{"charm-guide":116,"charm-design":90,"charm-secrets":3},1363200,3400],["Level 11 Stage 2",{"charm-guide":116,"charm-design":90,"charm-secrets":3},1406400,3400],["Level 11 Stage 3",{"charm-guide":116,"charm-design":90,"charm-secrets":3},1449600,3400],["Level 11 Stage 4",{"charm-guide":116,"charm-design":90,"charm-secrets":3},1492800,3400],["Level 12 Stage 0",{"charm-guide":116,"charm-design":90,"charm-secrets":3},1536000,3400],["Level 12 Stage 1",{"charm-guide":116,"charm-design":90,"charm-secrets":6},1579200,3600],["Level 12 Stage 2",{"charm-guide":116,"charm-design":90,"charm-secrets":6},1622400,3600],["Level 12 Stage 3",{"charm-guide":116,"charm-design":90,"charm-secrets":6},1665600,3600],["Level 12 Stage 4",{"charm-guide":116,"charm-design":90,"charm-secrets":6},1708800,3600],["Level 13 Stage 0",{"charm-guide":116,"charm-design":90,"charm-secrets":6},1752000,3600],["Level 13 Stage 1",{"charm-guide":120,"charm-design":100,"charm-secrets":9},1795200,3800],["Level 13 Stage 2",{"charm-guide":120,"charm-design":100,"charm-secrets":9},1838400,3800],["Level 13 Stage 3",{"charm-guide":120,"charm-design":100,"charm-secrets":9},1881600,3800],["Level 13 Stage 4",{"charm-guide":120,"charm-design":100,"charm-secrets":9},1924800,3800],["Level 14 Stage 0",{"charm-guide":120,"charm-design":100,"charm-secrets":9},1968000,3800],["Level 14 Stage 1",{"charm-guide":120,"charm-design":100,"charm-secrets":14},2011200,4000],["Level 14 Stage 2",{"charm-guide":120,"charm-design":100,"charm-secrets":14},2054400,4000],["Level 14 Stage 3",{"charm-guide":120,"charm-design":100,"charm-secrets":14},2097600,4000],["Level 14 Stage 4",{"charm-guide":120,"charm-design":100,"charm-secrets":14},2140800,4000],["Level 15 Stage 0",{"charm-guide":120,"charm-design":100,"charm-secrets":14},2184000,4000],["Level 15 Stage 1",{"charm-guide":130,"charm-design":110,"charm-secrets":20},2227200,4200],["Level 15 Stage 2",{"charm-guide":130,"charm-design":110,"charm-secrets":20},2270400,4200],["Level 15 Stage 3",{"charm-guide":130,"charm-design":110,"charm-secrets":20},2313600,4200],["Level 15 Stage 4",{"charm-guide":130,"charm-design":110,"charm-secrets":20},2356800,4200],["Level 16 Stage 0",{"charm-guide":130,"charm-design":110,"charm-secrets":20},2400000,4200],["Level 16 Stage 1",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2424000,2500],["Level 16 Stage 2",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2448000,2500],["Level 16 Stage 3",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2472000,2500],["Level 16 Stage 4",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2496000,2500],["Level 16 Stage 5",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2520000,2500],["Level 16 Stage 6",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2544000,2500],["Level 16 Stage 7",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2568000,2500],["Level 16 Stage 8",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2592000,2500],["Level 17 Stage 0",{"charm-guide":85,"charm-design":70,"charm-secrets":15},2616000,2500],["Level 17 Stage 1",{"charm-guide":100,"charm-design":90,"charm-secrets":20},2640000,2700],["Level 17 Stage 2",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2664000,2700],["Level 17 Stage 3",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2688000,2700],["Level 17 Stage 4",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2712000,2700],["Level 17 Stage 5",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2736000,2700],["Level 17 Stage 6",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2760000,2700],["Level 17 Stage 7",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2784000,2700],["Level 17 Stage 8",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2808000,2700],["Level 18 Stage 0",{"charm-guide":150,"charm-design":130,"charm-secrets":20},2832000,2700]];
+const sakla=hafizaAc('tilsim');
+const tr=a=>a.replace(/^Common/,'Sıradan').replace(/^Rare/,'Nadir').replace(/^Epic/,'Epik').replace(/^Mythic/,'Efsanevi').replace(/^Legendary/,'Destansı').replace(/Star (\d)/,'$1★').replace(/^Level/,'Seviye').replace(/Stage (\d)/,(m,n)=>n==='0'?'':'· '+n+'. adım').trim();
+const secenekler=s=>{const v=s.value;s.replaceChildren(new Option('Yok',0),...V.map((x,i)=>new Option(tr(x[0]),i+1)));s.value=v&&+v<=V.length?v:0};
+function kur(){
+  $('liste').replaceChildren(...GRUP.map(([grup,parcalar])=>{const k=el('div',null,'kart');k.append(el('h3',grup));
+    for(const [id,ad] of parcalar){const r=el('div',null,'parca');r.append(el('b',ad));
+      for(const [u,y] of [['0','Şu an'],['1','Hedef']]){const l=el('label',y),s=el('select');s.id=id+'_'+u;s.dataset.u=u;s.value=0;secenekler(s);s.value=kayit[s.id]||0;
+        s.onchange=()=>{const a=$(id+'_0'),b=$(id+'_1');if(+b.value<+a.value){if(s===a)b.value=a.value;else a.value=b.value}kayit[a.id]=a.value;kayit[b.id]=b.value;sakla();hesapla()};
+        l.append(s);r.append(l)}
+      k.append(r)}
+    return k}));
+  for(const u of ['0','1']){const s=$('t'+u);secenekler(s);s.onchange=()=>{document.querySelectorAll('select[data-u="'+u+'"]').forEach(x=>{x.value=s.value;x.onchange()})}}
+  hesapla();
+}
+function hesapla(){
+  const top={};let guc=0,puan=0;
+  for(const [,parcalar] of GRUP) for(const [id] of parcalar){const a=+$(id+'_0').value,b=+$(id+'_1').value;
+    for(let i=a;i<b;i++) for(const [m,n] of Object.entries(V[i][1])) top[m]=(top[m]||0)+n;
+    const f=n=>(b?V[b-1][n]:0)-(a?V[a-1][n]:0); guc+=f(2); puan+=f(3)}
+  $('guc').textContent=sayi(guc);$('puan').textContent=sayi(puan);ihtiyacTablosu(AD,top,sakla,hesapla);
+}
+$('sifirla').onclick=()=>{kayit={};sakla();document.querySelectorAll('select,input').forEach(x=>x.value=x.tagName==='SELECT'?0:'');hesapla()};
+kur();
+guncelle(['charm-levels.json'],L=>{if(L.length){V=sade(L);kur()}});
+</script></body></html>

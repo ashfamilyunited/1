@@ -57,6 +57,13 @@ function kart(baslik, metin, kopya) {
   if (kopya) { const b = el('button', t('kopyala')); b.onclick = () => kopyala(kopya); k.append(b); }
   return k;
 }
+/* "Kaç günde bir" doluysa geçmiş tarih bir sonraki tekrara taşınır */
+function ileriTarih(x) {
+  const ara = +x.tekrar * 864e5, z = +new Date(x.utc);
+  if (!(ara > 0) || !z) return x;
+  const n = Math.max(0, Math.ceil((Date.now() - z) / ara));
+  return {...x, utc: new Date(z + n * ara).toISOString(), son_tarih: ''};
+}
 const gecerli = x => !x.son_tarih || new Date(x.son_tarih + 'T23:59:59Z') >= new Date();
 function doldur(id, liste, yap, hata) {
   const kutu = $('#' + id + ' .izgara');
@@ -70,7 +77,7 @@ async function ciz() {
     oku('veri/kodlar.json'), oku('veri/eyalet-nap.json'),
     oku(`veri/${secim}/kadro.json`), oku(`veri/${secim}/etkinlikler.json`)]);
   if (secim !== ittifak) return;
-  const etkinlikler = etk?.etkinlikler?.filter(gecerli).sort((a, b) => new Date(a.utc) - new Date(b.utc));
+  const etkinlikler = etk?.etkinlikler?.map(ileriTarih).filter(gecerli).sort((a, b) => new Date(a.utc) - new Date(b.utc));
   const kodlar = kod?.kodlar?.filter(gecerli);
   doldur('etkinlik', etkinlikler, etkinlikSatiri, `veri/${secim}/etkinlikler.json`);
   doldur('kod', kodlar, kodBileti, 'veri/kodlar.json');
@@ -101,6 +108,7 @@ function etkinlikSatiri(x) {
   orta.append(el('b', x.ad), el('span', `${z.toLocaleTimeString(dil, {hour: '2-digit', minute: '2-digit'})} (UTC ${x.utc.slice(11, 16)})`));
   const s = el('div', null, 'sayac'); s.dataset.z = +z;
   const d = el('button', t('kopyala'), 'ince'); d.onclick = () => kopyala(`${x.ad}: ${x.utc.slice(0, 16).replace('T', ' ')} UTC`);
+  if (x.aciklama) orta.append(el('span', x.aciklama, 'talimat'));
   r.append(tarih, orta, s, d); return r;
 }
 function kodBileti(x) {
@@ -160,7 +168,7 @@ function menuDuzeni() {
   if (!d || !$('.kisayollar')) return;
   const menu = $('#menu'), son = menu.querySelector('a[href="yonetim.html"]');
   menu.querySelectorAll('b').forEach(b => b.hidden = !!d.menu);
-  for (const [kap, secici, once] of [[menu, 'a[href^="#"]', son], [$('.kisayollar'), 'a', null]]) {
+  for (const [kap, secici, once] of [[menu, ':scope > a[href^="#"]', son], [$('.kisayollar'), 'a', null]]) {
     const l = [...kap.querySelectorAll(secici)], ids = l.map(a => a.getAttribute('href').slice(1));
     l.forEach(a => a.hidden = (d.menuGizli || []).includes(a.getAttribute('href').slice(1)));
     if (d.menu) sirala(ids, d.menu).forEach(id => kap.insertBefore(l[ids.indexOf(id)], once));
@@ -168,10 +176,13 @@ function menuDuzeni() {
 }
 /* Her bölüm ayrı ekran gibi açılır */
 function sayfaGoster() {
-  const hedef = document.getElementById(location.hash.slice(1));
+  const h = location.hash.slice(1), arac = h.startsWith('h/') ? decodeURIComponent(h.slice(2)) + '.html' : '';
+  const hedef = arac ? $('#hesap') : document.getElementById(h);
   const aktif = hedef?.matches('main > section') ? hedef : $('#ana');
   document.querySelectorAll('main > section').forEach(b => b.hidden = b !== aktif);
-  document.querySelectorAll('#menu a, .kisayol').forEach(a => a.classList.toggle('secili', a.getAttribute('href') === '#' + aktif.id));
+  document.querySelectorAll('#menu a, .kisayol').forEach(a => a.classList.toggle('secili', a.getAttribute('href') === '#' + (arac ? h : aktif.id)));
+  document.body.classList.toggle('hesapta', !!arac);
+  if (arac) hesapAc(arac);
   scrollTo(0, 0);
 }
 if ($('#ana')) { addEventListener('hashchange', sayfaGoster); sayfaGoster(); }
@@ -186,32 +197,76 @@ function say() {
     }));
   });
 }
-/* araclar/ klasörünü GitHub'dan tarar; 10 dk saklar */
+/* Hesaplayıcılar: ana dizindeki .html dosyaları otomatik listelenir */
+const SIMGE = {
+  kalkan: 'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z', tas: 'M6 3h12l4 6-10 12L2 9zM2 9h20', asker: 'M14 3h7v7L9 22l-7-7zM5 12l7 7',
+  bina: 'M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h2M14 10h2', kisi: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-6 16-6 16 0',
+  kupa: 'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8', hesap: 'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2'};
+const ARAC = {
+  'sef-ekipmani.html': ['Şef ekipmanı', 'Şef', 'kalkan', 'Malzeme, güç ve puan hesabı'],
+  'sef-tilsimi.html': ['Şef tılsımı', 'Şef', 'tas', '18 tılsım için malzeme hesabı'],
+  'asker.html': ['Asker eğitimi', 'Şehir ve asker', 'asker', 'Kaynak, süre ve yükseltme'],
+  'binalar.html': ['Bina yükseltme', 'Şehir ve asker', 'bina', 'Seviye aralığı için maliyet'],
+  'etkinlik-puanı.html': ['Etkinlik puanı', 'Etkinlik', 'kupa', 'SvS, KOI ve diğerleri'],
+  'kahramanlar.html': ['Kahramanlar', 'Kahraman', 'kisi', 'Nesil ve sınıfa göre tablo']};
+const KATEGORI = ['Şef', 'Şehir ve asker', 'Etkinlik', 'Kahraman', 'Diğer'];
+let aracListe = [];
+const aracBilgi = ad => ARAC[ad] || [ad.slice(0, -5).replace(/-/g, ' ').replace(/^./, h => h.toLocaleUpperCase('tr')), 'Diğer', 'hesap', ''];
+function simge(ad) {
+  const ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  g.setAttribute('viewBox', '0 0 24 24'); g.setAttribute('aria-hidden', 'true'); p.setAttribute('d', SIMGE[ad]); g.append(p); return g;
+}
+function aracKartlari() {
+  return KATEGORI.map((k, sira) => {
+    const l = aracListe.filter(a => aracBilgi(a)[1] === k);
+    if (!l.length) return null;
+    const kutu = el('div', null, 'kategori renk' + sira), izgara = el('div', null, 'arac-izgara');
+    izgara.append(...l.map(ad => {
+      const [baslik, , ikon, aciklama] = aracBilgi(ad), a = el('a', null, 'arac'), m = el('span');
+      a.href = '#h/' + encodeURIComponent(ad.slice(0, -5)); m.append(el('b', baslik), el('small', aciklama)); a.append(simge(ikon), m); return a;
+    }));
+    kutu.append(el('h3', k), izgara); return kutu;
+  }).filter(Boolean);
+}
 async function araclar() {
-  let liste = ['ornek-hesaplayici.html'];
-  const c = hafiza.al('araclar3'), g = ayar.github || {};
+  let liste = Object.keys(ARAC);
+  const c = hafiza.al('araclar4'), g = ayar.github || {};
   if (c && Date.now() - c.z < 6e5) liste = c.liste;
   else if (g.kullanici && g.depo) try {
     const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.kullanici)}/${encodeURIComponent(g.depo)}/contents`);
     if (!r.ok) throw Error(r.status);
-    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html','404.html','yonetim.html'].includes(n) && !n.includes('('));
-    hafiza.yaz('araclar3', {z: Date.now(), liste});
+    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html', '404.html', 'yonetim.html', 'ornek-hesaplayici.html'].includes(n) && !n.includes('('));
+    hafiza.yaz('araclar4', {z: Date.now(), liste});
   } catch { liste = c?.liste || liste; }
-  const kutu = $('#araclar div');
-  for (const ad of liste) {
-    const baslik = ad.slice(0, -5).replace(/-/g, ' ').replace(/^./, h => h.toLocaleUpperCase('tr'));
-    const src = yol('araclar/' + encodeURIComponent(ad));
-    const h = el('h3', baslik); kutu.append(h);
-    try { if (!(await fetch(src, {method: 'HEAD'})).ok) throw 0; }
-    catch { kutu.append(kart(t('bakimda'), ad)); continue; }
-    const f = el('iframe'); f.title = baslik; f.loading = 'lazy'; f.onload = () => gonder(f); f.src = src;
-    kutu.append(f);
+  aracListe = liste;
+  $('#araclar div').replaceChildren(...aracKartlari());
+  const gizli = (ayar.duzen?.menuGizli || []).includes('araclar');
+  $('#anaAraclar').replaceChildren(...(gizli ? [] : aracKartlari()));
+  if (!gizli) {
+    const alt = el('div', null, 'altmenu');
+    alt.append(...[...liste].sort((a, b) => KATEGORI.indexOf(aracBilgi(a)[1]) - KATEGORI.indexOf(aracBilgi(b)[1])).map(ad => {
+      const a = el('a', aracBilgi(ad)[0]); a.href = '#h/' + encodeURIComponent(ad.slice(0, -5)); return a;
+    }));
+    $('#menu > a[href="#araclar"]').after(alt);
   }
+  sayfaGoster();
+}
+async function hesapAc(ad) {
+  const kutu = $('#hesap > div:last-child');
+  $('#hesap h2').textContent = aracBilgi(ad)[0];
+  if (kutu.dataset.ad === ad) return;
+  kutu.dataset.ad = ad; kutu.replaceChildren();
+  const src = yol(encodeURIComponent(ad));
+  let tamam = true;
+  try { tamam = (await fetch(src, {method: 'HEAD'})).ok; } catch { tamam = false; }
+  if (kutu.dataset.ad !== ad) return;
+  if (!tamam) { delete kutu.dataset.ad; return kutu.replaceChildren(kart(t('bakimda'), ad)); }
+  const f = el('iframe'); f.title = aracBilgi(ad)[0]; f.onload = () => gonder(f); f.src = src; kutu.replaceChildren(f);
 }
 const gonder = f => f.contentWindow.postMessage({tur: 'ayar', dil, ittifak}, location.origin);
 addEventListener('message', e => {
   if (e.origin !== location.origin || e.data?.tur !== 'boy') return;
-  const f = [...document.querySelectorAll('iframe')].find(f => f.contentWindow === e.source);
+  const f = [...document.querySelectorAll('iframe:not(#hesap iframe)')].find(f => f.contentWindow === e.source);
   if (f) f.style.height = Math.min(+e.data.boy || 360, 4000) + 'px';
 });
 let anaBaslik;
