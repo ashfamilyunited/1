@@ -2,6 +2,21 @@
    R4'ün kendi yazdığı mesajlar olduğu gibi kalır. */
 (() => {
 const SOZLUK = `
+💬 Sohbet|💬 Chat
+İttifakımız|Our alliance
+Ortak sohbet|All alliances
+Bütün ittifakların R4/R5'leri okur ve yazar.|R4/R5 of every alliance read and write here.
+Yalnızca kendi ittifakınızın R4/R5'leri görür.|Only the R4/R5 of your alliance see this.
+Oyundaki adınız|Your in-game name
+Mesaj yazın|Write a message
+Gönder|Send
+Henüz mesaj yok. İlk mesajı siz yazın.|No messages yet. Write the first one.
+Sohbet henüz kurulmadı. Kurucu veritabanı komutunu çalıştırmalı.|Chat is not set up yet. The founder must run the database command.
+Mesajı sil|Delete message
+Mesaj silinsin mi?|Delete this message?
+Silinemedi.|Could not delete.
+Önce oyundaki adınızı yazın.|First write your in-game name.
+🌐 Çevir|🌐 Translate
 📜 Kurallar|📜 Rules
 Kurallar|Rules
 İttifak kuralları|Alliance rules
@@ -528,7 +543,7 @@ function c(s) {
 let dil = 'tr';
 const cevir = s => dil === 'tr' || !s ? s : String(s).split('\n').map(c).join('\n');
 function metin(n) {
-  if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName)) return;
+  if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName) || n.parentNode?.className === 'hammetin') return;   // sohbet mesajları olduğu gibi kalır
   if (n.nodeValue !== n.__cv) n.__tr = n.nodeValue;   // yeni yazı geldi: aslını sakla
   const y = cevir(n.__tr); n.__cv = y; if (n.nodeValue !== y) n.nodeValue = y;
 }
