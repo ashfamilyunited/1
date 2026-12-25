@@ -10,7 +10,7 @@
 <body>
 <main>
 <h2>Yönetim</h2>
-<p><a href="./" style="color:var(--buz)">Siteye dön</a></p>
+<p id="don"><a href="./" style="color:var(--buz)">Siteye dön</a></p>
 <form class="kart" id="giris">
  <label>E-posta<input id="eposta" type="email" required autocomplete="username"></label>
  <label>Şifre<input id="sifre" type="password" required autocomplete="current-password"></label>
@@ -32,6 +32,7 @@
 <p id="durum"></p>
 </main>
 <script>
+if (self !== top) document.getElementById('don').hidden = true;
 const $ = id => document.getElementById(id);
 const AD = {ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
 const BOS = {ittifaklar:{id:'',etiket:'',isim:''},etkinlikler:{ad:'',utc:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};

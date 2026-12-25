@@ -160,3 +160,23 @@ if ($('#menu')) basla();
 document.head.append(Object.assign(document.createElement('link'), {rel: 'manifest', href: yol('manifest.json')}));
 document.head.append(Object.assign(document.createElement('link'), {rel: 'apple-touch-icon', href: yol('icon.png')}));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(yol('sw.js')).catch(console.warn);
+
+/* Yönetim panelini ana sayfanın içinde açar */
+const yonetimLink = $('#menu a[href="yonetim.html"]');
+if (yonetimLink) {
+  let pencere;
+  yonetimLink.addEventListener('click', e => {
+    e.preventDefault();
+    if (!pencere) {
+      pencere = el('dialog'); pencere.id = 'yonetimPencere';
+      pencere.style.cssText = 'width:min(700px,100%);height:90vh;max-width:100%;padding:8px;background:var(--zemin);color:var(--yazi);border:1px solid var(--buz);border-radius:12px';
+      const kapat = el('button', '✖ Kapat');
+      const f = document.createElement('iframe'); f.title = 'Yönetim';
+      f.src = yol('yonetim.html'); f.style.height = 'calc(100% - 52px)';
+      kapat.onclick = () => pencere.close();
+      pencere.onclose = () => ciz();          // kapanınca site yenilenir
+      pencere.append(kapat, f); document.body.append(pencere);
+    }
+    pencere.showModal();
+  });
+}
