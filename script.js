@@ -1,6 +1,6 @@
 /* Ortak motor. Tüm yollar bu dosyanın konumundan çözülür (GitHub Pages alt klasörü sorun olmaz). */
 const KOK = new URL('.', document.currentScript.src);
-const yol = p => new URL(p, KOK).href;
+const yol = p => new URL(p.split('/').pop(), KOK).href;   // tüm dosyalar ana dizinde
 const $ = s => document.querySelector(s);
 const hafiza = {
   al(k, v) { try { return JSON.parse(localStorage.getItem('portal_' + k)) ?? v; } catch { return v; } },
@@ -80,13 +80,13 @@ function say() {
 /* araclar/ klasörünü GitHub'dan tarar; 10 dk saklar */
 async function araclar() {
   let liste = ['ornek-hesaplayici.html'];
-  const c = hafiza.al('araclar'), g = ayar.github || {};
+  const c = hafiza.al('araclar2'), g = ayar.github || {};
   if (c && Date.now() - c.z < 6e5) liste = c.liste;
   else if (g.kullanici && g.depo) try {
-    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.kullanici)}/${encodeURIComponent(g.depo)}/contents/araclar`);
+    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.kullanici)}/${encodeURIComponent(g.depo)}/contents`);
     if (!r.ok) throw Error(r.status);
-    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html'));
-    hafiza.yaz('araclar', {z: Date.now(), liste});
+    liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html','404.html'].includes(n));
+    hafiza.yaz('araclar2', {z: Date.now(), liste});
   } catch { liste = c?.liste || liste; }
   const kutu = $('#araclar div');
   for (const ad of liste) {
