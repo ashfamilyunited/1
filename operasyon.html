@@ -9,13 +9,49 @@ body{padding-bottom:90px}
 .ust{position:sticky;top:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--cizgi)}
 .ust div{display:flex;align-items:center;gap:10px;max-width:1100px;margin:auto;padding:8px 14px;flex-wrap:wrap}
 .ust b{flex:1;white-space:nowrap}#kayitDurum{font-size:.8rem;color:var(--soluk)}
-.adimlar:not([hidden]){display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px!important;padding-top:0!important}
-.adimlar button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soluk)}
-.adimlar button.secili{color:var(--yazi);border-color:var(--ates)}
 main{max-width:1100px}
 input,select,textarea{min-height:44px;background:var(--zemin);color:var(--yazi);border:1px solid var(--cizgi);border-radius:8px;padding:8px 10px;font:inherit;max-width:100%}
 textarea{width:100%;min-height:90px}
+.bolumler:not([hidden]){display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px!important}
+.bolumler button{background:var(--kart);border:1px solid var(--cizgi);color:var(--yazi)}
+.bolumler button.secili{background:var(--ates);border-color:var(--ates);color:#1d0f02}
+.ikiSutun{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 12px}
+.buyuk{width:100%;min-height:52px;margin-bottom:12px;font-size:1.05rem}
+.etkSatir{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--cizgi)}.etkSatir span{display:block;font-size:.85rem;color:var(--soluk)}
+.napIzgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.napIzgara label{display:block;font-size:.85rem;color:var(--soluk)}.napIzgara input:not([type=checkbox]){display:block;width:100%;margin-top:3px}
+.napIzgara .kilit{display:flex;align-items:center;gap:6px;margin-top:4px}.napIzgara .kilit input{min-height:auto}
+.ortakNot{color:var(--soluk);margin-top:0}
+.baslikk{font-size:1.2rem;margin:6px 0 10px}.ipucu{color:var(--soluk);margin:0 0 6px}.ozetSatir{font-weight:700;color:var(--acik);margin:0 0 10px}
+#etkBaslik:not([hidden]){display:flex}#etkBaslik img{width:36px;height:36px;object-fit:contain}#etkBaslik b{font:700 1.25rem var(--baslik)}
+.etkKartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.etkKartlar button{display:flex;gap:14px;align-items:center;text-align:start;padding:14px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;color:var(--yazi)}
+.etkKartlar button:hover,.etkKartlar button:focus-visible{border-color:var(--ates)}.etkKartlar img{width:64px;height:64px;object-fit:contain;flex:none}
+.etkKartlar b{display:block;font:700 1.2rem var(--baslik)}.etkKartlar span{display:block;font-size:.85rem;font-weight:400;color:var(--soluk)}.etkKartlar em{font-style:normal;font-size:.75rem;font-weight:700;border-radius:8px;padding:1px 8px;background:#2f9e63;color:#fff}
+.binaSayfa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
+.binaSatir{display:grid;grid-template-columns:minmax(0,1fr) 64px 42px 42px 42px;gap:6px;margin-bottom:6px}.binaSatir input{width:100%;min-width:0}.binaSatir button{padding:0}
+.binaSatir textarea{grid-column:1/-1;min-height:84px}
+.yalniz{display:flex;align-items:center;gap:8px;margin:8px 0}.yalniz input{min-height:auto}
+#binaSec button.cip.sec::before{content:'✓ '}
+#harita .bolge.kapali{opacity:.35}
+.uye{display:inline-flex;gap:2px}.uye button.cip:first-child{border-radius:19px 4px 4px 19px}.uye button.cip+button.cip{border-radius:4px 19px 19px 4px}
+.binaBas{font-size:.8rem;color:var(--soluk);margin-bottom:4px}
+@media(max-width:599px){.binaSatir{grid-template-columns:64px 1fr 1fr 1fr;border-bottom:1px solid var(--cizgi);padding-bottom:8px}.binaSatir input:not([type=number]){grid-column:1/-1}.binaBas{display:none}}
+.acilirK>summary{font:700 1.1rem var(--baslik);cursor:pointer;min-height:34px}.acilirK[open]>summary{margin-bottom:12px}.acilirK .kart{background:var(--zemin)}
+#zamanKart textarea{min-height:44px}#zamanKart details{margin-top:4px}
+.olaylar{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:16px}
+.olaylar button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;background:var(--kart);border:2px solid var(--cizgi);border-radius:12px;color:var(--yazi);line-height:1.2}
+.olaylar button.secili{border-color:var(--ates);background:color-mix(in srgb,var(--ates) 13%,transparent)}.olaylar img{width:52px;height:52px;object-fit:contain}
+#harita .bolge em{display:inline-block;font:700 .7rem Barlow,sans-serif;font-style:normal;border-radius:8px;padding:0 6px;margin-top:2px;background:#3a4556;color:#fff}
+#harita .bolge em.az{background:var(--ates);color:#1d0f02}#harita .bolge em.dolu{background:#2f9e63}
+#binaPencere{width:min(560px,calc(100% - 24px));max-height:82vh;padding:0 16px 16px;background:var(--panel);color:var(--yazi);border:1px solid var(--ates);border-radius:16px}
+#binaPencere::backdrop{background:#000a}
+.bpUst{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 8px;background:var(--panel)}.bpUst b{display:block;font:700 1.35rem var(--baslik)}.bpUst span{color:var(--acik)}
+#bpBilgi{color:var(--soluk);margin:0 0 8px}#binaPencere h4{margin:14px 0 8px;padding:0}#bpAra{width:100%;margin-bottom:8px}
 label.alan{display:block;font-size:.8rem;color:var(--soluk);margin-bottom:10px}label.alan>*{display:block;width:100%;margin-top:3px}
+.yoklamaListe{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:12px}
+.yoklamaListe label{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--cizgi);border-radius:8px}.yoklamaListe input{width:20px;height:20px;margin:0}
+#devamsizlik,#yanitGelen,#yanitYok{white-space:pre-line;margin:0 0 10px}
 .kart{margin-bottom:12px}.kart h3{margin:0 0 10px;font-size:1rem}
 .dugmeler{display:flex;gap:8px;flex-wrap:wrap}
 button.ana{background:var(--ates);border-color:var(--ates);color:#1a1205}
@@ -41,76 +77,126 @@ pre.metin{white-space:pre-wrap;background:var(--zemin);border-radius:8px;padding
 #mesaj{position:fixed;left:50%;translate:-50%;bottom:92px;z-index:6;background:var(--yazi);color:#0e1116;padding:10px 16px;border-radius:20px;font-weight:600;max-width:92vw;text-align:center}
 @media(max-width:799px){
  .plan{grid-template-columns:minmax(0,1fr)}
- .havuz{order:-1;top:112px;z-index:3;max-height:34vh;margin:0}
+ .havuz{order:-1;position:static;max-height:none;margin:0}
+ .ust{position:static}
  .havuz .cipler{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}button.cip{flex:none}
  .oyuncu{grid-template-columns:minmax(0,1fr) 50px 44px 40px;border-bottom:1px solid var(--cizgi);padding-bottom:8px}
  .oyuncu .ad{grid-column:1/3}.oyuncu .gucg{grid-column:3/-1}.oyuncu select{grid-column:1/3;order:5}.oyuncu button{order:6}
  .cubuk button{flex:1;min-width:0;padding:8px 6px;font-size:.85rem}
 }
 </style>
+<script>
+try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mor: ['#b79cff', '#d5c6ff'], kirmizi: ['#ff7a72', '#ffaea8'], altin: ['#e6c15a', '#f2da92']}[JSON.parse(localStorage.getItem('portal_renk'))];
+  if (r) { document.documentElement.style.setProperty('--ates', r[0]); document.documentElement.style.setProperty('--acik', r[1]); } } catch {}
+</script>
 </head>
 <body>
 <div class="ust">
- <div><a href="index.html" id="siteDon">← Site</a><b>Operasyon odası</b><span id="kayitDurum" role="status"></span><select id="itt" aria-label="İttifak" hidden></select><button id="cikis" class="ikinci" hidden>Çıkış</button></div>
- <div class="adimlar" id="adimlar" hidden><button data-a="oyuncular">1. Oyuncular</button><button data-a="plan">2. Plan</button><button data-a="paylas">3. Paylaş</button></div>
+ <div><a href="index.html" id="siteDon">← Site</a><b>Operasyon odası</b><span id="kayitDurum" role="status"></span><select id="itt" translate="no" aria-label="İttifak" hidden></select><button id="cikis" class="ikinci" hidden>Çıkış</button></div>
+ <div class="bolumler" id="bolumler" hidden><button data-b="savas">📋 Etkinlik planı</button><button data-b="nap">🛡 Eyalet NAP</button><button data-b="kural">📜 Kurallar</button></div>
+ <div id="etkBaslik" hidden><button class="ikinci" id="etkGeri">← Etkinlikler</button><img id="etkResim" alt=""><b id="etkAdi"></b></div>
 </div>
 <main>
  <form class="kart giris" id="giris">
   <h3>R4 / R5 girişi</h3>
-  <label class="alan">İttifak<select id="girisItt"></select></label>
+  <label class="alan">İttifak<select id="girisItt" translate="no"></select></label>
   <label class="alan" id="postaAlan" hidden>Kurucu e-postası<input id="eposta" type="email" autocomplete="username"></label>
   <label class="alan">Şifre<input id="sifre" type="password" required autocomplete="current-password"></label>
   <div class="dugmeler"><button class="ana">Gir</button><button type="button" class="ikinci" id="kurucuAc">Kurucuyum</button></div>
   <p id="girisHata" role="alert"></p>
  </form>
 
- <section id="oyuncular" hidden>
-  <div class="kart"><h3>Oyuncu ekle</h3>
-   <div class="dugmeler"><label class="ikinciEtiket"><button type="button" id="ssSec">📷 Ekran görüntüsünden</button></label><button class="ikinci" id="yapistirAc">Listeden yapıştır</button><button class="ikinci" id="kadrodan">Sitedeki kadrodan al</button><button class="ikinci" id="tekEkle">Elle ekle</button></div>
-   <input type="file" id="ssDosya" accept="image/*" multiple hidden>
-   <div id="yapistirKutu" hidden><p><small>Her satıra bir oyuncu ve gücü: <b>Ahmet 245M</b></small></p><textarea id="yapistirMetin"></textarea><button id="yapistirEkle" class="ana">Ekle</button></div>
-   <div id="onay" hidden><p><b>Okunanları kontrol edin</b>, yanlışları düzeltin, sonra ekleyin.</p><div id="onayListe"></div><div class="dugmeler"><button id="onayEkle" class="ana">Listeye ekle</button><button id="onayIptal" class="ikinci">Vazgeç</button></div></div>
-  </div>
-  <div class="kart"><h3 id="oyuncuBaslik">Oyuncular</h3><input id="ara" type="search" placeholder="İsim ara" aria-label="İsim ara" style="width:100%;margin-bottom:10px"><p><small>★ ralli lideri demektir.</small></p><div id="oyuncuListe"></div></div>
+ <section id="kuralBolum" hidden>
+  <div class="kart"><h3>İttifak kuralları</h3>
+   <p class="ipucu">Her satıra bir kural yazın. Üyeler sitedeki Kurallar sayfasında okur.</p>
+   <textarea id="kuralMetin" rows="10" maxlength="4000" style="width:100%" placeholder="Örnek: Etkinliğe gelemeyecek olan önceden bildirir."></textarea>
+   <div class="dugmeler"><button type="button" class="ana" id="kuralKaydet">Kaydet ve yayınla</button></div></div>
+  <div class="kart"><h3>Yedek al</h3>
+   <p class="ipucu">Oyuncu listesi, planlar, yoklama ve kurallar tek bir yazı dosyası olarak iner.</p>
+   <div class="dugmeler"><button type="button" class="ikinci" id="yedekAl">Yedeği indir</button></div></div>
  </section>
 
- <section id="planBolum" hidden>
-  <div class="sekmeler" id="olaySekme"></div>
+ <section id="napBolum" hidden>
+  <p class="ortakNot">Bu bölüm tüm eyalet için ortaktır; yaptığınız değişikliği herkes görür.</p>
+  <div class="kart"><h3>Kale ve taretler</h3><div class="napIzgara" id="napKale"></div></div>
+  <div class="kart"><h3>Tesisler</h3><div class="napIzgara" id="napTesis"></div></div>
+  <div class="kart"><h3>Kurallar</h3><textarea id="napKural" placeholder="Her satıra bir kural"></textarea></div>
+  <div class="dugmeler"><button class="ana" id="napKaydet">NAP bilgisini kaydet</button><button class="ikinci" id="napKopya">Oyun sohbeti için kopyala</button></div>
+ </section>
+
+ <section id="secim" hidden>
+  <h3 class="baslikk">İttifak etkinlikleri</h3><p class="ipucu">Her etkinliğin planı hazır. Birine dokun, düzenle ve yayınla.</p>
+  <div class="etkKartlar" id="etkKartlar"></div>
+ </section>
+
+ <section id="etkinlik" hidden>
+  <p class="ipucu">Plan hazır. İstediğini değiştir, sonra alttaki <b>Yayınla</b> düğmesine bas. Değişiklikler kendiliğinden kaydedilir.</p>
+  <div class="kart" id="hizliKart">
+   <h3>1. Oyuncuları al</h3>
+   <div class="dugmeler"><button type="button" class="ana" id="hizliSS">📷 Ekran görüntüsünden al</button><button type="button" class="ikinci" id="hizliYapistir">📋 Listeden yapıştır</button></div>
+   <h3 style="margin-top:14px" id="secBaslik">2. Binaları seç</h3>
+   <p class="ipucu">Dokunarak aç ya da kapat. Her seçili binaya bir <b>★ ralli lideri</b> ve ondan güçsüz destek oyuncuları kendiliğinden atanır.</p>
+   <div class="cipler" id="binaSec"></div>
+  </div>
+  <div class="kart" id="zamanKart"><div class="ikiSutun">
+    <label class="alan">Etkinlik saati (kendi saatine göre)<input type="datetime-local" id="saat"></label>
+    <label class="alan">Herkese görünecek mesaj<textarea id="talimat"></textarea></label></div>
+   <details><summary>Gizli not (sadece R4/R5 görür)</summary><textarea id="gizli" aria-label="Gizli not"></textarea></details>
+   <p id="yayinDurum"></p><button class="tehlike" id="kaldir" hidden>Yayından kaldır</button></div>
+  <p class="ipucu">İsimleri değiştirmek için haritada bir binaya dokun.</p><p id="ozet" class="ozetSatir"></p>
   <div class="sekmeler" id="lejyonSekme"></div>
   <div class="plan">
    <div>
     <div id="harita"></div>
-    <div class="dugmeler" style="justify-content:center;margin-top:10px">
-     <select id="dagitim" aria-label="Dağıtım şekli"><option value="denge">Lejyonlar dengeli</option><option value="guclu">Güçlüler 1. lejyona</option></select>
-     <label class="ikinci" style="display:flex;align-items:center;gap:6px;font-size:.85rem"><input type="checkbox" id="tasi" style="min-height:auto"> Binaların yerini değiştir</label>
-     <button class="ikinci" id="arkaSec">Harita resmi koy</button><button class="ikinci" id="arkaSil" hidden>Resmi kaldır</button><input type="file" id="arkaDosya" accept="image/*" hidden>
-    </div>
     <div class="binalar" id="binaListe"></div>
     <details class="kart" style="margin-top:12px"><summary>Bina bilgileri: neyin ne işe yaradığı</summary><div id="rehber"></div></details>
    </div>
    <aside class="kart havuz"><h3 id="havuzBaslik">Bekleyenler</h3><p><small>İsme dokun, sonra binaya dokun.</small></p><div class="cipler" id="havuz"></div><h3 id="yedekBaslik" style="margin-top:12px">Yedekler</h3><div class="cipler" id="yedekler"></div></aside>
   </div>
- </section>
 
- <section id="paylas" hidden>
-  <div class="kart"><h3>Zaman ve talimat</h3>
-   <label class="alan">Etkinlik saati (kendi saatinize göre)<input type="datetime-local" id="saat"></label>
-   <label class="alan">Herkese görünecek talimat<textarea id="talimat" placeholder="Örn: İlk 5 dakika onarım tesislerini alın."></textarea></label>
-   <label class="alan">Gizli not (sadece R4/R5 görür)<textarea id="gizli"></textarea></label></div>
-  <div class="kart"><h3>Sitede yayınla</h3><p>Üyeler harita, bina görevleri, saat ve talimatı görür. Güç bilgisi ve gizli not yayınlanmaz.</p>
-   <div class="dugmeler"><button class="ana" id="yayinla">Yayınla</button><button class="tehlike" id="kaldir">Yayından kaldır</button></div><p id="yayinDurum"></p></div>
-  <div class="kart"><h3>Oyun sohbetine yapıştır</h3><div id="metinler"></div></div>
-  <div class="kart"><h3>Harita resmi</h3><button class="ikinci" id="resimIndir">Haritayı resim olarak indir</button></div>
+  <details class="kart acilirK" id="yanitKutu"><summary id="yanitOzet">🙋 Katılım yanıtları</summary>
+   <p id="yanitGelen"></p><p id="yanitYok"></p>
+   <div class="dugmeler"><button type="button" class="ana" id="yanitUygula">Yanıtlara göre yerleştir</button><button type="button" class="ikinci" id="yanitYenile">Yenile</button></div>
+  </details>
+  <details class="kart acilirK" id="yoklamaKutu"><summary>✅ Yoklama: kim geldi?</summary>
+   <p class="ipucu">Etkinlik bitince gelmeyenlerin işaretini kaldırın ve kaydedin.</p>
+   <div id="yoklamaListe" class="yoklamaListe"></div>
+   <div class="dugmeler"><button type="button" class="ana" id="yoklamaKaydet">Yoklamayı kaydet</button></div>
+   <h4>Devamsızlık</h4><p id="devamsizlik"></p>
+  </details>
+  <details class="kart acilirK" id="oyuncuKutu"><summary>👥 Oyuncular: ekle, çıkar, kim katılıyor</summary>
+  <label class="alan" id="dagitimAlan">Otomatik dağıtım şekli<select id="dagitim" aria-label="Dağıtım şekli"><option value="denge">Lejyonlar dengeli</option><option value="guclu">Güçlüler 1. lejyona</option></select></label>
+  <div class="kart"><h3>Oyuncu ekle</h3>
+   <div class="dugmeler"><label class="ikinciEtiket"><button type="button" id="ssSec">📷 Ekran görüntüsünden</button></label><button class="ikinci" id="yapistirAc">Listeden yapıştır</button><button class="ikinci" id="tekEkle">Elle ekle</button></div>
+   <input type="file" id="ssDosya" accept="image/*" multiple hidden>
+   <div id="yapistirKutu" hidden><p><small>Her satıra bir oyuncu ve gücü: <b>Ahmet 245M</b></small></p><textarea id="yapistirMetin"></textarea><label class="yalniz"><input type="checkbox" id="yalnizBu2" checked> Bu etkinliğe yalnızca bu listedekiler katılsın</label><button id="yapistirEkle" class="ana">Ekle</button></div>
+   <div id="onay" hidden><p><b>Okunanları kontrol edin</b>, yanlışları düzeltin, sonra ekleyin.</p><div id="onayListe"></div><label class="yalniz"><input type="checkbox" id="yalnizBu" checked> Bu etkinliğe yalnızca bu listedekiler katılsın</label><div class="dugmeler"><button id="onayEkle" class="ana">Listeye ekle</button><button id="onayIptal" class="ikinci">Vazgeç</button></div></div>
+  </div>
+  <div class="kart"><h3 id="oyuncuBaslik">Oyuncular</h3><input id="ara" type="search" placeholder="İsim ara" aria-label="İsim ara" style="width:100%;margin-bottom:10px"><p><small>★ “önce bu oyuncu lider olsun” demektir. “Katılıyor / Yedek / Katılmıyor” seçimi yalnızca bu etkinlik içindir.</small></p><div id="oyuncuListe"></div></div>
+
+  </details>
+  <details class="kart acilirK" id="binaKutu"><summary id="binaOzet">🏰 Binalar: adı, kişi sayısı, yeri</summary>
+  <p class="ipucu">Binalar hazır gelir. İstersen adını, kişi sayısını ve sırasını değiştir. Üstteki bina otomatik dağıtımda önce dolar.</p>
+  <div class="binaSayfa"><div id="binaHarita"><div id="haritaB" class="savas"></div><p class="ipucu" style="text-align:center">Binaları sürükleyerek yerini değiştir.</p>
+   <div class="dugmeler" style="justify-content:center;margin-bottom:12px"><button class="ikinci" id="arkaSec">Harita resmi koy</button><button class="ikinci" id="arkaSil" hidden>Resmi kaldır</button><input type="file" id="arkaDosya" accept="image/*" hidden></div></div>
+  <div><div id="binaDuzen"></div><div class="dugmeler"><button class="ana" id="binaEkle">+ Bina ekle</button><button class="ikinci" id="binaSifirla">Hazır haline döndür</button></div></div></div>
+
+  </details>
+  <details class="kart acilirK"><summary>💬 Oyun sohbetine kopyala</summary><div id="metinler"></div><p><button class="ikinci" id="resimIndir">Haritayı resim olarak indir</button></p></details>
  </section>
 </main>
-<div class="cubuk" id="cubuk" hidden><button class="ana" id="oto">⚡ Otomatik dağıt</button><button class="ikinci" id="geri" disabled>Geri al</button><button class="ikinci" id="secCikar" hidden>Seçileni çıkar</button><button class="ikinci" id="secYedek" hidden>Yedeğe al</button><button class="tehlike" id="bosalt">Boşalt</button></div>
+<div class="cubuk" id="cubuk" hidden><button class="ikinci" id="oto">⚡ Otomatik dağıt</button><button class="ikinci" id="geri" disabled>Geri al</button><button class="ikinci" id="secCikar" hidden>Seçileni çıkar</button><button class="ikinci" id="secYedek" hidden>Yedeğe al</button><button class="tehlike" id="bosalt">Boşalt</button><button class="ana" id="yayinla">📢 Yayınla</button></div>
+<dialog id="binaPencere"><div class="bpUst"><div><b id="bpAd"></b><span id="bpSayi"></span></div><button class="ana" id="bpKapat">Tamam</button></div><p id="bpBilgi"></p><h4>Bu binada</h4><div class="cipler" id="bpIcinde"></div><h4>Eklemek için dokun</h4><input type="search" id="bpAra" placeholder="İsim ara" aria-label="İsim ara"><div class="cipler" id="bpBos"></div></dialog>
 <div id="mesaj" hidden role="status"></div>
+<script src="ceviri.js"></script>
 <script src="harita.js"></script>
 <script>
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
+const cv = s => window.CEVIRI ? CEVIRI.cevir(s) : s, yerel = () => window.CEVIRI?.dil === 'en' ? 'en-GB' : 'tr';
 const $ = id => document.getElementById(id), kopya = x => JSON.parse(JSON.stringify(x));
 const r4Posta = id => `r4-${id.toLowerCase()}@ashfamilyunited.github.io`;
-let oturum = null, itt = '', oyuncular = [], planlar = {}, olayId = 'dokumhane', lej = 0, secili = new Set(), gecmis = [], adim = 'oyuncular', okunan = [];
+let bolum = 'savas', nap = null;
+let oturum = null, itt = '', oyuncular = [], planlar = {}, olayId = 'dokumhane', lej = 0, secili = new Set(), gecmis = [], adim = 'secim', okunan = [];
 const bekleyen = new Map(); let zamanlayici, mesajZaman;
 const rest = (yol, ayar = {}) => fetch(SB + yol, {cache: 'no-store', ...ayar, headers: {apikey: SB_KEY, 'Content-Type': 'application/json', ...(oturum && {Authorization: 'Bearer ' + oturum.token}), ...ayar.headers}});
 function mesaj(m) { $('mesaj').textContent = m; $('mesaj').hidden = false; clearTimeout(mesajZaman); mesajZaman = setTimeout(() => $('mesaj').hidden = true, 3200); }
@@ -150,7 +236,7 @@ async function ac() {
   if (itt === ayniItt) { $('giris').hidden = true; goster(adim); return gonder(); }  // oturum yenileme: eldekini koru
   await yukle(ayniItt);
   $('giris').hidden = true; $('cikis').hidden = false; $('itt').hidden = oturum.rol !== 'kurucu'; $('itt').value = itt;
-  goster('oyuncular');
+  goster('secim');
 }
 $('itt').onchange = async () => { await gonder(); try { await yukle($('itt').value); goster(adim); } catch (h) { $('itt').value = itt; mesaj(h.message); } };
 
@@ -162,10 +248,14 @@ async function yukle(yeniItt) {
   const l = await r.json();
   itt = yeniItt; gecmis = []; secili.clear(); lej = 0;
   oyuncular = l.find(x => x.id === 'oyuncular')?.icerik.liste || [];
+  yoklamalar = l.find(x => x.id === 'yoklama')?.icerik.kayitlar || [];
   planlar = Object.fromEntries(l.filter(x => x.id.startsWith('plan-')).map(x => [x.id.slice(5), x.icerik]));
 }
 function plan() {
   const o = OLAYLAR[olayId];
+  if (planlar[olayId] && ((o.takimli && !planlar[olayId].bolgeler.some(b => b.gorev)) || (olayId === 'ayi' && planlar[olayId].bolgeler.some(b => b.id === 'l')))) {   // eski harita düzeni
+    planlar[olayId].bolgeler = kopya(o.bolgeler); for (const l of planlar[olayId].lejyonlar) { l.atama = {}; l.yedek = []; }
+  }
   return planlar[olayId] ||= {bolgeler: kopya(o.bolgeler), lejyonlar: Array.from({length: o.lejyon}, () => ({atama: {}, yedek: []})), saat: '', talimat: '', gizli: '', arka: ''};
 }
 function degisti(id) {
@@ -193,20 +283,258 @@ addEventListener('beforeunload', e => { if (bekleyen.size) { gonder(); e.prevent
 
 /* ---------- ekran ---------- */
 function goster(a) {
-  for (const [id, ad] of [['oyuncular', 'oyuncular'], ['planBolum', 'plan'], ['paylas', 'paylas']]) $(id).hidden = ad !== a;
-  $('adimlar').hidden = !a; $('cubuk').hidden = a !== 'plan';
+  if (a && a !== 'secim') a = 'etk';
+  $('bolumler').hidden = !a;
+  if (!a) { $('napBolum').hidden = $('kuralBolum').hidden = true; }
+  $('secim').hidden = a !== 'secim'; $('etkinlik').hidden = $('etkBaslik').hidden = $('cubuk').hidden = a !== 'etk';
   if (!a) return;
-  adim = a;
-  for (const b of $('adimlar').children) b.classList.toggle('secili', b.dataset.a === a);
-  if (a === 'oyuncular') oyuncuCiz();
-  if (a === 'plan') planCiz();
-  if (a === 'paylas') paylasCiz();
+  adim = a; bolum = 'savas'; $('napBolum').hidden = $('kuralBolum').hidden = true;
+  for (const b of $('bolumler').children) b.classList.toggle('secili', b.dataset.b === 'savas');
+  if (a === 'secim') secimCiz();
+  else { $('etkAdi').textContent = OLAYLAR[olayId].ad; $('etkResim').src = resimYolu(OLAYLAR[olayId]); oyuncuCiz(); binaCiz(); planCiz(); paylasCiz(); yoklamaCiz(); yanitOku(); }
 }
-$('adimlar').onclick = e => { if (e.target.dataset.a) { goster(e.target.dataset.a); scrollTo(0, 0); } };
+/* ---------- takvim ve NAP: sitede herkesin gördüğü kayıtlar ---------- */
+async function veriOku(sahip, dosya) {
+  const r = await rest(`/rest/v1/veriler?select=icerik&ittifak=eq.${encodeURIComponent(sahip)}&dosya=eq.${dosya}`);
+  if (r.status === 401) { oturumBitti(); throw Error('Oturum süresi doldu.'); }
+  if (!r.ok) throw Error('Kayıt okunamadı (' + r.status + ').');   // okunamadıysa üzerine yazma
+  const k = (await r.json())[0];
+  if (k) return k.icerik;
+  if (sahip && sahip !== 'TUR') return null;
+  const d = await fetch(dosya + '.json?v=' + Date.now());           // sitenin gösterdiği başlangıç dosyası
+  if (!d.ok) throw Error('Başlangıç dosyası okunamadı.');
+  return d.json();
+}
+async function veriYaz(sahip, dosya, icerik) {
+  const r = await rest('/rest/v1/veriler?on_conflict=ittifak,dosya', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: JSON.stringify({ittifak: sahip, dosya, icerik})}).catch(() => null);
+  if (r?.status === 401) { oturumBitti(); return false; }
+  if (!r?.ok) { mesaj('Kaydedilemedi. İnternetinizi kontrol edip tekrar deneyin.'); return false; }
+  mesaj('✓ Kaydedildi. Sitede görünüyor.'); return true;
+}
+/* Yayınlanan etkinlik sitedeki takvime kendiliğinden yazılır */
+async function takvimeYaz(id, saat) {
+  if (+new Date(saat) < Date.now()) return true;
+  try {
+    const l = (await veriOku(itt, 'etkinlikler'))?.etkinlikler || [], ara = OLAYLAR[id].ad;
+    const eski = l.find(x => String(x.ad).startsWith(ara)), kat = KATALOG.find(x => x[0].startsWith(ara));
+    const kayit = {ad: eski?.ad || kat?.[0] || ara, utc: new Date(saat).toISOString().slice(0, 19) + 'Z', tekrar: eski ? eski.tekrar : kat?.[4] || '', aciklama: eski?.aciklama || ''};
+    return await veriYaz(itt, 'etkinlikler', {etkinlikler: eski ? l.map(x => x === eski ? kayit : x) : [...l, kayit]});
+  } catch { return false; }
+}
+function napKutu(x) {
+  const k = yeni('div'), l = yeni('label', x.ad), i = yeni('input'), c = yeni('input'), kl = yeni('label', null, 'kilit');
+  i.value = x.sahip && x.sahip !== '-' ? x.sahip : ''; i.placeholder = 'Sahibi (ittifak)'; i.oninput = () => x.sahip = i.value.trim() || '-';
+  c.type = 'checkbox'; c.checked = !!x.kilit; c.onchange = () => x.kilit = c.checked;
+  l.append(i); kl.append(c, 'Kilitli'); k.append(l, kl); return k;
+}
+async function napAc() {
+  nap = null; $('napKale').textContent = 'Yükleniyor...'; $('napTesis').textContent = ''; $('napKaydet').disabled = true;
+  nap = await veriOku('', 'eyalet-nap');
+  $('napKale').replaceChildren(...nap.kale.map(napKutu)); $('napTesis').replaceChildren(...nap.tesisler.map(napKutu));
+  $('napKural').value = (nap.kurallar || []).join('\n'); $('napKaydet').disabled = false;
+}
+$('napKaydet').onclick = () => { nap.kurallar = $('napKural').value.split('\n').map(s => s.trim()).filter(Boolean); veriYaz('', 'eyalet-nap', nap); };
+$('napKopya').onclick = async () => {
+  if (!nap) return;
+  const yaz = l => l.filter(x => x.sahip && x.sahip !== '-').map(x => `${x.ad}: ${x.sahip}${x.kilit ? ' (kilitli)' : ''}`);
+  const m = ['Eyalet NAP', ...yaz(nap.kale), ...yaz(nap.tesisler), ...$('napKural').value.split('\n').filter(Boolean)].join('\n');
+  try { await navigator.clipboard.writeText(cv(m)); mesaj('Kopyalandı.'); } catch { mesaj('Kopyalanamadı.'); }
+};
+$('bolumler').onclick = async e => {
+  const b = e.target.dataset.b; if (!b) return;
+  if (b === 'savas') { goster('secim'); return scrollTo(0, 0); }
+  bolum = b; for (const x of $('bolumler').children) x.classList.toggle('secili', x === e.target);
+  for (const id of ['secim', 'etkinlik', 'etkBaslik', 'cubuk']) $(id).hidden = true;
+  $('napBolum').hidden = b !== 'nap'; $('kuralBolum').hidden = b !== 'kural';
+  scrollTo(0, 0);
+  try { await (b === 'nap' ? napAc() : kuralAc()); } catch (h) { mesaj(h.message); }
+};
+/* ---------- kurallar ---------- */
+let kuralHazir = false;
+async function kuralAc() {
+  const sahip = itt; kuralHazir = false; $('kuralKaydet').disabled = true; $('kuralMetin').value = '';
+  const r = await rest(`/rest/v1/yayinlar?select=icerik&ittifak=eq.${encodeURIComponent(sahip)}&id=eq.kurallar`);
+  if (r.status === 401) return oturumBitti();
+  if (!r.ok) throw Error('Kayıt okunamadı (' + r.status + ').');   // okunamadıysa üzerine yazma
+  if (sahip !== itt) return;
+  $('kuralMetin').value = (await r.json())[0]?.icerik.metin || ''; kuralHazir = sahip; $('kuralKaydet').disabled = false;
+}
+$('kuralKaydet').onclick = async () => {
+  if (kuralHazir !== itt) return mesaj('Kurallar henüz okunmadı, tekrar açın.');
+  const r = await rest('/rest/v1/yayinlar?on_conflict=ittifak,id', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: JSON.stringify({ittifak: itt, id: 'kurallar', icerik: {metin: $('kuralMetin').value.trim()}})}).catch(() => null);
+  if (r?.status === 401) return oturumBitti();
+  mesaj(r?.ok ? '✓ Kaydedildi. Sitede görünüyor.' : 'Kaydedilemedi. İnternetinizi kontrol edip tekrar deneyin.');
+};
+
+/* ---------- katılım yanıtları (üyelerin siteden bildirdiği) ---------- */
+let yanitlar = [];
+const sade = a => String(a).replace('★', '').trim().toLocaleLowerCase('tr');
+async function yanitOku() {
+  const anahtar = itt + olayId, saat = plan().saat;
+  yanitlar = []; $('yanitKutu').hidden = true;
+  if (!plan().yayinda || !saat) return;
+  const r = await rest(`/rest/v1/katilim?select=ad,durum&ittifak=eq.${encodeURIComponent(itt)}&olay=eq.${olayId}&saat=eq.${encodeURIComponent(saat)}&order=id.asc`).catch(() => null);
+  if (!r?.ok || anahtar !== itt + olayId) return;
+  yanitlar = [...new Map((await r.json()).map(x => [sade(x.ad), x])).values()];   // her isimde son yanıt geçerli
+  const g = yanitlar.filter(x => x.durum === 'geliyor'), y = yanitlar.filter(x => x.durum === 'yok');
+  $('yanitKutu').hidden = false; $('yanitOzet').textContent = `🙋 Katılım yanıtları: ${g.length} geliyor · ${y.length} gelemiyor`;
+  $('yanitGelen').textContent = 'Geliyor: ' + (g.map(x => x.ad).join(', ') || '—');
+  $('yanitYok').textContent = 'Gelemiyor: ' + (y.map(x => x.ad).join(', ') || '—');
+}
+$('yanitYenile').onclick = yanitOku;
+$('yanitUygula').onclick = () => {
+  if (!yanitlar.length) return mesaj('Henüz yanıt yok.');
+  const d = plan().durum ||= {}, bulunamayan = [];
+  for (const y of yanitlar) {
+    const o = oyuncular.find(x => sade(x.ad) === sade(y.ad));
+    if (!o) { bulunamayan.push(y.ad); continue; }
+    d[o.id] = y.durum; if (y.durum === 'yok') cikar(o.id);
+  }
+  yerlestir(); oyuncuCiz(); yoklamaCiz();
+  mesaj(bulunamayan.length ? 'Listede bulunamayan: ' + bulunamayan.join(', ') : '✓ Yerleştirildi. Tekrar Yayınla.');
+};
+
+/* ---------- yoklama ---------- */
+let yoklamalar = [];
+const bugun = () => yerelSaat(plan().saat || new Date().toISOString()).slice(0, 10);
+function yoklamaCiz() {
+  const kimler = new Set(plan().lejyonlar.flatMap(l => [...Object.keys(l.atama), ...l.yedek]));
+  const eski = yoklamalar.find(k => k.olay === olayId && k.gun === bugun()), yok = new Set((eski?.gelmeyen || []).map(sade));
+  const l = oyuncular.filter(o => kimler.has(o.id));
+  $('yoklamaListe').replaceChildren(...(l.length ? l.map(o => {
+    const e = yeni('label'), c = yeni('input'), a = yeni('span', o.ad); a.translate = false;
+    c.type = 'checkbox'; c.checked = !yok.has(sade(o.ad)); c.dataset.ad = o.ad; e.append(c, a); return e;
+  }) : [yeni('p', 'Önce oyuncuları binalara yerleştirin.')]));
+  $('yoklamaKaydet').disabled = !l.length;
+  const say = new Map();
+  for (const k of yoklamalar) for (const [liste, kacti] of [[k.gelen, 0], [k.gelmeyen, 1]]) for (const ad of liste) {
+    const s = say.get(sade(ad)) || {ad, kacti: 0, toplam: 0}; s.toplam++; s.kacti += kacti; say.set(sade(ad), s);
+  }
+  const d = [...say.values()].filter(s => s.kacti).sort((a, b) => b.kacti - a.kacti);
+  $('devamsizlik').textContent = d.length ? d.map(s => `${s.ad}: ${s.kacti}/${s.toplam}`).join('\n') : 'Kayıtlı devamsızlık yok.';
+}
+$('yoklamaKaydet').onclick = async () => {
+  const k = [...$('yoklamaListe').querySelectorAll('input')], gun = bugun();
+  const kayit = {olay: olayId, gun, gelen: k.filter(c => c.checked).map(c => c.dataset.ad), gelmeyen: k.filter(c => !c.checked).map(c => c.dataset.ad)};
+  const yeniListe = [...yoklamalar.filter(x => x.olay !== olayId || x.gun !== gun), kayit].slice(-60);
+  const r = await rest('/rest/v1/operasyon?on_conflict=ittifak,id', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: JSON.stringify({ittifak: itt, id: 'yoklama', icerik: {kayitlar: yeniListe}})}).catch(() => null);
+  if (r?.status === 401) return oturumBitti();
+  if (!r?.ok) return mesaj('Kaydedilemedi. İnternetinizi kontrol edip tekrar deneyin.');
+  yoklamalar = yeniListe; yoklamaCiz(); mesaj('✓ Yoklama kaydedildi.');
+};
+
+/* ---------- yedek ---------- */
+$('yedekAl').onclick = async () => {
+  if (kuralHazir !== itt) return mesaj('Kurallar henüz okunmadı, tekrar açın.');
+  const ad = Object.fromEntries(oyuncular.map(o => [o.id, o.ad])), s = [`${itt} yedek ${new Date().toLocaleString('tr-TR')}`, '', 'OYUNCULAR', ...oyuncular.map(o => `${o.ad} ${o.guc}`)];
+  for (const [id, p] of Object.entries(planlar)) {
+    if (!OLAYLAR[id]) continue;
+    s.push('', OLAYLAR[id].ad.toLocaleUpperCase('tr') + (p.saat ? ' ' + new Date(p.saat).toLocaleString('tr-TR') : ''));
+    p.lejyonlar.forEach((l, i) => {
+      if (p.lejyonlar.length > 1) s.push(`${i + 1}. lejyon`);
+      for (const b of p.bolgeler) s.push(`${b.ad}: ${Object.entries(l.atama).filter(x => x[1] === b.id).map(x => ad[x[0]]).join(', ') || '—'}`);
+      if (l.yedek.length) s.push('Yedekler: ' + l.yedek.map(x => ad[x]).join(', '));
+    });
+  }
+  s.push('', 'YOKLAMA', ...yoklamalar.map(k => `${k.gun} ${OLAYLAR[k.olay]?.ad || k.olay} | gelmeyen: ${k.gelmeyen.join(', ') || '—'}`), '', 'KURALLAR', $('kuralMetin').value);
+  const a = yeni('a'); a.download = `yedek-${itt}-${new Date().toISOString().slice(0, 10)}.txt`; a.href = URL.createObjectURL(new Blob(['\ufeff' + s.join('\n')], {type: 'text/plain'})); a.click();
+};
+
+/* ---------- etkinlik seçimi ---------- */
+const resimYolu = v => 'https://raw.githubusercontent.com/chiefpansancolt/whiteout-survival-data/main/images/events/' + v.resim + '.png';
+const durumu = o => planlar[olayId]?.durum?.[o.id] || o.durum;   // katılım her etkinlikte ayrı
+function secimCiz() {
+  $('etkKartlar').replaceChildren(...Object.entries(OLAYLAR).map(([id, v]) => {
+    const b = yeni('button'), r = yeni('img'), m = yeni('div'), p = planlar[id];
+    b.type = 'button'; b.dataset.olay = id; r.alt = ''; r.src = resimYolu(v); r.onerror = () => r.remove();
+    const n = p ? p.lejyonlar.reduce((n, l) => n + Object.keys(l.atama).length + l.yedek.length, 0) : 0;
+    m.append(yeni('b', v.ad), yeni('span', `${(p?.bolgeler || v.bolgeler).length} ${v.takimli ? 'takım' : 'bina'} · ${n ? n + ' oyuncu yerleşti' : 'oyuncu yerleşmedi'}`));
+    if (p?.saat) m.append(yeni('span', new Date(p.saat).toLocaleString(yerel(), {dateStyle: 'medium', timeStyle: 'short'})));
+    if (p?.yayinda) m.append(yeni('em', 'Sitede yayında'));
+    b.append(r, m); b.onclick = () => etkinlikAc(id);
+    return b;
+  }));
+}
+/* Etkinlik açılınca plan hazır gelir: saat takvimden, mesaj örnek metinden, yerleşim otomatik */
+const HAZIR_MESAJ = {
+  dokumhane: 'Herkes görevli olduğu binaya gitsin. 15. dakikada Dökümhane açılır.',
+  kanyon: 'Önce tarafsız binaları alın. Sonra Hisar, en son Donmuş Kale.',
+  gunes: 'Görev yerinizde kalın, ralli çağrılarına katılın.',
+  svs: 'Görev yerinizde kalın, ralli çağrılarına katılın.',
+  ayi: 'Ralli liderleri ralli açar, herkes kendi grubunun rallisine katılır.',
+  joe: 'Grubunuzdaki üyelere takviye gönderin.',
+  sampiyona: 'Görevli olduğunuz koridora yerleşin.'};
+async function takvimSaati(o) {
+  const k = await veriOku(itt, 'etkinlikler'), ilk = o.ad;
+  const l = (k?.etkinlikler || []).filter(x => x.utc && x.ad.startsWith(ilk)).map(x => {
+    let t = +new Date(x.utc);
+    if (x.tekrar > 0) while (t < Date.now()) t += x.tekrar * 864e5;
+    return t;
+  }).filter(t => t > Date.now()).sort((a, b) => a - b);
+  return l.length ? new Date(l[0]).toISOString() : '';
+}
+async function etkinlikAc(id) {
+  const yeniMi = !planlar[id], benim = itt;
+  olayId = id; lej = 0; secili.clear();
+  const p = plan();
+  if (yeniMi) p.talimat = HAZIR_MESAJ[id] || '';
+  if (!p.saat || +new Date(p.saat) < Date.now()) { try { const t = await takvimSaati(OLAYLAR[id]); if (benim === itt && olayId === id) if (t) p.saat = t; } catch {} }
+  if (benim !== itt || olayId !== id) return;
+  const liste = oyuncular.filter(o => durumu(o) !== 'yok').map(o => ({...o, durum: durumu(o)}));
+  if (yeniMi && liste.length) p.lejyonlar = dagit(liste, p.bolgeler, p.lejyonlar.length, OLAYLAR[id].yedek, $('dagitim').value);
+  if (yeniMi) planDegisti();
+  $('oyuncuKutu').open = false; $('binaKutu').open = false;
+  goster('etk'); scrollTo(0, 0);
+}
+$('etkGeri').onclick = () => { goster('secim'); scrollTo(0, 0); };
+
+/* ---------- binalar ---------- */
+function binaCiz() {
+  const p = plan(), l = p.lejyonlar[lej] || p.lejyonlar[0];
+  const yenile = () => { planDegisti(); binaCiz(); planCiz(); };
+  haritaCiz($('haritaB'), p.bolgeler, id => adlar(l, id), p.arka); surukle($('haritaB'));
+  $('arkaSil').hidden = !p.arka;
+  const takimli = !!OLAYLAR[olayId].takimli;
+  $('binaHarita').hidden = takimli;
+  $('binaOzet').textContent = takimli ? '🏰 Takımlar: adı, kişi sayısı, görevleri' : '🏰 Binalar: adı, kişi sayısı, yeri';
+  $('binaEkle').textContent = takimli ? '+ Takım ekle' : '+ Bina ekle';
+  const bas = yeni('div', null, 'binaSatir binaBas'); bas.append(yeni('span', takimli ? 'Takım adı' : 'Bina adı'), yeni('span', 'Kişi'));
+  $('binaDuzen').replaceChildren(bas, ...p.bolgeler.map((b, i) => {
+    const r = yeni('div', null, 'binaSatir'), ad = yeni('input'), kota = yeni('input'), yukari = yeni('button', '▲', 'ikinci'), asagi = yeni('button', '▼', 'ikinci'), sil = yeni('button', '✕', 'tehlike');
+    ad.value = cv(b.ad); ad.maxLength = 40; ad.setAttribute('aria-label', 'Bina adı'); kota.type = 'number'; kota.min = 0; kota.value = b.kota; kota.setAttribute('aria-label', b.ad + ' için kişi sayısı');
+    ad.onchange = () => { b.ad = ad.value.trim() || b.ad; yenile(); };
+    kota.onchange = () => { b.kota = Math.max(0, Math.floor(+kota.value || 0)); yenile(); };
+    const tasi = y => { p.bolgeler.splice(i, 1); p.bolgeler.splice(i + y, 0, b); yenile(); };
+    yukari.title = 'Önceliği artır'; yukari.disabled = !i; yukari.onclick = () => tasi(-1);
+    asagi.title = 'Önceliği azalt'; asagi.disabled = i === p.bolgeler.length - 1; asagi.onclick = () => tasi(1);
+    sil.title = 'Binayı sil'; sil.onclick = () => {
+      if (!confirm(b.ad + ' silinsin mi? İçindeki oyuncular bekleyenlere döner.')) return;
+      p.bolgeler.splice(i, 1);
+      for (const x of p.lejyonlar) for (const [id, bid] of Object.entries(x.atama)) if (bid === b.id) delete x.atama[id];
+      gecmis = gecmis.filter(g => g.olayId !== olayId); yenile();
+    };
+    r.append(ad, kota, yukari, asagi, sil);
+    if (b.gorev) {   // takımın görevleri: her satır bir aşama
+      const g = yeni('textarea'); g.value = b.gorev.map(cv).join('\n'); g.rows = 3; g.setAttribute('aria-label', b.ad + ' görevleri, her satır bir aşama');
+      g.onchange = () => { b.gorev = g.value.split('\n').map(s => s.trim()).filter(Boolean); yenile(); };
+      r.append(g);
+    }
+    return r;
+  }));
+}
+$('binaEkle').onclick = () => {
+  const ad = prompt('Yeni binanın adı'); if (!ad?.trim()) return;
+  plan().bolgeler.push({id: 'x' + Math.random().toString(36).slice(2, 7), ad: ad.trim().slice(0, 40), x: 50, y: 66, kota: 3, bilgi: '', puan: '', tur: '', ...(OLAYLAR[olayId].takimli && {gorev: []})}); planDegisti(); binaCiz(); planCiz();
+};
+$('binaSifirla').onclick = () => {
+  if (!confirm('Binalar hazır haline dönsün mü? Bu etkinliğin yerleşimi de boşalır.')) return;
+  const p = plan(); p.bolgeler = kopya(OLAYLAR[olayId].bolgeler); for (const l of p.lejyonlar) { l.atama = {}; l.yedek = []; }
+  gecmis = gecmis.filter(g => g.olayId !== olayId); planDegisti(); binaCiz(); planCiz();
+};
 
 /* ---------- 1. oyuncular ---------- */
 const yeniOyuncu = (ad, guc) => ({id: Math.random().toString(36).slice(2, 9), ad, guc: guc || '', durum: 'geliyor', lider: false});
-function ekle(liste) {
+function ekle(liste, yalniz) {
   const var_ = new Map(oyuncular.map(o => [o.ad.toLocaleLowerCase('tr'), o])); let n = 0, g = 0;
   for (const x of liste) {
     const ad = String(x.ad || '').trim(); if (!ad) continue;
@@ -214,25 +542,31 @@ function ekle(liste) {
     if (o) { if (x.guc) { o.guc = x.guc; g++; } continue; }
     const y = yeniOyuncu(ad, x.guc); oyuncular.push(y); var_.set(ad.toLocaleLowerCase('tr'), y); n++;
   }
-  oyuncuDegisti(); oyuncuCiz(); mesaj(`${n} oyuncu eklendi${g ? `, ${g} güç güncellendi` : ''}.`);
+  oyuncuDegisti();
+  if (yalniz !== undefined) {   // liste / ekran görüntüsü: bu etkinliğin katılımı güncellenir ve atama yapılır
+    const gelen = new Set(liste.map(x => String(x.ad || '').trim().toLocaleLowerCase('tr'))), d = plan().durum ||= {};
+    for (const x of oyuncular) if (gelen.has(x.ad.toLocaleLowerCase('tr'))) d[x.id] = 'geliyor'; else if (yalniz) d[x.id] = 'yok';
+    yerlestir();
+  }
+  oyuncuCiz(); planCiz(); mesaj(`${n} oyuncu eklendi${g ? `, ${g} güç güncellendi` : ''}.`);
 }
 function oyuncuCiz() {
   const q = $('ara').value.toLocaleLowerCase('tr');
-  $('oyuncuBaslik').textContent = `Oyuncular: ${oyuncular.length} (katılan ${oyuncular.filter(o => o.durum !== 'yok').length})`;
+  $('oyuncuBaslik').textContent = `Oyuncular: ${oyuncular.length} (katılan ${oyuncular.filter(o => durumu(o) !== 'yok').length})`;
   const l = oyuncular.filter(o => o.ad.toLocaleLowerCase('tr').includes(q)).sort((a, b) => gucSayisi(b.guc) - gucSayisi(a.guc));
   $('oyuncuListe').replaceChildren(...(l.length ? l.map(oyuncuSatiri) : [yeni('p', oyuncular.length ? 'Bu isimde oyuncu yok.' : 'Henüz oyuncu yok. Yukarıdan ekleyin.')]));
 }
 function oyuncuSatiri(o) {
   const r = yeni('div', null, 'oyuncu'), ad = yeni('input', null, 'ad'), guc = yeni('input'), d = yeni('select');
   ad.value = o.ad; guc.className = 'gucg'; ad.setAttribute('aria-label', 'İsim'); guc.value = o.guc; guc.placeholder = 'Güç'; guc.setAttribute('aria-label', 'Güç');
-  d.append(new Option('Katılıyor', 'geliyor'), new Option('Yedek olsun', 'yedek'), new Option('Katılmıyor', 'yok')); d.value = o.durum;
+  d.append(new Option('Katılıyor', 'geliyor'), new Option('Yedek olsun', 'yedek'), new Option('Katılmıyor', 'yok')); d.value = durumu(o);
   ad.onchange = () => { o.ad = ad.value.trim() || o.ad; ad.value = o.ad; oyuncuDegisti(); };
   guc.onchange = () => { o.guc = guc.value.trim(); oyuncuDegisti(); };
-  d.onchange = () => { o.durum = d.value; if (o.durum === 'yok') herPlandanCikar(o.id); oyuncuDegisti(); oyuncuCiz(); };
+  d.onchange = () => { (plan().durum ||= {})[o.id] = d.value; if (d.value === 'yok') cikar(o.id); planDegisti(); oyuncuCiz(); planCiz(); };
   const y = yeni('button', '★', 'yildiz' + (o.lider ? ' acik' : '')); y.title = 'Ralli lideri'; y.setAttribute('aria-pressed', o.lider);
   y.onclick = () => { o.lider = !o.lider; y.classList.toggle('acik', o.lider); y.setAttribute('aria-pressed', o.lider); oyuncuDegisti(); };
   const s = yeni('button', '✕', 'tehlike'); s.title = 'Sil';
-  s.onclick = () => { if (!confirm(o.ad + ' silinsin mi?')) return; oyuncular = oyuncular.filter(x => x !== o); herPlandanCikar(o.id); oyuncuDegisti(); oyuncuCiz(); };
+  s.onclick = () => { if (!confirm(o.ad + ' silinsin mi?')) return; oyuncular = oyuncular.filter(x => x !== o); herPlandanCikar(o.id); oyuncuDegisti(); oyuncuCiz(); planCiz(); };
   r.append(ad, guc, d, y, s); return r;
 }
 function herPlandanCikar(id) {
@@ -249,15 +583,9 @@ function satirlariAyir(metin) {
     return m ? {ad: m[1].trim(), guc: m[2].replace(/\s/g, '')} : {ad: s, guc: ''};
   });
 }
-$('yapistirEkle').onclick = () => { ekle(satirlariAyir($('yapistirMetin').value)); $('yapistirMetin').value = ''; $('yapistirKutu').hidden = true; };
-$('kadrodan').onclick = async () => {
-  try {
-    const k = (await (await rest(`/rest/v1/veriler?select=icerik&ittifak=eq.${encodeURIComponent(itt)}&dosya=eq.kadro`)).json())[0]?.icerik;
-    const l = (k?.gruplar || []).flatMap(g => g.oyuncular);
-    if (!l.length) return mesaj('Sitedeki kadro boş.');
-    ekle(l);
-  } catch { mesaj('Kadro okunamadı.'); }
-};
+$('yapistirEkle').onclick = () => { ekle(satirlariAyir($('yapistirMetin').value), $('yalnizBu2').checked); $('yapistirMetin').value = ''; $('yapistirKutu').hidden = true; };
+$('hizliSS').onclick = () => { $('oyuncuKutu').open = true; $('ssDosya').click(); };
+$('hizliYapistir').onclick = () => { $('oyuncuKutu').open = true; $('yapistirKutu').hidden = false; $('yapistirKutu').scrollIntoView({block: 'center'}); $('yapistirMetin').focus(); };
 /* Ekran görüntüsü okuma */
 function ayikla(metin) {
   const sonuc = []; let onceki = '';
@@ -287,7 +615,7 @@ $('ssDosya').onchange = async () => {
     okunan = [];
     for (const [i, f] of l.entries()) { mesaj(`Resim okunuyor ${i + 1}/${l.length}, biraz sürebilir...`); okunan.push(...await oku(f)); }
     if (!okunan.length) throw Error('Oyuncu bulunamadı. Daha net bir görüntü deneyin.');
-    onayCiz(); mesaj(okunan.length + ' satır okundu.');
+    onayCiz(); $('onay').scrollIntoView({block: 'start'}); mesaj(okunan.length + ' satır okundu.');
   } catch (h) { mesaj(h.message); }
   $('ssSec').disabled = false;
 };
@@ -301,17 +629,19 @@ function onayCiz() {
     r.append(a, g, s); return r;
   }));
 }
-$('onayEkle').onclick = () => { ekle(okunan); okunan = []; onayCiz(); };
+$('onayEkle').onclick = () => { ekle(okunan, $('yalnizBu').checked); okunan = []; onayCiz(); };
 $('onayIptal').onclick = () => { okunan = []; onayCiz(); };
 
 /* ---------- 2. plan ---------- */
 const bul = id => oyuncular.find(o => o.id === id);
 const gucSirasi = (a, b) => gucSayisi(bul(b)?.guc) - gucSayisi(bul(a)?.guc);
-const binadakiler = (l, bid) => Object.keys(l.atama).filter(id => l.atama[id] === bid && bul(id)).sort(gucSirasi);
-const adlar = (l, bid) => binadakiler(l, bid).map(id => (bul(id).lider ? '★' : '') + bul(id).ad);
+const liderMi = (l, bid, id) => l.lider?.[bid] === id;
+const binadakiler = (l, bid) => Object.keys(l.atama).filter(id => l.atama[id] === bid && bul(id)).sort((a, b) => liderMi(l, bid, b) - liderMi(l, bid, a) || gucSirasi(a, b));
+const adlar = (l, bid) => binadakiler(l, bid).map(id => (liderMi(l, bid, id) ? '★' : '') + bul(id).ad);
 const hatirla = () => { gecmis.push({olayId, hal: kopya(plan().lejyonlar)}); if (gecmis.length > 40) gecmis.shift(); };
 function cip(id) {
   const o = bul(id), b = yeni('button', (o.lider ? '★ ' : '') + o.ad, 'cip' + (secili.has(id) ? ' sec' : ''));
+  b.translate = false;
   if (o.guc) b.append(yeni('small', o.guc));
   b.onclick = e => { e.stopPropagation(); secili.has(id) ? secili.delete(id) : secili.add(id); planCiz(); };
   return b;
@@ -320,43 +650,73 @@ function planCiz() {
   const p = plan(), o = OLAYLAR[olayId];
   if (lej >= p.lejyonlar.length) lej = 0;
   const l = p.lejyonlar[lej];
-  $('olaySekme').replaceChildren(...Object.entries(OLAYLAR).map(([id, v]) => {
-    const b = yeni('button', v.ad, id === olayId ? 'secili' : ''); b.onclick = () => { olayId = id; lej = 0; secili.clear(); planCiz(); }; return b;
-  }));
   $('lejyonSekme').hidden = p.lejyonlar.length < 2;
   $('lejyonSekme').replaceChildren(...p.lejyonlar.map((x, i) => {
     const b = yeni('button', `${i + 1}. Lejyon (${Object.keys(x.atama).length + x.yedek.length})`, i === lej ? 'secili' : '');
     b.onclick = () => { lej = i; secili.clear(); planCiz(); }; return b;
   }));
-  haritaCiz($('harita'), p.bolgeler, id => adlar(l, id), p.arka, b => { if (!$('tasi').checked) ata(b.id); });
+  haritaCiz($('harita'), p.bolgeler, id => adlar(l, id), p.arka, b => binayaDokun(b.id));
+  for (const d of $('harita').querySelectorAll('.bolge')) { const b = p.bolgeler.find(x => x.id === d.dataset.id), n = binadakiler(l, b.id).length; d.append(yeni('em', n + '/' + b.kota, n >= b.kota ? 'dolu' : n ? 'az' : '')); }
   $('harita').classList.toggle('hedefle', secili.size > 0);
-  if ($('tasi').checked) surukle();
-  $('arkaSil').hidden = !p.arka;
-  $('binaListe').replaceChildren(...p.bolgeler.map(b => {
-    const k = yeni('div', null, 'kart'), bas = yeni('div', null, 'baslik'), ids = binadakiler(l, b.id), kota = yeni('input');
-    kota.type = 'number'; kota.min = 0; kota.value = b.kota; kota.setAttribute('aria-label', b.ad + ' için kişi sayısı');
-    kota.onclick = e => e.stopPropagation(); kota.onchange = () => { b.kota = Math.max(0, Math.floor(+kota.value || 0)); planDegisti(); planCiz(); };
-    bas.append(yeni('b', b.ad), yeni('span', ids.length + ' /', ids.length >= b.kota ? 'dolu' : 'eksik'), kota);
-    const c = yeni('div', null, 'cipler'); c.append(...ids.map(cip)); k.append(bas, c); k.onclick = () => ata(b.id); return k;
+  $('secBaslik').textContent = o.takimli ? '2. Takımları seç' : '2. Binaları seç';
+  $('binaSec').replaceChildren(...p.bolgeler.map(b => {
+    const c = yeni('button', b.ad, 'cip' + (b.kapali ? '' : ' sec')); c.type = 'button'; c.setAttribute('aria-pressed', !b.kapali);
+    c.onclick = () => { b.kapali = !b.kapali; yerlestir(); };
+    return c;
+  }));
+  for (const d of $('harita').querySelectorAll('.bolge')) d.classList.toggle('kapali', !!p.bolgeler.find(x => x.id === d.dataset.id).kapali);
+  $('binaListe').hidden = !!OLAYLAR[olayId].takimli;
+  $('binaListe').replaceChildren(...p.bolgeler.filter(b => !b.kapali).map(b => {
+    const k = yeni('div', null, 'kart'), bas = yeni('div', null, 'baslik'), ids = binadakiler(l, b.id);
+    bas.append(yeni('b', b.ad), yeni('span', ids.length + ' / ' + b.kota, ids.length >= b.kota ? 'dolu' : 'eksik'));
+    const c = yeni('div', null, 'cipler'); c.append(...ids.map(cip)); k.append(bas, c); k.onclick = () => binayaDokun(b.id); return k;
   }));
   const kullanilan = new Set(p.lejyonlar.flatMap(x => [...Object.keys(x.atama), ...x.yedek]));
-  const bos = oyuncular.filter(x => x.durum !== 'yok' && !kullanilan.has(x.id)).map(x => x.id).sort(gucSirasi);
+  const bos = oyuncular.filter(x => durumu(x) !== 'yok' && !kullanilan.has(x.id)).map(x => x.id).sort(gucSirasi);
   $('havuzBaslik').textContent = `Bekleyenler (${bos.length})`;
-  $('havuz').replaceChildren(...(bos.length ? bos.map(cip) : [yeni('small', oyuncular.length ? 'Herkes yerleşti.' : 'Önce 1. adımda oyuncu ekleyin.')]));
+  $('havuz').replaceChildren(...(bos.length ? bos.map(cip) : [yeni('small', oyuncular.length ? 'Herkes yerleşti.' : 'Önce “Oyuncular” kutusundan oyuncu ekleyin.')]));
   const yed = l.yedek.filter(bul);
   $('yedekBaslik').textContent = `Yedekler (${yed.length})`; $('yedekler').replaceChildren(...yed.sort(gucSirasi).map(cip));
   $('rehber').replaceChildren(binaRehberi(o));
+  $('ozet').textContent = oyuncular.length ? `${Object.keys(l.atama).length} yerleşti · ${yed.length} yedek · ${bos.length} bekliyor` : 'Henüz oyuncu yok. Üstteki düğmelerle ekle.';
+  if ($('binaPencere').open) binaPenceresiCiz();
   $('secCikar').hidden = $('secYedek').hidden = !secili.size;
   $('secCikar').textContent = `Çıkar (${secili.size})`; $('secYedek').textContent = `Yedeğe al (${secili.size})`;
   $('geri').disabled = !gecmis.some(g => g.olayId === olayId);
+  metinCiz();
 }
-function cikar(id) { for (const l of plan().lejyonlar) { delete l.atama[id]; l.yedek = l.yedek.filter(x => x !== id); } }
+function cikar(id) { for (const l of plan().lejyonlar) { for (const [bid, x] of Object.entries(l.lider || {})) if (x === id) delete l.lider[bid]; delete l.atama[id]; l.yedek = l.yedek.filter(x => x !== id); } }
 function ata(bid) {
   if (!secili.size) return mesaj('Önce bir veya birkaç isme dokunun.');
   hatirla();
   for (const id of secili) { cikar(id); if (bid === 'yedek') plan().lejyonlar[lej].yedek.push(id); else if (bid) plan().lejyonlar[lej].atama[id] = bid; }
   secili.clear(); planDegisti(); planCiz();
 }
+/* Binaya dokununca: isim seçiliyse oraya koyar, değilse bina penceresi açılır */
+let acikBina = '';
+function binayaDokun(bid) {
+  if (secili.size) return ata(bid);
+  acikBina = bid; $('bpAra').value = ''; binaPenceresiCiz(); $('binaPencere').showModal();
+}
+function binaPenceresiCiz() {
+  const p = plan(), l = p.lejyonlar[lej], b = p.bolgeler.find(x => x.id === acikBina);
+  if (!b) return;
+  const tasi = (id, hedef) => { hatirla(); cikar(id); if (hedef) l.atama[id] = hedef; planDegisti(); planCiz(); };
+  const isim = (id, ek, hedef) => { const o = bul(id), d = yeni('button', o.ad + ek, 'cip'); d.translate = false; if (o.guc) d.append(yeni('small', o.guc)); d.onclick = () => tasi(id, hedef); return d; };
+  const ic = binadakiler(l, b.id), q = $('bpAra').value.toLocaleLowerCase('tr');
+  const kullanilan = new Set(p.lejyonlar.flatMap(x => [...Object.keys(x.atama), ...x.yedek]));
+  const bos = oyuncular.filter(x => durumu(x) !== 'yok' && !kullanilan.has(x.id) && x.ad.toLocaleLowerCase('tr').includes(q)).map(x => x.id).sort(gucSirasi);
+  $('bpAd').textContent = b.ad; $('bpSayi').textContent = `${ic.length} / ${b.kota} kişi`; $('bpBilgi').textContent = b.bilgi || '';
+  const uye = id => {
+    const d = yeni('span', null, 'uye'), lider = liderMi(l, b.id, id), t = yeni('button', lider ? '★ Lider' : '☆ Lider yap', 'cip' + (lider ? ' sec' : ''));
+    t.onclick = () => { hatirla(); (l.lider ||= {})[b.id] = id; planDegisti(); planCiz(); };
+    d.append(isim(id, ' ✕', null), t); return d;
+  };
+  $('bpIcinde').replaceChildren(...(ic.length ? ic.map(uye) : [yeni('small', 'Kimse yok.')]));
+  $('bpBos').replaceChildren(...(bos.length ? bos.map(id => isim(id, ' +', b.id)) : [yeni('small', 'Bekleyen yok. Başka binadan çıkarırsan burada görünür.')]));
+}
+$('bpKapat').onclick = () => $('binaPencere').close();
+$('bpAra').oninput = binaPenceresiCiz;
 $('secCikar').onclick = () => ata(null);
 $('secYedek').onclick = () => ata('yedek');
 $('geri').onclick = () => {
@@ -367,12 +727,14 @@ $('bosalt').onclick = () => {
   if (!confirm('Bu etkinliğin bütün yerleşimi boşaltılsın mı?')) return;
   hatirla(); for (const l of plan().lejyonlar) { l.atama = {}; l.yedek = []; } secili.clear(); planDegisti(); planCiz();
 };
-/* Otomatik dağıtım: güce göre sıralar, lejyonlara böler, her lejyonda binaları öncelik sırasıyla birer birer doldurur */
+/* Otomatik dağıtım: seçili her binaya bir ralli lideri (★ işaretliler, sonra en güçlüler),
+   altına ondan güçsüz destek oyuncuları. Bina sırası önceliktir: üstteki bina daha güçlüleri alır. */
 function dagit(liste, bolgeler, lejyonSayisi, yedekSayisi, sekil) {
   const sirali = [...liste].sort((a, b) => b.lider - a.lider || gucSayisi(b.guc) - gucSayisi(a.guc));
   const asil = sirali.filter(o => o.durum === 'geliyor'), istekliYedek = sirali.filter(o => o.durum === 'yedek');
-  const kapasite = bolgeler.reduce((n, b) => n + b.kota, 0);
-  const sonuc = Array.from({length: lejyonSayisi}, () => ({atama: {}, yedek: []})), takim = sonuc.map(() => []), artan = [];
+  const acik = bolgeler.filter(b => !b.kapali && b.kota > 0);
+  const kapasite = acik.length ? bolgeler.reduce((n, b) => n + b.kota, 0) : 0;   // bir lejyondaki asıl oyuncu sınırı
+  const sonuc = Array.from({length: lejyonSayisi}, () => ({atama: {}, yedek: [], lider: {}})), takim = sonuc.map(() => []), artan = [];
   asil.forEach((o, i) => {
     let t;
     if (sekil === 'guclu') t = takim.findIndex(x => x.length < kapasite);
@@ -380,9 +742,12 @@ function dagit(liste, bolgeler, lejyonSayisi, yedekSayisi, sekil) {
     t >= 0 ? takim[t].push(o) : artan.push(o);
   });
   takim.forEach((kisiler, t) => {
-    let i = 0;
-    for (let tur = 0; i < kisiler.length && tur < kapasite; tur++)
-      for (const b of bolgeler) if (b.kota > tur && i < kisiler.length) sonuc[t].atama[kisiler[i++].id] = b.id;
+    const say = new Map();
+    kisiler.slice(0, acik.length).forEach((o, i) => { const b = acik[i]; sonuc[t].atama[o.id] = b.id; sonuc[t].lider[b.id] = o.id; say.set(b, 1); });
+    for (const o of kisiler.slice(acik.length).sort((a, b) => gucSayisi(b.guc) - gucSayisi(a.guc))) {
+      const b = acik.reduce((en, x) => (say.get(x) + 1) / x.kota < (say.get(en) + 1) / en.kota ? x : en);
+      sonuc[t].atama[o.id] = b.id; say.set(b, say.get(b) + 1);
+    }
   });
   let y = 0;
   for (const o of [...istekliYedek, ...artan]) {
@@ -390,9 +755,14 @@ function dagit(liste, bolgeler, lejyonSayisi, yedekSayisi, sekil) {
   }
   return sonuc;
 }
+function yerlestir() {
+  const p = plan(); hatirla();
+  p.lejyonlar = dagit(oyuncular.filter(o => durumu(o) !== 'yok').map(o => ({...o, durum: durumu(o)})), p.bolgeler, p.lejyonlar.length, OLAYLAR[olayId].yedek, $('dagitim').value);
+  secili.clear(); planDegisti(); planCiz();
+}
 $('oto').onclick = () => {
-  const p = plan(), liste = oyuncular.filter(o => o.durum !== 'yok');
-  if (!liste.length) return mesaj('Önce 1. adımda oyuncu ekleyin.');
+  const p = plan(), liste = oyuncular.filter(o => durumu(o) !== 'yok').map(o => ({...o, durum: durumu(o)}));
+  if (!liste.length) return mesaj('Önce “Oyuncular” kutusundan oyuncu ekleyin.');
   if (p.lejyonlar.some(l => Object.keys(l.atama).length) && !confirm('Mevcut yerleşim değişsin mi? (Geri al ile dönebilirsiniz)')) return;
   hatirla(); p.lejyonlar = dagit(liste, p.bolgeler, p.lejyonlar.length, OLAYLAR[olayId].yedek, $('dagitim').value);
   secili.clear(); planDegisti(); planCiz();
@@ -400,26 +770,25 @@ $('oto').onclick = () => {
   mesaj(`${n} oyuncu yerleşti${liste.length > n ? `, ${liste.length - n} kişi açıkta kaldı` : ''}.`);
 };
 /* Binaları parmakla/fareyle taşıma */
-function surukle() {
-  for (const d of $('harita').children) {
+function surukle(kutu) {
+  for (const d of kutu.querySelectorAll('.bolge')) {
     d.style.touchAction = 'none'; d.style.cursor = 'move';
     d.onpointerdown = e => {
       d.setPointerCapture(e.pointerId);
-      const b = plan().bolgeler.find(x => x.id === d.dataset.id), k = $('harita').getBoundingClientRect(), sinir = v => Math.round(Math.min(92, Math.max(8, v)));
+      const b = plan().bolgeler.find(x => x.id === d.dataset.id), k = kutu.getBoundingClientRect(), sinir = v => Math.round(Math.min(92, Math.max(8, v)));
       d.onpointermove = m => { b.x = sinir((m.clientX - k.left) / k.width * 100); b.y = sinir((m.clientY - k.top) / k.height * 100); d.style.left = b.x + '%'; d.style.top = b.y + '%'; };
-      d.onpointerup = d.onpointercancel = () => { d.onpointermove = null; planDegisti(); };
+      d.onpointerup = d.onpointercancel = () => { d.onpointermove = null; planDegisti(); planCiz(); binaCiz(); };
     };
   }
 }
-$('tasi').onchange = () => { planCiz(); if ($('tasi').checked) mesaj('Binaları sürükleyerek oyundaki yerlerine taşıyın.'); };
 $('arkaSec').onclick = () => $('arkaDosya').click();
-$('arkaSil').onclick = () => { plan().arka = ''; planDegisti(); planCiz(); };
+$('arkaSil').onclick = () => { plan().arka = ''; planDegisti(); binaCiz(); };
 $('arkaDosya').onchange = async () => {
   const f = $('arkaDosya').files[0]; $('arkaDosya').value = ''; if (!f) return;
   try {
     const i = await createImageBitmap(f), c = yeni('canvas'), n = Math.min(i.width, i.height); c.width = c.height = 800;
     c.getContext('2d').drawImage(i, (i.width - n) / 2, (i.height - n) / 2, n, n, 0, 0, 800, 800);
-    plan().arka = c.toDataURL('image/jpeg', .7); planDegisti(); planCiz();
+    plan().arka = c.toDataURL('image/jpeg', .7); planDegisti(); binaCiz();
   } catch { mesaj('Bu resim açılamadı.'); }
 };
 
@@ -430,7 +799,7 @@ const yerelSaat = iso => { if (!iso) return ''; const d = new Date(iso); return 
 function yayinIcerigi() {
   const p = plan();
   return {olay: olayId, saat: p.saat, talimat: p.talimat, arka: p.arka,
-    bolgeler: p.bolgeler.map(({id, ad, x, y, tur}) => ({id, ad, x, y, tur})),
+    bolgeler: p.bolgeler.filter(b => !b.kapali).map(({id, ad, x, y, tur, gorev}) => ({id, ad, x, y, tur, gorev})),
     lejyonlar: p.lejyonlar.map(l => ({binalar: Object.fromEntries(p.bolgeler.map(b => [b.id, adlar(l, b.id)])), yedek: l.yedek.filter(bul).map(id => bul(id).ad)}))};
 }
 function sohbetMetinleri() {
@@ -439,7 +808,7 @@ function sohbetMetinleri() {
   y.lejyonlar.forEach((l, i) => {
     if (!Object.values(l.binalar).some(x => x.length) && !l.yedek.length) return;
     const satirlar = [`${OLAYLAR[olayId].ad}${y.lejyonlar.length > 1 ? ` - ${i + 1}. Lejyon` : ''} ${utc}`.trim()];
-    for (const b of p.bolgeler) if (l.binalar[b.id].length) satirlar.push(`▶ ${b.ad}: ${l.binalar[b.id].join(', ')}`);
+    for (const b of p.bolgeler) if (l.binalar[b.id]?.length) satirlar.push(`▶ ${b.ad}: ${l.binalar[b.id].join(', ')}`, ...(b.gorev || []).map((g, i) => `${i + 1}. aşama: ${g}`));
     if (l.yedek.length) satirlar.push('Yedek: ' + l.yedek.join(', '));
     if (p.talimat) satirlar.push(...p.talimat.split('\n'));
     let m = '';
@@ -454,17 +823,17 @@ function sohbetMetinleri() {
 }
 function paylasCiz() {
   const p = plan();
-  $('saat').value = yerelSaat(p.saat); $('talimat').value = p.talimat; $('gizli').value = p.gizli; metinCiz();
-  $('yayinDurum').textContent = 'Seçili etkinlik: ' + OLAYLAR[olayId].ad + (p.yayinda ? ' (yayında)' : '');
+  $('saat').value = yerelSaat(p.saat); $('talimat').value = cv(p.talimat); $('gizli').value = p.gizli; metinCiz();
+  $('yayinDurum').textContent = p.yayinda ? '✓ Bu plan sitede yayında. Değiştirirsen tekrar Yayınla.' : 'Henüz yayınlanmadı.';
   $('kaldir').hidden = !p.yayinda;
 }
 function metinCiz() {
   const l = sohbetMetinleri();
   $('metinler').replaceChildren(...(l.length ? l.map((m, i) => {
     const d = yeni('div'), b = yeni('button', l.length > 1 ? `${i + 1}. mesajı kopyala` : 'Kopyala', 'ikinci');
-    b.onclick = async () => { try { await navigator.clipboard.writeText(m); b.textContent = '✓ Kopyalandı'; } catch { mesaj('Kopyalanamadı, metni elle seçin.'); } };
+    b.onclick = async () => { try { await navigator.clipboard.writeText(cv(m)); b.textContent = '✓ Kopyalandı'; } catch { mesaj('Kopyalanamadı, metni elle seçin.'); } };
     d.append(yeni('pre', m, 'metin'), b); return d;
-  }) : [yeni('p', 'Önce 2. adımda oyuncuları binalara yerleştirin.')]));
+  }) : [yeni('p', 'Önce oyuncuları binalara yerleştirin.')]));
 }
 $('saat').onchange = () => { plan().saat = $('saat').value ? new Date($('saat').value).toISOString() : ''; planDegisti(); metinCiz(); };
 $('talimat').oninput = () => { plan().talimat = $('talimat').value; planDegisti(); metinCiz(); };
@@ -475,9 +844,12 @@ async function yayin(kaldir) {
     : rest('/rest/v1/yayinlar?on_conflict=ittifak,id', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: govde})).catch(() => null);
   if (r?.status === 401) return oturumBitti();
   if (!r?.ok) return mesaj('İşlem yapılamadı (' + (r?.status || 'internet yok') + ').');
-  plan().yayinda = !kaldir; planDegisti(); paylasCiz(); mesaj(kaldir ? 'Yayından kaldırıldı.' : 'Yayınlandı. Sitede “Etkinlik planları” bölümünde.');
+  plan().yayinda = !kaldir; planDegisti(); paylasCiz(); yanitOku();
+  if (kaldir) return mesaj('Yayından kaldırıldı.');
+  const takvimde = await takvimeYaz(olayId, plan().saat);
+  mesaj(takvimde ? '✓ Yayınlandı. Sitede plan ve takvimde görünüyor.' : 'Plan yayınlandı ama takvime yazılamadı.');
 }
-$('yayinla').onclick = () => { if (!plan().saat) return mesaj('Önce etkinlik saatini seçin.'); yayin(false); };
+$('yayinla').onclick = () => { if (!plan().saat) { $('saat').focus(); $('zamanKart').scrollIntoView({block: 'center'}); return mesaj('Önce etkinlik saatini seçin.'); } yayin(false); };
 $('kaldir').onclick = () => yayin(true);
 $('resimIndir').onclick = async () => {
   const p = plan(), c = yeni('canvas'), g = c.getContext('2d'), N = 1200; c.width = c.height = N;
@@ -485,11 +857,12 @@ $('resimIndir').onclick = async () => {
   if (p.arka) { const i = new Image(); i.src = p.arka; await i.decode(); g.globalAlpha = .65; g.drawImage(i, 0, 0, N, N); g.globalAlpha = 1; }
   g.textAlign = 'center';
   for (const b of p.bolgeler) {
+    if (b.kapali) continue;
     const l = adlar(p.lejyonlar[lej], b.id), W = 270, H = 44 + Math.max(1, l.length) * 24;
     const x = Math.min(N - W / 2 - 4, Math.max(W / 2 + 4, b.x * N / 100)), y = Math.min(N - H - 4, Math.max(4, b.y * N / 100 - H / 2));
     g.fillStyle = '#141b25f2'; g.fillRect(x - W / 2, y, W, H);
     g.strokeStyle = {merkez: '#e0a84e', puan: '#63b3ed', bonus: '#68d391'}[b.tur] || '#4a5a70'; g.lineWidth = 3; g.strokeRect(x - W / 2, y, W, H);
-    g.fillStyle = '#fff'; g.font = 'bold 22px system-ui'; g.fillText(b.ad, x, y + 28, W - 10);
+    g.fillStyle = '#fff'; g.font = 'bold 22px system-ui'; g.fillText(cv(b.ad), x, y + 28, W - 10);
     g.fillStyle = '#c3cad6'; g.font = '20px system-ui'; (l.length ? l : ['—']).forEach((ad, i) => g.fillText(ad, x, y + 56 + i * 24, W - 10));
   }
   const a = yeni('a'); a.download = `${olayId}-${lej + 1}.png`; a.href = c.toDataURL('image/png'); a.click();

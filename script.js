@@ -14,7 +14,9 @@ const EK = {
   ru: {rehber: 'Гайды по событиям', tumu: 'Все', oyuncu: 'игроков', toplam: 'общая мощь', guclu: 'Сильнейшие игроки', u_gun: 'дней', u_saat: 'часов', u_dk: 'минут', u_sn: 'секунд', ana: 'Главная', sonraki: 'Следующее событие', yok: 'Событий пока нет', g_ittifak: 'Альянс', g_eyalet: 'Штат'},
   ar: {rehber: 'أدلة الفعاليات', tumu: 'الكل', oyuncu: 'لاعبين', toplam: 'القوة الكلية', guclu: 'أقوى اللاعبين', u_gun: 'أيام', u_saat: 'ساعات', u_dk: 'دقائق', u_sn: 'ثوان', ana: 'الرئيسية', sonraki: 'الفعالية القادمة', yok: 'لا توجد فعاليات قادمة', g_ittifak: 'التحالف', g_eyalet: 'الولاية'}
 };
-const t = k => sozluk[k] || (EK[dil] || EK.en)?.[k] || k;
+Object.assign(EK.tr, {gorevim: 'Görevimi gör', saatkopya: 'Saati kopyala', takvim: 'Etkinlik takvimi', yaklasan: 'Yaklaşanlar', hafta: 'Bu hafta', bosgun: 'Etkinlik yok', hesaplar: 'Hesaplayıcılar', g_ittifak2: 'İttifak', savasplani: 'Etkinlik planı', savasplani_a: 'Görevini adınla bul', kadro_a: 'Üyeler ve güçleri', nap_a: 'Kale ve kurallar', oda: 'Operasyon odası', tarihyok: 'Henüz tarih girilmedi', hepsi: 'Tümü'});
+Object.assign(EK.en, {gorevim: 'See my task', saatkopya: 'Copy time', takvim: 'Event calendar', yaklasan: 'Upcoming', hafta: 'This week', bosgun: 'No event', hesaplar: 'Calculators', g_ittifak2: 'Alliance', savasplani: 'Event plan', savasplani_a: 'Find your task by name', kadro_a: 'Members and power', nap_a: 'Castle and rules', oda: 'War room', tarihyok: 'No date entered yet', hepsi: 'All'});
+const t = k => sozluk[k] || EK[dil]?.[k] || EK.en[k] || k;
 
 /* Önbellek kıran, hataya dayanıklı veri okuma */
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
@@ -53,7 +55,8 @@ async function kopyala(m) {
 }
 function kart(baslik, metin, kopya) {
   const k = el('article', null, 'kart');
-  k.append(el('b', baslik), el('p', metin));
+  const g = el('p', metin); if (baslik) g.translate = !/\n|^★/.test(metin);   // isim listeleri çevrilmez
+  k.append(el('b', baslik), g);
   if (kopya) { const b = el('button', t('kopyala')); b.onclick = () => kopyala(kopya); k.append(b); }
   return k;
 }
@@ -89,7 +92,7 @@ async function ciz() {
     pencere(t('kale'), kaleHaritasi(nap.kale), metinListe(nap.kale)),
     pencere(t('tesisler'), tesisler(nap.tesisler), metinListe(nap.tesisler)),
     pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n')));
-  anaSayfa(etkinlikler, kodlar, nap, kadro);
+  anaSayfa(etkinlikler, kodlar);
   say();
   planlariCiz();
   katalogCiz();
@@ -101,48 +104,99 @@ async function planlariCiz() {
   const secim = ittifak, kutu = $('#plan > div');
   if (!kutu) return;
   let l = [];
-  try {
-    const r = await fetch(`${SB}/rest/v1/yayinlar?select=id,icerik&ittifak=eq.${encodeURIComponent(secim)}`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
+  try {   // bütün ittifakların yayınları birlikte okunur
+    const r = await fetch(`${SB}/rest/v1/yayinlar?select=ittifak,id,icerik`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
     if (r.ok) l = await r.json();
   } catch (e) { console.warn(e); }
   if (secim !== ittifak) return;
+  const etiket = id => [...$('#ittifak').options].find(o => o.value === id)?.text || id;
   // 12 saatten eski planlar kendiliğinden gizlenir
-  l = l.map(x => x.icerik).filter(p => OLAYLAR[p.olay] && +new Date(p.saat) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
-  const ana = $('#anaPlan');
+  l = l.map(x => ({...x.icerik, itt: x.ittifak, anahtar: x.ittifak + '|' + x.icerik.olay}))
+    .filter(p => OLAYLAR[p.olay] && +new Date(p.saat) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
+  const adi = p => `${etiket(p.itt)} · ${OLAYLAR[p.olay].ad}`;
+  const ana = $('#anaPlan'), bizim = l.find(x => x.itt === secim) || l[0];
   ana.hidden = !l.length;
-  if (l.length) ana.replaceChildren(el('small', 'Yayında olan plan'), el('b', OLAYLAR[l[0].olay].ad), el('span', new Date(l[0].saat).toLocaleString(dil, {dateStyle: 'medium', timeStyle: 'short'}) + ' · Görevini gör →'));
+  if (l.length) ana.replaceChildren(el('small', `Yayında olan plan: ${l.length}`), el('b', adi(bizim)), el('span', new Date(bizim.saat).toLocaleString(dil, {dateStyle: 'medium', timeStyle: 'short'}) + ' · Görevini gör →'));
   const rehber = el('div');
   rehber.append(el('h3', 'Bina bilgileri'), ...['dokumhane', 'kanyon'].map(id => { const d = el('details', null, 'kart'); d.append(el('summary', OLAYLAR[id].ad + ': binalar ve bonuslar'), binaRehberi(OLAYLAR[id])); return d; }));
-  if (!l.length) return kutu.replaceChildren(kart('Henüz yayınlanmış plan yok', 'R4/R5 bir plan yayınlayınca burada görünür.'), rehber);
-  const p = l.find(x => x.olay === planSecili) || l[0];
-  planSecili = p.olay; if (planLejyon >= p.lejyonlar.length) planLejyon = 0;
+  if (!l.length) {
+    const bos = el('div', null, 'bosplan'), res = el('img'), y = el('div'), a = el('a', 'Operasyon odasını aç', 'dugme');
+    res.alt = ''; res.src = RESIM + 'events/foundry-battle.png'; a.href = '#oda';
+    y.append(el('b', 'Henüz yayınlanmış plan yok'), el('p', 'Hangi ittifak plan yayınlarsa haritası ve görevleri burada görünür.'), a);
+    bos.append(res, y); return kutu.replaceChildren(bos, rehber);
+  }
+  const p = l.find(x => x.anahtar === planSecili) || bizim;
+  planSecili = p.anahtar; if (planLejyon >= p.lejyonlar.length) planLejyon = 0;
   const sekmeler = el('div', null, 'sekmeler'), lejSekme = el('div', null, 'sekmeler'), harita = el('div'), liste = el('div', null, 'gorevler'), benim = el('p', null, 'benim');
-  sekmeler.append(...l.map(x => { const b = el('button', OLAYLAR[x.olay].ad, x.olay === planSecili ? 'secili' : ''); b.onclick = () => { planSecili = x.olay; planLejyon = 0; planlariCiz(); }; return b; }));
+  sekmeler.append(...l.map(x => { const b = el('button', adi(x), x.anahtar === planSecili ? 'secili' : ''); b.onclick = () => { planSecili = x.anahtar; planLejyon = 0; planlariCiz(); }; return b; }));
   lejSekme.hidden = p.lejyonlar.length < 2;
   const lejyonCiz = () => {
     const lj = p.lejyonlar[planLejyon];
     lejSekme.replaceChildren(...p.lejyonlar.map((_, i) => { const b = el('button', `${i + 1}. Lejyon`, i === planLejyon ? 'secili' : ''); b.onclick = () => { planLejyon = i; lejyonCiz(); }; return b; }));
     haritaCiz(harita, p.bolgeler, id => lj.binalar[id] || [], p.arka);
-    liste.replaceChildren(...p.bolgeler.filter(b => lj.binalar[b.id]?.length).map(b => kart(b.ad, lj.binalar[b.id].join('\n'))), ...(lj.yedek.length ? [kart('Yedekler', lj.yedek.join('\n'))] : []));
+    liste.replaceChildren(...p.bolgeler.filter(b => !b.gorev && lj.binalar[b.id]?.length).map(b => kart(b.ad, lj.binalar[b.id].join('\n'))), ...(lj.yedek.length ? [kart('Yedekler', lj.yedek.join('\n'))] : []));
   };
   const ara = el('input'); ara.type = 'search'; ara.placeholder = 'Adını yaz, görevini gör'; ara.setAttribute('aria-label', 'Adını yaz'); ara.value = planAra; ara.className = 'adara';
   const bul = () => {
     planAra = ara.value;
     const q = ara.value.trim().toLocaleLowerCase('tr'), bulunan = [];
-    if (q.length > 1) p.lejyonlar.forEach((lj, i) => {
-      const yaz = (ad, yer) => { if (ad.toLocaleLowerCase('tr').includes(q)) bulunan.push(`${ad.replace('★', '')}: ${yer}${p.lejyonlar.length > 1 ? ` (${i + 1}. lejyon)` : ''}`); };
-      for (const b of p.bolgeler) (lj.binalar[b.id] || []).forEach(ad => yaz(ad, b.ad));
+    // ad bütün ittifakların planlarında aranır
+    if (q.length > 1) l.forEach(pl => pl.lejyonlar.forEach((lj, i) => {
+      const yaz = (ad, yer, gorev) => { if (ad.toLocaleLowerCase('tr').includes(q)) bulunan.push(`${ad.replace('★', '')}: ${ad.startsWith('★') ? 'RALLİ LİDERİ, ' : ''}${yer} (${adi(pl)}${pl.lejyonlar.length > 1 ? `, ${i + 1}. lejyon` : ''})` + (gorev || []).map((g, n) => `\n   ${n + 1}. aşama: ${g}`).join('')); };
+      for (const b of pl.bolgeler) (lj.binalar[b.id] || []).forEach(ad => yaz(ad, b.ad, b.gorev));
       lj.yedek.forEach(ad => yaz(ad, 'Yedek'));
-    });
+    }));
     benim.hidden = q.length < 2; benim.textContent = bulunan.join('\n') || 'Bu isim planda yok.';
   };
   ara.oninput = bul;
   const zaman = el('article', null, 'kart planzaman'), s = el('div', null, 'sayac'); s.dataset.z = +new Date(p.saat);
-  zaman.append(el('b', OLAYLAR[p.olay].ad), el('span', new Date(p.saat).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'}) + ` (UTC ${p.saat.slice(11, 16)})`), s);
+  zaman.append(el('b', adi(p)), el('span', new Date(p.saat).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'}) + ` (UTC ${p.saat.slice(11, 16)})`), s);
   if (p.talimat) zaman.append(el('p', p.talimat));
   lejyonCiz(); bul();
-  kutu.replaceChildren(sekmeler, zaman, ara, benim, lejSekme, harita, liste, rehber);
+  kutu.replaceChildren(sekmeler, zaman, ara, benim, katilimKutu(p, ara), lejSekme, harita, liste, rehber);
   say();
+}
+/* Üyeler oyundaki adıyla "geliyorum / gelemiyorum" bildirir. Tablo kurulmadıysa hiç görünmez. */
+function katilimKutu(p, ara) {
+  const k = el('div', null, 'katilim'), say = el('p', null, 'ksay'), not = el('p', null, 'knot'), dugmeler = el('div');
+  const yol = SB + '/rest/v1/katilim', sart = `ittifak=eq.${encodeURIComponent(p.itt)}&olay=eq.${p.olay}&saat=eq.${encodeURIComponent(p.saat)}`;
+  k.hidden = true; not.setAttribute('role', 'status');
+  const oku = async () => {
+    const r = await fetch(`${yol}?select=ad,durum&${sart}&order=id.asc`, {headers: {apikey: SB_KEY}, cache: 'no-store'}).catch(() => null);
+    if (!r?.ok) return;
+    const l = [...new Map((await r.json()).map(x => [x.ad.toLocaleLowerCase('tr'), x.durum])).values()];
+    say.textContent = `${l.filter(x => x === 'geliyor').length} geliyor · ${l.filter(x => x === 'yok').length} gelemiyor`;
+    k.hidden = false;
+  };
+  dugmeler.append(...[['geliyor', 'Geliyorum'], ['yok', 'Gelemiyorum']].map(([durum, yazi]) => {
+    const b = el('button', yazi, durum === 'yok' ? 'ikinci' : ''); b.type = 'button';
+    b.onclick = async () => {
+      const ad = ara.value.trim();
+      if (ad.length < 2 || ad.length > 30) { not.textContent = 'Önce yukarıdaki kutuya oyundaki adını yaz.'; return ara.focus(); }
+      const r = await fetch(yol, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify({ittifak: p.itt, olay: p.olay, saat: p.saat, ad, durum})}).catch(() => null);
+      not.textContent = r?.ok ? `✓ ${ad}: ${yazi}` : 'Gönderilemedi, tekrar dene.';
+      if (r?.ok) oku();
+    };
+    return b;
+  }));
+  k.append(dugmeler, say, not); oku(); return k;
+}
+/* İttifak kuralları: operasyon odasında yazılır, burada okunur */
+async function kurallarCiz() {
+  const kutu = $('#kurallar > div');
+  if (!kutu) return;
+  let l = [];
+  try {
+    const r = await fetch(`${SB}/rest/v1/yayinlar?select=ittifak,icerik&id=eq.kurallar`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
+    if (r.ok) l = await r.json();
+  } catch (e) { console.warn(e); }
+  const etiket = id => [...$('#ittifak').options].find(o => o.value === id)?.text || id;
+  l = l.filter(x => x.icerik?.metin).sort((a, b) => (b.ittifak === ittifak) - (a.ittifak === ittifak));
+  kutu.replaceChildren(...(l.length ? l.map(x => {
+    const a = el('article', null, 'kart kurallar'), ol = el('ol');
+    ol.append(...x.icerik.metin.split('\n').map(s => s.trim()).filter(Boolean).map(s => el('li', s)));
+    a.append(el('h3', etiket(x.ittifak)), ol); return a;
+  }) : [el('p', 'Henüz kural yazılmadı.')]));
 }
 /* Açılır kutu: başlıkta resim, ad ve kısa bilgi; dokununca ayrıntı açılır */
 function acilir(ad, alt, resim, ...icerik) {
@@ -157,13 +211,20 @@ function acilir(ad, alt, resim, ...icerik) {
 function katalogCiz() {
   const kutu = $('#katalog');
   if (!kutu || kutu.childElementCount) return;
+  const sec = el('div', null, 'sec');
+  sec.append(...[['', t('hepsi')], ['İttifak', 'İttifak'], ['Kişisel', 'Kişisel']].map(([deger, ad], i) => {
+    const b = el('button', ad, i ? '' : 'secili');
+    b.onclick = () => { sec.querySelectorAll('button').forEach(x => x.classList.toggle('secili', x === b)); kutu.querySelectorAll('[data-tur]').forEach(x => x.hidden = !!deger && x.dataset.tur !== deger); };
+    return b;
+  }));
+  kutu.append(sec);
   for (const tur of ['İttifak', 'Kişisel']) {
     const izgara = el('div', null, 'katalog');
     izgara.append(...KATALOG.filter(x => x[1] === tur).map(([ad, , zaman, sure]) => {
       const [resim, ne, ipucu] = KATALOG_BILGI[ad] || [];
       return acilir(ad, zaman, resim, el('p', ne), el('p', 'Süre: ' + sure, 'asure'), el('p', 'İpucu: ' + ipucu, 'aipucu'));
     }));
-    kutu.append(el('h3', tur + ' etkinlikleri'), izgara);
+    const grup = el('div'); grup.dataset.tur = tur; grup.append(el('h3', tur + ' etkinlikleri'), izgara); kutu.append(grup);
   }
 }
 /* Hazır bina rehberleri: yönetimden rehber girilmese de sayfa dolu gelir */
@@ -171,7 +232,7 @@ function hazirRehber() {
   if ($('#hazirRehber') || !$('#rehber')) return;
   const k = el('div', null, 'katalog'); k.id = 'hazirRehber';
   k.append(...Object.values(OLAYLAR).map(o => {
-    const resim = Object.entries(KATALOG_BILGI).find(([ad]) => o.ad.startsWith(ad.split(' ')[0]))?.[1][0];
+    const resim = o.resim;
     return acilir(o.ad, 'Ne yapılır, binalar ve bonuslar', resim, binaRehberi(o));
   }));
   $('#rehber').append(k);
@@ -207,7 +268,7 @@ function etkinlikSatiri(x) {
 }
 function kodBileti(x) {
   const r = el('article', null, 'bilet'), sol = el('div');
-  sol.append(el('code', x.kod), el('span', x.aciklama));
+  const kd = el('code', x.kod); kd.translate = false; sol.append(kd, el('span', x.aciklama));
   const d = el('button', t('kopyala')); d.onclick = () => kopyala(x.kod);
   r.append(sol, d); return r;
 }
@@ -235,32 +296,93 @@ function yapiKutusu(x) {
 }
 function tesisler(l) { const k = el('div', null, 'tesisler'); k.append(...l.map(yapiKutusu)); return k; }
 function kurallar(l) { const u = el('ul'); u.append(...l.map(m => el('li', m))); return u; }
-function anaSayfa(etkinlikler = [], kodlar = [], nap, kadro) {
+const ETKINLIK_RESMI = {'Ayı Avı': 'bear-hunt', 'Dökümhane Savaşı': 'foundry-battle', 'Kanyon Çatışması': 'canyon-clash', 'Güneş Kalesi Savaşı': 'sunfire-castle', 'SvS Eyalet Gücü': 'svs-state-of-power', 'Çılgın Joe': 'crazy-joe', 'İttifak Şampiyonası': 'alliance-championship', 'İttifak Seferberliği': 'alliance-mobilization', 'İttifak Kapışması': 'alliance-showdown', 'Buz Alanı Kralı': 'king-of-icefield', 'Şefler Salonu': 'hall-of-chief', 'Silah Arkadaşları': 'brothers-in-arms', 'Kahramanlar Salonu': 'hall-of-heroes', 'Şans Çarkı': 'lucky-wheel', 'Subay Projesi': 'officer-project', 'Yakındaki Canavarlar': 'defeat-nearby-beasts', 'Balık Turnuvası': 'fishing-tournament'};
+function etkinlikResmi(ad) {
+  const i = el('img'); i.alt = ''; i.loading = 'lazy';
+  i.src = RESIM + 'events/' + (ETKINLIK_RESMI[ad] || 'tundra-games') + '.png'; i.onerror = () => i.remove(); return i;
+}
+const saatYaz = z => z.toLocaleTimeString(dil, {hour: '2-digit', minute: '2-digit'});
+function baslik(metin, adres, adresMetni) {
+  const h = el('h2', metin);
+  if (adres) { const a = el('a', adresMetni || t('tumu')); a.href = adres; h.append(a); }
+  return h;
+}
+/* Önümüzdeki 7 gün; "kaç günde bir" tekrarları da sayılır */
+function haftaCiz(etkinlikler) {
+  const bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+  const izgara = el('div', null, 'hafta');
+  for (let g = 0; g < 7; g++) {
+    const bas = new Date(bugun); bas.setDate(bas.getDate() + g);
+    const son = new Date(bas); son.setDate(son.getDate() + 1);
+    const gunun = [];
+    for (const x of etkinlikler) {
+      let z = +new Date(x.utc); const ara = +x.tekrar * 864e5;
+      if (ara > 0 && z < +bas) z += Math.ceil((+bas - z) / ara) * ara;
+      if (z >= +bas && z < +son) gunun.push({ad: x.ad, z: new Date(z)});
+    }
+    gunun.sort((a, b) => a.z - b.z);
+    const k = el('div', null, 'gun' + (g ? '' : ' bugun'));
+    k.append(el('small', bas.toLocaleDateString(dil, {weekday: 'short'})), el('b', bas.getDate()));
+    const l = el('div', null, 'gunluk');
+    l.append(...gunun.map(x => { const d = el('div'); d.append(etkinlikResmi(x.ad), el('span', x.ad), el('u', saatYaz(x.z))); return d; }));
+    if (!gunun.length) l.append(el('i', t('bosgun')));
+    k.append(l); izgara.append(k);
+  }
+  $('#anaHafta').replaceChildren(baslik(t('hafta'), '#etkinlik', t('takvim')), izgara);
+}
+function anaSayfa(etkinlikler = [], kodlar = []) {
   if (!$('#ana')) return;
+  document.querySelectorAll('img[data-r]').forEach(i => i.src = RESIM + i.dataset.r);
   const gelecek = etkinlikler.filter(x => new Date(x.utc) > Date.now()), ilk = gelecek[0];
-  $('#sonrakiAd').textContent = ilk ? ilk.ad : t('yok');
-  $('#sonrakiZaman').textContent = ilk ? new Date(ilk.utc).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'}) : '';
-  const s = $('#sonrakiSayac'); s.textContent = ''; delete s.dataset.z;
+  $('#sonrakiAd').textContent = ilk ? ilk.ad : t('tarihyok');
+  $('#sonrakiZaman').textContent = ilk ? new Date(ilk.utc).toLocaleString(dil, {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) : '';
+  const s = $('#sonrakiSayac'); s.textContent = ''; delete s.dataset.z; s.hidden = !ilk;
   if (ilk) s.dataset.z = +new Date(ilk.utc);
-  const bos = () => el('p', t('bos'), 'ozet');
-  const oyuncular = (kadro?.gruplar || []).flatMap(g => g.oyuncular);
-  const guclu = [...oyuncular].sort((a, b) => gucSayi(b.guc) - gucSayi(a.guc)).slice(0, 5);
-  const tablo = el('table');
-  guclu.forEach((o, i) => { const tr = el('tr'); tr.append(el('td', i + 1), el('td', o.ad), el('td', o.guc)); tablo.append(tr); });
-  const paneller = {
-    etkinlik: pencere(t('etkinlik'), gelecek.length ? gelecek.slice(0, 3).map(etkinlikSatiri) : bos(), null, '#etkinlik'),
-    kale: pencere(t('kale'), nap ? kaleHaritasi(nap.kale) : bos(), null, '#nap'),
-    kod: pencere(t('kod'), kodlar.length ? kodlar.slice(0, 3).map(kodBileti) : bos(), null, '#kod'),
-    guclu: pencere(t('guclu'), guclu.length ? tablo : bos(), null, '#kadro')};
+  const k = $('#saatKopya'); k.hidden = !ilk; $('#takvimGit').hidden = !!ilk;
+  k.onclick = () => kopyala(`${ilk.ad}: ${ilk.utc.slice(0, 16).replace('T', ' ')} UTC`);
   const gizli = ayar.duzen?.panelGizli || [];
-  $('#pano').replaceChildren(...sirala(Object.keys(paneller), ayar.duzen?.panel).filter(k => !gizli.includes(k)).map(k => paneller[k]));
+  // Yaklaşanlar: sıradakinden sonraki üç etkinlik
+  const yak = $('#anaYaklasan'); yak.hidden = gizli.includes('etkinlik');
+  const liste = el('ul', null, 'satirlar');
+  liste.append(...gelecek.slice(1, 4).map(x => {
+    const li = el('li'), d = el('div'), z = new Date(x.utc), sayac = el('u', null, 'sayac');
+    d.append(el('b', x.ad), el('span', z.toLocaleString(dil, {weekday: 'long', hour: '2-digit', minute: '2-digit'})));
+    sayac.dataset.z = +z; li.append(etkinlikResmi(x.ad), d, sayac); return li;
+  }));
+  yak.replaceChildren(baslik(t('yaklasan'), '#etkinlik'), liste.childElementCount ? liste : el('p', t('bos'), 'bosyazi'));
+  haftaCiz(etkinlikler);
+  const kk = $('#anaKod'); kk.hidden = gizli.includes('kod');
+  const kl = el('ul', null, 'satirlar kodlar');
+  kl.append(...kodlar.slice(0, 3).map(x => { const li = el('li'), d = el('button', t('kopyala'), 'ince'); d.onclick = () => kopyala(x.kod); const kd = el('code', x.kod); kd.translate = false; li.append(kd, d); return li; }));
+  kk.replaceChildren(baslik(t('kod'), '#kod'), kl.childElementCount ? kl : el('p', t('bos'), 'bosyazi'));
+  say();
 }
 /* Yönetim panelinde seçilen sıraya göre dizer; listede olmayanlar sona kalır */
 const sirala = (l, sira = []) => [...l].sort((a, b) => ((sira.indexOf(a) + 1) || 99) - ((sira.indexOf(b) + 1) || 99));
+const RENKLER = {turuncu: ['#ff912e', '#ffbd73'], mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mor: ['#b79cff', '#d5c6ff'], kirmizi: ['#ff7a72', '#ffaea8'], altin: ['#e6c15a', '#f2da92']};
+function renklendir(belge) {
+  const r = RENKLER[ayar.duzen?.renk] || RENKLER.turuncu;
+  belge?.documentElement?.style.setProperty('--ates', r[0]); belge?.documentElement?.style.setProperty('--acik', r[1]);
+}
+const cerceveRenk = e => { if (e.target.tagName === 'IFRAME') try { renklendir(e.target.contentDocument); } catch {} };
+/* Yönetimde seçilen renk, ana sayfa bölüm sırası ve büyük kutular */
+function gorunum() {
+  const d = ayar.duzen || {};
+  renklendir(document); hafiza.yaz('renk', d.renk || 'turuncu');
+  addEventListener('load', cerceveRenk, true);
+  const bolum = {ust: ['.vitrin', '#anaYaklasan'], plan: ['#anaPlan'], araclar: ['#anaAraclar'], ittifak: ['#anaIttifak'], hafta: ['#anaHafta', '#anaKod']};
+  const sira = sirala(Object.keys(bolum), d.bolum);
+  sira.forEach((id, i) => bolum[id].forEach(q => { const e = $('.anagrid > ' + q); if (!e) return; e.style.order = i; e.classList.toggle('gizliBolum', id !== 'ust' && !!d.bolumGizli?.includes(id)); }));
+  const kap = $('#anaIttifak .dortlu');
+  if (!kap) return;
+  const l = [...kap.children], ids = l.map(a => a.getAttribute('href').slice(1));
+  sirala(ids, d.dort).forEach(id => kap.append(l[ids.indexOf(id)]));
+  l.forEach((a, i) => a.hidden = !!d.dortGizli?.includes(ids[i]));
+}
 function menuDuzeni() {
   const d = ayar.duzen;
   if (!d || !$('.kisayollar')) return;
-  const menu = $('#menu'), son = menu.querySelector('a[href="yonetim.html"]');
+  const menu = $('#menu'), son = null;
   menu.querySelectorAll('b').forEach(b => b.hidden = !!d.menu);
   for (const [kap, secici, once] of [[menu, ':scope > a[href^="#"]', son], [$('.kisayollar'), 'a', null]]) {
     const l = [...kap.querySelectorAll(secici)], ids = l.map(a => a.getAttribute('href').slice(1));
@@ -270,10 +392,46 @@ function menuDuzeni() {
     if (d.menu) sirala(ids, sira).forEach(id => kap.insertBefore(l[ids.indexOf(id)], once));
   }
 }
+/* Yönetimden eklenen sayfalar: menüye ve ana sayfaya kendiliğinden gelir */
+async function ozelSayfalar() {
+  let l;
+  try {
+    const r = await fetch(`${SB}/rest/v1/yayinlar?select=icerik&ittifak=eq._site&id=eq.sayfalar`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
+    if (!r.ok) return;
+    l = (await r.json())[0]?.icerik.sayfalar || [];
+  } catch (e) { return console.warn(e); }
+  document.querySelectorAll('.ozel').forEach(e => e.remove());
+  for (const s of l.filter(x => !x.gizli && /^s-\w+$/.test(x.id))) {
+    const a = el('a', null, 'ozel'); a.href = '#' + s.id; a.append(el('span', '📄 ' + s.baslik));
+    const araclar = $('#menu > a[href="#araclar"]'); araclar ? araclar.before(a) : $('#menu').append(a);
+    const b = el('section', null, 'ozel ozelsayfa'); b.id = s.id; b.hidden = true; b.append(el('h2', s.baslik), ...(s.kutular || []).map(ozelKutu).filter(Boolean));
+    $('main').append(b);
+  }
+}
+function ozelKutu(k) {
+  const guvenli = /^https:\/\//.test(k.url || '');
+  if (k.tur === 'baslik') return k.metin && el('h3', k.metin);
+  if (k.tur === 'yazi') return k.metin && el('p', k.metin);
+  if (k.tur === 'resim' && guvenli) { const i = el('img'); i.src = k.url; i.alt = ''; i.loading = 'lazy'; return i; }
+  if (k.tur === 'dugme' && guvenli && k.metin) { const a = el('a', k.metin, 'dugme ana'); a.href = k.url; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  if (k.tur === 'video') {
+    const v = String(k.url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)?.[1];
+    if (!v) return;
+    const f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + v; f.title = 'Video'; f.allowFullscreen = true; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f;
+  }
+}
+/* Yönetim kapanınca: ayarlar ve sayfalar yeniden okunur */
+async function tazele() {
+  ayar = await oku('veri/ayarlar.json') || ayar;
+  menuDuzeni(); gorunum();
+  if (ayar.ad) $('#ad').textContent = ayar.ad;
+  $('#duyuru').textContent = ayar.duyuru?.metin || ''; $('#duyuru').hidden = !ayar.duyuru?.aktif;
+  await ozelSayfalar(); await ciz(); sayfaGoster();
+}
 /* Her bölüm ayrı ekran gibi açılır */
 function sayfaGoster() {
   const h = location.hash.slice(1), arac = h.startsWith('h/') ? decodeURIComponent(h.slice(2)) + '.html' : '';
-  const hedef = arac ? $('#hesap') : document.getElementById(h);
+  const hedef = arac ? $('#hesap') : document.getElementById(h === 'kadro' ? 'ana' : h);   // kadro sayfası kaldırıldı
   const aktif = hedef?.matches('main > section') ? hedef : $('#ana');
   document.querySelectorAll('main > section').forEach(b => b.hidden = b !== aktif);
   document.querySelectorAll('#menu a, .kisayol').forEach(a => a.classList.toggle('secili', a.getAttribute('href') === '#' + (arac ? h : aktif.id)));
@@ -284,6 +442,7 @@ function sayfaGoster() {
     const f = el('iframe'); f.title = 'Operasyon odası'; f.src = yol('operasyon.html'); $('#oda > div').replaceChildren(f);
   }
   if (arac) hesapAc(arac);
+  if (aktif.id === 'kurallar') kurallarCiz();
   scrollTo(0, 0);
 }
 function say() {
@@ -346,15 +505,22 @@ async function araclar() {
     hafiza.yaz('araclar4', {z: Date.now(), liste});
   } catch { liste = c?.liste || liste; }
   aracListe = liste;
-  $('#araclar div').replaceChildren(...aracKartlari());
   const gizli = (ayar.duzen?.menuGizli || []).includes('araclar');
-  $('#anaAraclar').replaceChildren(...(gizli ? [] : aracKartlari()));
+  const karo = () => { const d = el('div', null, 'arac-izgara karolar'); d.append(...aracKartlari().flatMap(k => [...k.querySelectorAll('a.arac')])); return d; };
+  $('#araclar div').replaceChildren(karo());
+  const karolar = karo();
+  $('#anaAraclar').replaceChildren(...(gizli ? [] : [baslik(t('hesaplar'), '#araclar'), karolar]));
   if (!gizli) {
     const alt = el('div', null, 'altmenu');
     alt.append(...[...liste].sort((a, b) => KATEGORI.indexOf(aracBilgi(a)[1]) - KATEGORI.indexOf(aracBilgi(b)[1])).map(ad => {
       const a = el('a', aracBilgi(ad)[0]); a.href = '#h/' + encodeURIComponent(ad.slice(0, -5)); return a;
     }));
-    $('#menu > a[href="#araclar"]').after(alt);
+    const bag = $('#menu > a[href="#araclar"]'), ok = el('button', null, 'altok');
+    let acik = hafiza.al('altmenu', false);
+    const uygula = () => { alt.hidden = !acik; ok.setAttribute('aria-expanded', acik); };
+    ok.setAttribute('aria-label', 'Hesaplayıcı listesini aç/kapat');
+    ok.onclick = e => { e.preventDefault(); e.stopPropagation(); acik = !acik; hafiza.yaz('altmenu', acik); uygula(); };
+    bag.append(ok); bag.after(alt); uygula();
   }
   sayfaGoster();
 }
@@ -409,7 +575,7 @@ async function basla() {
     const img = el('img'); img.alt = ''; img.src = ayar.logo; img.style.cssText = 'width:44px;height:44px';
     $('header').prepend(img);
   }
-  menuDuzeni();
+  menuDuzeni(); gorunum();
   if (ayar.state) $('#state').textContent = 'State ' + ayar.state;
   if (ayar.discord?.startsWith('https://')) { $('#discord').href = ayar.discord; $('#discord').hidden = false; }
   if (ayar.duyuru?.aktif) { $('#duyuru').textContent = ayar.duyuru.metin; $('#duyuru').hidden = false; }
@@ -418,9 +584,36 @@ async function basla() {
   const degisti = async () => { await ciz(); document.querySelectorAll('iframe').forEach(gonder); };
   $('#dil').onchange = async e => { await dilAyarla(e.target.value); degisti(); };
   $('#ittifak').onchange = e => { ittifak = e.target.value; hafiza.yaz('ittifak', ittifak); degisti(); };
-  await ciz(); setInterval(say, 1000); araclar();
+  await ciz(); setInterval(say, 1000); await araclar();
+  await ozelSayfalar(); if (location.hash.startsWith('#s-')) sayfaGoster();
 }
-if ($('#ana')) { addEventListener('hashchange', sayfaGoster); sayfaGoster(); }
+/* Üstteki arama: sayfalar, hesaplayıcılar ve etkinlikler */
+function aramaKur() {
+  const kutu = $('#araKutu'), sonuc = $('#araSonuc');
+  if (!kutu) return;
+  const kucuk = m => m.toLocaleLowerCase('tr');
+  const hepsi = () => [
+    ...[...document.querySelectorAll('#menu > a[href^="#"]')].filter(a => !a.hidden).map(a => [a.querySelector('span').textContent, 'Sayfa', a.getAttribute('href')]),
+    ...aracListe.map(ad => [aracBilgi(ad)[0], 'Hesaplayıcı', '#h/' + encodeURIComponent(ad.slice(0, -5))]),
+    ...KATALOG.map(x => [x[0], 'Etkinlik', '#etkinlik', x[0]])];
+  const git = ([ad, , adres, etkinlik]) => {
+    sonuc.hidden = true; kutu.value = ''; kutu.blur(); location.hash = adres;
+    if (etkinlik) setTimeout(() => {
+      const d = [...document.querySelectorAll('#katalog details')].find(x => x.querySelector('b').textContent === etkinlik);
+      if (d) { $('#katalog .sec button').click(); d.open = true; d.scrollIntoView({block: 'center'}); }
+    }, 50);
+  };
+  let bulunan = [];
+  kutu.oninput = () => {
+    const q = kucuk(kutu.value.trim());
+    bulunan = q ? hepsi().filter(x => kucuk(x[0]).includes(q)).slice(0, 7) : [];
+    sonuc.hidden = !q;
+    sonuc.replaceChildren(...(bulunan.length ? bulunan.map(x => { const b = el('button', x[0]); b.append(el('small', x[1])); b.onclick = () => git(x); return b; }) : [el('p', 'Sonuç yok')]));
+  };
+  kutu.onkeydown = e => { if (e.key === 'Enter' && bulunan[0]) git(bulunan[0]); if (e.key === 'Escape') { sonuc.hidden = true; } };
+  addEventListener('click', e => { if (!e.target.closest('.ara')) sonuc.hidden = true; });
+}
+if ($('#ana')) { addEventListener('hashchange', sayfaGoster); sayfaGoster(); aramaKur(); }
 if ($('#menu')) basla();
 
 /* Ana ekrana ekleme (PWA) ve çevrimdışı destek */
@@ -441,7 +634,7 @@ if (yonetimLink) {
       const f = document.createElement('iframe'); f.title = 'Yönetim';
       f.src = yol('yonetim.html'); f.style.height = 'calc(100% - 52px)';
       kapat.onclick = () => pencere.close();
-      pencere.onclose = () => ciz();          // kapanınca site yenilenir
+      pencere.onclose = () => tazele();       // kapanınca site yenilenir
       pencere.append(kapat, f); document.body.append(pencere);
     }
     pencere.showModal();

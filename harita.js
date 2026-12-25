@@ -1,16 +1,18 @@
 /* Etkinlik haritaları, bina bilgileri ve ortak çizim. Konumlar şemadır, oyundaki haritayla birebir değildir.
    x,y: haritadaki yer (%). kota: otomatik dağıtımda o binaya gidecek kişi. Sıra, öncelik sırasıdır. */
 const B = (id, ad, x, y, kota, bilgi, puan, tur) => ({id, ad, x, y, kota, bilgi: bilgi || '', puan: puan || '', tur: tur || ''});
+/* Takım kutusu: oyuncu adını bulur, altındaki üç aşamalık görevi okur */
+const T = (id, ad, x, ...gorev) => ({id, ad, x, y: 55, kota: 10, bilgi: gorev.map((g, i) => `${i + 1}. aşama: ${g}.`).join(' '), puan: '', tur: id === 'orta' ? 'merkez' : 'puan', gorev});
 const OLAYLAR = {
-  dokumhane: {ad: 'Dökümhane', yedek: 10, lejyon: 2,
+  dokumhane: {resim: 'foundry-battle', ad: 'Dökümhane', yedek: 10, lejyon: 2,
     ozet: ['İki ittifak 60 dakika savaşır. Her lejyonda 30 savaşçı ve 10 yedek olur.',
       'Binayı ilk alan tek seferlik puan kazanır, elde tuttukça her dakika puan gelir.',
       '15. dakikada Dökümhane, Mühimmat Deposu ve Paralı Asker Kampı açılır.',
       '30. dakikadan sonra haritada rastgele silah atölyeleri çıkar, ek puan verir.'],
     bolgeler: [
       B('dok', 'İmparatorluk Dökümhanesi', 50, 50, 6, 'En çok puanı verir. 15. dakikada açılır.', 'İlk alma 9.000, dakikada 1.800', 'merkez'),
-      B('pro1', 'Prototip Alanı (sol)', 27, 41, 4, 'Dökümhanenin yanındaki yüksek puanlı bina.', 'İlk alma 6.000, dakikada 1.200', 'puan'),
-      B('pro2', 'Prototip Alanı (sağ)', 73, 59, 4, 'Dökümhanenin yanındaki yüksek puanlı bina.', 'İlk alma 6.000, dakikada 1.200', 'puan'),
+      B('pro1', 'Prototip Alanı (sol)', 23, 34, 4, 'Dökümhanenin yanındaki yüksek puanlı bina.', 'İlk alma 6.000, dakikada 1.200', 'puan'),
+      B('pro2', 'Prototip Alanı (sağ)', 77, 66, 4, 'Dökümhanenin yanındaki yüksek puanlı bina.', 'İlk alma 6.000, dakikada 1.200', 'puan'),
       B('on1', 'Onarım 1', 16, 14, 3, 'Onarım Tesisi. Baştan açık, düzenli puan getirir.', 'İlk alma 3.000, dakikada 600', 'puan'),
       B('on2', 'Onarım 2', 84, 14, 3, 'Onarım Tesisi. Baştan açık, düzenli puan getirir.', 'İlk alma 3.000, dakikada 600', 'puan'),
       B('on3', 'Onarım 3', 16, 86, 3, 'Onarım Tesisi. Baştan açık, düzenli puan getirir.', 'İlk alma 3.000, dakikada 600', 'puan'),
@@ -19,28 +21,25 @@ const OLAYLAR = {
       B('akt', 'Aktarma İstasyonu', 50, 83, 1, 'Işınlanma bekleme süresi yarıya iner.', 'İlk alma 1.200, dakikada 240', 'bonus'),
       B('muh', 'Mühimmat Deposu', 16, 63, 1, 'Askerleriniz %15 fazla hasar verir, %15 az hasar alır. 15. dakikada açılır.', 'İlk alma 1.200, dakikada 240', 'bonus'),
       B('pari', 'Paralı Asker Kampı', 84, 37, 1, 'Paralı askerler düşman binalarına saldırıp savunmasını düşürür. 15. dakikada açılır.', 'İlk alma 1.200, dakikada 240', 'bonus')]},
-  kanyon: {ad: 'Kanyon Çatışması', yedek: 10, lejyon: 2,
+  kanyon: {resim: 'canyon-clash', ad: 'Kanyon Çatışması', yedek: 10, lejyon: 2, takimli: true,
     ozet: ['Üç ittifak 60 dakika savaşır, en çok puanı toplayan kazanır.',
-      '1. aşama (17 dk): tarafsız binaları ve geçişleri alın.',
+      '1. aşama (17 dk): geçişleri ve yakın binaları alın.',
       '2. aşama (20 dk): Hisarlar açılır.',
       '3. aşama (20 dk): ortadaki Donmuş Kale açılır.',
-      'Bu bilgiler için az kaynak var, oyundan kontrol edin.'],
+      'Takım görevleri forum ve rehberlerdeki yaygın yönteme göre hazırlanmıştır; değiştirebilirsiniz.'],
     bolgeler: [
-      B('kale', 'Donmuş Kale', 50, 20, 8, 'Son aşamada açılır. Maç sonunda tutana ek puan verir.', 'Dakikada 1.800, maç sonu +50.000', 'merkez'),
-      B('hisar', 'Hisar', 50, 56, 6, '2. aşamada açılır. Komutanına en çok yakıtı veren yerlerden biri.', 'Dakikada 1.800', 'puan'),
-      B('gec1', 'Havaalanı (sol)', 18, 34, 3, 'Bölgeler arası geçiş. Tutarsanız o yol düşmana kapanır.', 'Dakikada 60', 'bonus'),
-      B('gec2', 'Havaalanı (sağ)', 82, 34, 3, 'Bölgeler arası geçiş. Tutarsanız o yol düşmana kapanır.', 'Dakikada 60', 'bonus'),
-      B('harabe1', 'Harabe Kümesi', 20, 62, 4, 'Büyük binalar komutanına daha çok yakıt verir.', 'Dakikada 600', 'puan'),
-      B('harabe2', 'Harabe', 80, 62, 3, 'Büyük binalar komutanına daha çok yakıt verir.', 'Dakikada 180', 'puan'),
-      B('siper', 'Sığınak', 80, 84, 1, 'Küçük bina.', 'Dakikada 60', 'bonus'),
-      B('us', 'Üssümüz', 50, 86, 2, 'Başlangıç noktası. Yenilen ekipler burada canlanır.', 'Dakikada 1.800', 'puan')]},
-  svs: {ad: 'SvS Kale Savaşı', yedek: 0, lejyon: 1, ozet: ['Güneş Kalesi ve dört taret için görev dağılımı.'], bolgeler: [
+      T('sol', 'SOL TAKIM', 18, 'Soldaki 2 havaalanını al ve tut', 'Sol yoldan düşman hisarına baskı yap', 'Geçitleri tut, düşmanın kaleye yardımını kes'),
+      T('orta', 'ORTA TAKIM', 50, 'Ortadaki 2 havaalanını ve harabeleri al', 'Kendi hisarımızı al ve koru', 'Donmuş Kale’ye saldır'),
+      T('sag', 'SAĞ TAKIM', 82, 'Sağdaki 2 havaalanını al ve tut', 'Sağ yoldan düşman hisarına baskı yap', 'Geçitleri tut, düşmanın kaleye yardımını kes')]},
+  gunes: {resim: 'sunfire-castle', ad: 'Güneş Kalesi', yedek: 0, lejyon: 1, ozet: ['Eyaletin kalesi için savaş. Kale ve dört taret için görev dağılımı.'], bolgeler: [
+    B('kale', 'Güneş Kalesi', 50, 50, 20, 'Kaleyi tutan ittifak eyaleti yönetir.', '', 'merkez'), B('t1', 'Taret 1', 50, 15, 5, 'Taretler kaledekilere hasar verir.'), B('t2', 'Taret 2', 84, 50, 5, 'Taretler kaledekilere hasar verir.'), B('t3', 'Taret 3', 50, 85, 5, 'Taretler kaledekilere hasar verir.'), B('t4', 'Taret 4', 16, 50, 5, 'Taretler kaledekilere hasar verir.')]},
+  svs: {resim: 'svs-state-of-power', ad: 'SvS Kale Savaşı', yedek: 0, lejyon: 1, ozet: ['Güneş Kalesi ve dört taret için görev dağılımı.'], bolgeler: [
     B('kale', 'Güneş Kalesi', 50, 50, 20, '', '', 'merkez'), B('t1', 'Taret 1', 50, 15, 5), B('t2', 'Taret 2', 84, 50, 5), B('t3', 'Taret 3', 50, 85, 5), B('t4', 'Taret 4', 16, 50, 5)]},
-  ayi: {ad: 'Ayı Avı', yedek: 0, lejyon: 1, ozet: ['Ralli liderlerini ve katılacakları belirleyin.'], bolgeler: [
-    B('l', 'Ralli liderleri', 50, 20, 6, '', '', 'merkez'), B('a', 'Ralli grubu A', 25, 65, 25), B('b', 'Ralli grubu B', 75, 65, 25)]},
-  joe: {ad: 'Çılgın Joe', yedek: 0, lejyon: 1, ozet: ['Kimin kime takviye göndereceğini gruplara ayırın.'], bolgeler: [
+  ayi: {resim: 'bear-hunt', ad: 'Ayı Avı', yedek: 0, lejyon: 1, ozet: ['Her ralli için bir lider ve katılacaklar belirlenir.'], bolgeler: [
+    ...[1, 2, 3, 4, 5, 6].map(n => B('r' + n, 'Ralli ' + n, [18, 50, 82][(n - 1) % 3], n > 3 ? 70 : 30, 10, 'Lider ralli açar, gruptakiler katılır.', '', n === 1 ? 'merkez' : 'puan'))]},
+  joe: {resim: 'crazy-joe', ad: 'Çılgın Joe', yedek: 0, lejyon: 1, ozet: ['Kimin kime takviye göndereceğini gruplara ayırın.'], bolgeler: [
     B('a', 'Grup A', 25, 28, 17), B('b', 'Grup B', 75, 28, 17), B('c', 'Grup C', 50, 74, 17)]},
-  sampiyona: {ad: 'İttifak Şampiyonası', yedek: 0, lejyon: 1, ozet: ['Üç koridora oyuncu dağıtın.'], bolgeler: [
+  sampiyona: {resim: 'alliance-championship', ad: 'İttifak Şampiyonası', yedek: 0, lejyon: 1, ozet: ['Üç koridora oyuncu dağıtın.'], bolgeler: [
     B('sol', 'Sol koridor', 18, 50, 10), B('orta', 'Orta koridor', 50, 50, 10, '', '', 'merkez'), B('sag', 'Sağ koridor', 82, 50, 10)]}
 };
 const yeni = (t, m, s) => { const e = document.createElement(t); if (m != null) e.textContent = m; if (s) e.className = s; return e; };
@@ -53,13 +52,22 @@ function gucSayisi(m) {
 function haritaCiz(kutu, bolgeler, adlar, arka, tikla) {
   kutu.className = 'savas' + (arka ? ' resimli' : '');
   kutu.style.backgroundImage = arka && /^data:image\//.test(arka) ? `url("${arka}")` : '';
+  const takimli = bolgeler.some(b => b.gorev);
+  if (takimli) kutu.classList.add('takimli');
   kutu.replaceChildren(...bolgeler.map(b => {
     const l = adlar(b.id), d = yeni(tikla ? 'button' : 'div', null, 'bolge ' + b.tur);
     if (tikla) { d.type = 'button'; d.onclick = () => tikla(b); }
     d.dataset.id = b.id; d.style.left = b.x + '%'; d.style.top = b.y + '%'; d.title = [b.ad, ...l].join('\n');
-    d.append(yeni('b', b.ad), yeni('span', l.length ? l.slice(0, 3).join(', ') + (l.length > 3 ? ' +' + (l.length - 3) : '') : '—'));
+    if (takimli) {   // takım görünümü: bütün isimler ve görevler yazılır
+      d.append(yeni('b', b.ad));
+      (b.gorev || []).forEach((g, i) => d.append(yeni('i', `${i + 1}. aşama: ${g}`)));
+      const s = yeni('span', l.join(', ') || '—'); s.translate = false; d.append(s);
+    } else {
+      const s = yeni('span', l.length ? l.slice(0, 3).join(', ') + (l.length > 3 ? ' +' + (l.length - 3) : '') : '—'); s.translate = false; d.append(yeni('b', b.ad), s);
+    }
     return d;
   }));
+  if (takimli) kutu.prepend(yeni('p', '❄ Takımını bul, aşamalara göre görevini yap', 'kaleSeridi'));
 }
 /* Binaların ne işe yaradığını anlatan liste */
 function binaRehberi(olay) {
