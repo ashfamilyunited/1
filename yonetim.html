@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Yönetim</title>
+<link rel="stylesheet" href="style.css">
+<style>input{min-height:44px;width:100%;background:var(--zemin);color:var(--yazi);border:1px solid var(--buz);border-radius:8px;padding:8px;font:inherit}input[type=checkbox]{width:28px;display:block}label{display:block;margin:6px 0}.kart{margin:10px 0}</style>
+</head>
+<body>
+<main>
+<h2>Yönetim</h2>
+<p><a href="./" style="color:var(--buz)">Siteye dön</a></p>
+<div class="kart">
+ <label>GitHub anahtarı (yalnızca kaydetmek için; kimseyle paylaşmayın)<input id="anahtar" type="password"></label>
+ <button id="unut">Anahtarı sil</button>
+</div>
+<p><select id="dosya">
+ <option value="etkinlikler.json">Etkinlikler</option>
+ <option value="kodlar.json">Hediye kodları</option>
+ <option value="kadro.json">Kadro</option>
+ <option value="eyalet-nap.json">Eyalet NAP ve tesisler</option>
+ <option value="ayarlar.json">Site ayarları</option>
+</select></p>
+<div id="form"></div>
+<p><button id="kaydet">Kaydet</button></p>
+<p id="durum"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const AD = {etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
+const BOS = {etkinlikler:{ad:'',utc:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};
+let veri, sha, dosya, repo = {kullanici:'ashfamilyunited', depo:'1'};
+const api = () => `https://api.github.com/repos/${repo.kullanici}/${repo.depo}/contents/${dosya}`;
+const basliklar = () => ({Authorization: 'Bearer ' + $('anahtar').value.trim()});
+const yap = (t, m) => { const e = document.createElement(t); if (m != null) e.textContent = m; return e; };
+
+function alan(nesne, k, etiket) {
+  const v = nesne[k];
+  if (v && typeof v === 'object') {
+    const d = yap('div'); d.className = 'kart'; d.append(yap('b', etiket));
+    if (Array.isArray(v)) {
+      v.forEach((_, i) => {
+        const s = yap('div'); s.className = 'kart';
+        const sil = yap('button', 'Sil'); sil.onclick = () => { v.splice(i, 1); ciz(); };
+        s.append(alan(v, i, String(i + 1)), sil); d.append(s);
+      });
+      const ekle = yap('button', 'Yeni satır ekle');
+      ekle.onclick = () => { v.push(structuredClone(BOS[k] ?? '')); ciz(); };
+      d.append(ekle);
+    } else for (const a in v)
+      if (!['github','diller'].includes(a) && !(a === 'son_tarih' && 'utc' in v)) d.append(alan(v, a, AD[a] || a));
+    return d;
+  }
+  const l = yap('label', etiket), i = yap('input');
+  if (typeof v === 'boolean') { i.type = 'checkbox'; i.checked = v; i.onchange = () => nesne[k] = i.checked; }
+  else if (k === 'utc') {
+    i.type = 'datetime-local';
+    if (v) { const z = new Date(v); i.value = new Date(z - z.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
+    i.oninput = () => { nesne.utc = i.value ? new Date(i.value).toISOString() : ''; nesne.son_tarih = nesne.utc.slice(0, 10); };
+  } else { if (k === 'son_tarih') i.type = 'date'; i.value = v; i.oninput = () => nesne[k] = i.value; }
+  l.append(i); return l;
+}
+function ciz() { $('form').replaceChildren(alan({x: veri}, 'x', $('dosya').selectedOptions[0].text)); }
+
+async function yukle() {
+  dosya = $('dosya').value; veri = null; sha = null; $('form').replaceChildren(); $('durum').textContent = 'Yükleniyor...';
+  const istenen = dosya;
+  try {
+    let j, s;
+    if ($('anahtar').value) {
+      const r = await fetch(api(), {headers: basliklar(), cache: 'no-store'});
+      if (!r.ok) throw Error(r.status);
+      const g = await r.json(); s = g.sha;
+      j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.content.replace(/\n/g, '')), c => c.charCodeAt(0))));
+    } else j = await (await fetch(istenen + '?v=' + Date.now())).json();
+    if (istenen !== dosya) return;
+    veri = j; sha = s; ciz(); $('durum').textContent = '';
+  } catch (e) { $('durum').textContent = 'Dosya okunamadı. Anahtarı kontrol edin. (' + e.message + ')'; }
+}
+async function kaydet() {
+  if (!veri) return;
+  if (!$('anahtar').value || !sha) return $('durum').textContent = 'Kaydetmek için GitHub anahtarınızı yazın.';
+  if (veri.etkinlikler?.some(x => !x.ad || !x.utc)) return $('durum').textContent = 'Etkinlikte ad ve saat boş olamaz.';
+  $('kaydet').disabled = true;
+  const bayt = new TextEncoder().encode(JSON.stringify(veri, null, 2));
+  const r = await fetch(api(), {method: 'PUT', headers: basliklar(), body: JSON.stringify({message: dosya + ' güncellendi', sha, content: btoa(String.fromCharCode(...bayt))})}).catch(() => null);
+  if (r?.ok) { sha = (await r.json()).content.sha; $('durum').textContent = 'Kaydedildi ✅ Site 2-3 dakika içinde güncellenir.'; }
+  else $('durum').textContent = 'Kaydedilemedi (' + (r?.status || 'internet yok') + '). Sayfayı yenileyip tekrar deneyin.';
+  $('kaydet').disabled = false;
+}
+try { $('anahtar').value = localStorage.getItem('portal_anahtar') || ''; } catch {}
+$('anahtar').onchange = () => { try { localStorage.setItem('portal_anahtar', $('anahtar').value.trim()); } catch {} yukle(); };
+$('unut').onclick = () => { try { localStorage.removeItem('portal_anahtar'); } catch {} $('anahtar').value = ''; yukle(); };
+$('dosya').onchange = yukle;
+$('kaydet').onclick = kaydet;
+yukle();
+</script>
+</body>
+</html>
