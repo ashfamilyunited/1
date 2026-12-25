@@ -74,3 +74,23 @@ function binaRehberi(olay) {
   }
   return d;
 }
+
+/* Hazır etkinlik listesi: [ad, tür, ne zaman, süre, kaç günde bir (0: sabit değil)] */
+const KATALOG = [
+  ['Ayı Avı', 'İttifak', 'R4/R5 başlatır, yaklaşık 2 günde bir', '30 dakika', 2],
+  ['Dökümhane Savaşı', 'İttifak', '2 haftada bir', '60 dakika', 14],
+  ['Kanyon Çatışması', 'İttifak', '4 haftada bir; savaş cumartesi', '60 dakika', 28],
+  ['Güneş Kalesi Savaşı', 'İttifak', '2 haftada bir', '5 saat', 14],
+  ['SvS Eyalet Gücü', 'İttifak', '4 haftada bir; hazırlık pazartesi başlar', '5 gün hazırlık, sonra savaş', 28],
+  ['Çılgın Joe', 'İttifak', 'SvS, Buz Alanı Kralı veya Şefler Salonu haftasında salı ve perşembe', '40 dakika', 0],
+  ['İttifak Şampiyonası', 'İttifak', 'Her hafta, pazartesi başlar', '7 gün', 7],
+  ['İttifak Seferberliği', 'İttifak', 'Ayda 1-2 kez, pazartesi başlar', '6 gün', 0],
+  ['İttifak Kapışması', 'İttifak', '4 haftada bir, SvS haftasından sonra', '6 gün', 28],
+  ['Buz Alanı Kralı', 'Kişisel', 'Ayda bir, pazartesi başlar', '7 gün', 0],
+  ['Şefler Salonu', 'Kişisel', '2 haftada bir', '6-7 gün', 14],
+  ['Silah Arkadaşları', 'Kişisel', 'Ayda bir, cuma başlar', '2 gün', 0],
+  ['Kahramanlar Salonu', 'Kişisel', '2 haftada bir, pazardan salıya', '3 gün', 14],
+  ['Şans Çarkı', 'Kişisel', '2 haftada bir, salıdan perşembeye', '3 gün', 14],
+  ['Subay Projesi', 'Kişisel', '2 haftada bir', '2 gün', 14],
+  ['Yakındaki Canavarlar', 'Kişisel', '2 haftada bir', '2 gün', 14],
+  ['Balık Turnuvası', 'Kişisel', 'Ayda bir', '3 gün', 0]];

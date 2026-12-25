@@ -54,7 +54,7 @@
  <p>Anahtar yazarsanız resim Google'a gönderilir. Boş bırakırsanız resim cihazınızda okunur.</p>
  <button id="ssoku">Resmi oku</button>
 </div>
-<datalist id="olaylar"><option value="Ayı Avı"><option value="Dökümhane Savaşı"><option value="Kanyon Çatışması"><option value="Güneş Kalesi Savaşı"><option value="SvS Eyalet Gücü"><option value="Buz Alanı Kralı"><option value="Şefler Salonu"><option value="Çılgın Joe"><option value="İttifak Şampiyonası"><option value="İttifak Kapışması"><option value="Silahlanma Yarışı"><option value="Subay Projesi"><option value="Tundra Oyunları"></datalist>
+<datalist id="olaylar"></datalist>
 <div id="form"></div>
 <p><button id="kaydet">Kaydet</button></p>
 <div class="kart">
@@ -74,7 +74,9 @@
 </div>
 <p id="durum"></p>
 </main>
+<script src="harita.js"></script>
 <script>
+document.getElementById('olaylar').append(...KATALOG.map(x => new Option(x[0])));
 if (self !== top) document.getElementById('don').hidden = true;
 const $ = id => document.getElementById(id);
 const AD = {tekrar:'Kaç günde bir tekrarlansın? (boş: tek sefer, 7: haftalık)',rehberler:'Rehberler',baslik:'Başlık',sira:'Rotasyon sırası (yukarıdan aşağıya)',logo:'Logo adresi (yükleme kutusu doldurur)',ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
@@ -109,7 +111,11 @@ function alan(nesne, k, etiket) {
     s.onchange = () => nesne[k] = s.value; l.append(s); return l;
   }
   const l = yap('label', etiket), i = yap(k === 'aciklama' && 'utc' in nesne || k === 'metin' && 'baslik' in nesne ? 'textarea' : 'input');
-  if (k === 'ad' && 'utc' in nesne) i.setAttribute('list', 'olaylar');
+  if (k === 'ad' && 'utc' in nesne) {
+    i.setAttribute('list', 'olaylar');
+    // listeden etkinlik seçilince tekrar süresi kendiliğinden dolar
+    i.addEventListener('change', () => { const h = KATALOG.find(x => x[0] === i.value); if (h) { nesne.ad = i.value; nesne.tekrar = h[4] || ''; ciz(); } });
+  }
   if (k === 'tekrar') { i.type = 'number'; i.min = 0; }
   if (i.tagName === 'TEXTAREA') { i.rows = 8; i.style.cssText = 'width:100%;font:inherit;padding:8px;background:var(--zemin);color:var(--yazi);border:1px solid var(--cizgi);border-radius:6px'; }
   if (typeof v === 'boolean') { i.type = 'checkbox'; i.checked = v; i.onchange = () => nesne[k] = i.checked; }

@@ -51,7 +51,7 @@ pre.metin{white-space:pre-wrap;background:var(--zemin);border-radius:8px;padding
 </head>
 <body>
 <div class="ust">
- <div><a href="index.html">← Site</a><b>Operasyon odası</b><span id="kayitDurum" role="status"></span><select id="itt" aria-label="İttifak" hidden></select><button id="cikis" class="ikinci" hidden>Çıkış</button></div>
+ <div><a href="index.html" id="siteDon">← Site</a><b>Operasyon odası</b><span id="kayitDurum" role="status"></span><select id="itt" aria-label="İttifak" hidden></select><button id="cikis" class="ikinci" hidden>Çıkış</button></div>
  <div class="adimlar" id="adimlar" hidden><button data-a="oyuncular">1. Oyuncular</button><button data-a="plan">2. Plan</button><button data-a="paylas">3. Paylaş</button></div>
 </div>
 <main>
@@ -494,6 +494,7 @@ $('resimIndir').onclick = async () => {
   }
   const a = yeni('a'); a.download = `${olayId}-${lej + 1}.png`; a.href = c.toDataURL('image/png'); a.click();
 };
+if (self !== top) $('siteDon').hidden = true;   // site içinde açıldıysa
 /* Sayfa yenilenince oturum açık kalır */
 (async () => {
   try { oturum = JSON.parse(sessionStorage.getItem('portal_op')); } catch {}

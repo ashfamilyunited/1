@@ -92,6 +92,7 @@ async function ciz() {
   anaSayfa(etkinlikler, kodlar, nap, kadro);
   say();
   planlariCiz();
+  katalogCiz();
 }
 /* R4/R5 operasyon odasından yayınlanan planlar */
 let planSecili = '', planLejyon = 0, planAra = '';
@@ -141,6 +142,18 @@ async function planlariCiz() {
   lejyonCiz(); bul();
   kutu.replaceChildren(sekmeler, zaman, ara, benim, lejSekme, harita, liste, rehber);
   say();
+}
+/* Oyundaki etkinlikler hazır gelir; kimsenin girmesi gerekmez */
+function katalogCiz() {
+  const kutu = $('#katalog');
+  if (!kutu || kutu.childElementCount) return;
+  for (const tur of ['İttifak', 'Kişisel']) {
+    const izgara = el('div', null, 'katalog');
+    izgara.append(...KATALOG.filter(x => x[1] === tur).map(([ad, , zaman, sure]) => {
+      const k = el('article', null, 'kart'); k.append(el('b', ad), el('span', zaman), el('small', 'Süre: ' + sure)); return k;
+    }));
+    kutu.append(el('h3', tur + ' etkinlikleri'), izgara);
+  }
 }
 const metinListe = l => l.map(x => `${x.ad}: ${x.sahip}${x.kilit ? ' 🔒' : ''}`).join('\n');
 /* Başlık çubuklu pencere */
@@ -234,6 +247,11 @@ function sayfaGoster() {
   document.querySelectorAll('main > section').forEach(b => b.hidden = b !== aktif);
   document.querySelectorAll('#menu a, .kisayol').forEach(a => a.classList.toggle('secili', a.getAttribute('href') === '#' + (arac ? h : aktif.id)));
   document.body.classList.toggle('hesapta', !!arac);
+  document.body.classList.toggle('odada', aktif.id === 'oda');
+  // Operasyon odası site içinde açılır; bir kez yüklenir, başka bölüme geçince silinmez
+  if (aktif.id === 'oda' && !$('#oda iframe')) {
+    const f = el('iframe'); f.title = 'Operasyon odası'; f.src = yol('operasyon.html'); $('#oda > div').replaceChildren(f);
+  }
   if (arac) hesapAc(arac);
   scrollTo(0, 0);
 }

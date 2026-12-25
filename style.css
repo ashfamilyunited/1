@@ -203,3 +203,14 @@ input.adara{width:100%;min-height:48px;background:var(--zemin);color:var(--yazi)
 .gorevler{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
 .gorevler .kart p{color:var(--yazi);margin:6px 0 0}
 #plan>div>div>h3{margin:20px 0 10px}#plan details{margin-bottom:10px}
+/* Operasyon odası site içinde */
+.portal.odada main{padding:0;max-width:none}
+@media(min-width:900px){.portal.odada main{margin:0 0 0 250px}}
+.portal.odada footer{display:none}
+.portal.odada{padding-bottom:0}
+#oda iframe{display:block;height:calc(100dvh - 60px - env(safe-area-inset-top));border-radius:0;background:var(--zemin)}
+@media(max-width:899px){#oda iframe{height:calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+/* Hazır etkinlik listesi */
+#katalog h3{margin:22px 0 10px}
+.katalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.katalog .kart b,.katalog .kart span,.katalog .kart small{display:block}.katalog .kart span{font-size:.9rem;margin:4px 0}.katalog .kart small{color:var(--soluk)}
