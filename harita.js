@@ -94,3 +94,23 @@ const KATALOG = [
   ['Subay Projesi', 'Kişisel', '2 haftada bir', '2 gün', 14],
   ['Yakındaki Canavarlar', 'Kişisel', '2 haftada bir', '2 gün', 14],
   ['Balık Turnuvası', 'Kişisel', 'Ayda bir', '3 gün', 0]];
+
+/* Etkinlik kartlarının içi: [resim, ne yapılır, ipucu] */
+const KATALOG_BILGI = {
+  'Ayı Avı': ['bear-hunt', 'İttifakça kurulan tuzağa gelen ayıya toplu saldırılır. Verdiğin hasar arttıkça ödül artar.', 'Ralli penceresini açık tut, hızlı katıl.'],
+  'Dökümhane Savaşı': ['foundry-battle', 'Savaş alanındaki binaları ele geçirip puan toplanır.', 'Saldırı altındaki arkadaşlarına takviye gönder.'],
+  'Kanyon Çatışması': ['canyon-clash', 'Üç ittifak karşılaşır; binaları tutup en çok puanı toplayan kazanır.', 'Yakıtını takip et, yoldaşlarını kontrol ederek ilerle.'],
+  'Güneş Kalesi Savaşı': ['sunfire-castle', 'Eyaletin kalesi için ittifaklar savaşır.', 'Taretlerin hasarına karşı yeterli piyade bulundur.'],
+  'SvS Eyalet Gücü': ['svs-state-of-power', 'Eyaletler eşleşir; hazırlık günlerinden sonra eyaletler arası savaş yapılır.', 'Portal açıldığında oyunda değilsen kalkan kullan.'],
+  'Çılgın Joe': ['crazy-joe', '20 dalga saldırı gelir. Birbirinize takviye göndererek puan kazanırsınız; kalkan işe yaramaz.', 'Askerlerini çevrimiçi ittifak üyelerine gönder; önce piyade.'],
+  'İttifak Şampiyonası': ['alliance-championship', 'Altı ittifak beş tur boyunca karşılaşır.', 'Kayıt olmadan önce güçlendirmelerini aç.'],
+  'İttifak Seferberliği': ['alliance-mobilization', 'Görevler yapıp puan toplarsın; puanlar ittifak sıralamasına eklenir.', 'Puan veren görevleri boş bırakma.'],
+  'İttifak Kapışması': ['alliance-showdown', 'Benzer güçte bir ittifaka karşı altı gün süren görev yarışı.', 'Kaynak ve hızlandırmaları görev günlerine sakla.'],
+  'Buz Alanı Kralı': ['king-of-icefield', 'Eyaletler yarışır; günlük görevlerle madalya toplanır.', 'Her günün puan listesi farklıdır, o güne uygun harca.'],
+  'Şefler Salonu': ['hall-of-chief', 'Eyaletindeki şeflerle günlük puan yarışı.', 'Kaynaklarını etkinliğe kadar biriktir.'],
+  'Silah Arkadaşları': ['brothers-in-arms', 'Puan yalnızca asker öldürmek veya kaybetmekten gelir; çok tehlikeli bir etkinliktir.', 'Katılmayacaksan toplamaya çıkma, kalkan aç.'],
+  'Kahramanlar Salonu': ['hall-of-heroes', 'Cesaret nişanlarıyla kahraman parçası alınan mağaza etkinliği.', 'Harcamadan önce kahramana kaç parça gerektiğine bak.'],
+  'Şans Çarkı': ['lucky-wheel', 'Çark çevirip güncel nesil kahraman parçası kazanılır.', 'Belli çevirme sayılarında ek parça verilir.'],
+  'Subay Projesi': ['officer-project', 'Asker veya kahraman faaliyetleriyle puan toplanan sıralama etkinliği.', 'Hedef puanlara ulaşınca ödülleri al.'],
+  'Yakındaki Canavarlar': ['defeat-nearby-beasts', 'Haritada canavar veya Kutup Dehşeti avlayarak puan kazanılır.', 'Avlarken Gina kahramanını kullan, dayanıklılık azalır.'],
+  'Balık Turnuvası': ['fishing-tournament', 'Mevsim sularında balık, dalgıç ve sandık avlanır.', 'Önce misina ve oltayı yükselt.']};

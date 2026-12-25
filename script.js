@@ -82,7 +82,7 @@ async function ciz() {
   doldur('etkinlik', etkinlikler, etkinlikSatiri, `veri/${secim}/etkinlikler.json`);
   doldur('kod', kodlar, kodBileti, 'veri/kodlar.json');
   doldur('kadro', kadro?.gruplar, kadroTablosu, `veri/${secim}/kadro.json`);
-  doldur('rehber', rehber?.rehberler || [], x => pencere(x.baslik, el('p', x.metin, 'rehber-metin'), x.metin), '');
+  $('#rehber .izgara').replaceChildren(...(rehber?.rehberler || []).map(x => pencere(x.baslik, el('p', x.metin, 'rehber-metin'), x.metin)));
   const napKutu = $('#nap .izgara');
   if (!nap) napKutu.replaceChildren(kart(t('hata'), 'veri/eyalet-nap.json'));
   else napKutu.replaceChildren(
@@ -93,6 +93,7 @@ async function ciz() {
   say();
   planlariCiz();
   katalogCiz();
+  hazirRehber();
 }
 /* R4/R5 operasyon odasından yayınlanan planlar */
 let planSecili = '', planLejyon = 0, planAra = '';
@@ -143,6 +144,15 @@ async function planlariCiz() {
   kutu.replaceChildren(sekmeler, zaman, ara, benim, lejSekme, harita, liste, rehber);
   say();
 }
+/* Açılır kutu: başlıkta resim, ad ve kısa bilgi; dokununca ayrıntı açılır */
+function acilir(ad, alt, resim, ...icerik) {
+  const d = el('details', null, 'acilir'), s = el('summary'), y = el('span', null, 'ayazi');
+  if (resim) {
+    const i = el('img'); i.src = 'https://raw.githubusercontent.com/chiefpansancolt/whiteout-survival-data/main/images/events/' + resim + '.png';
+    i.alt = ''; i.loading = 'lazy'; i.onerror = () => i.remove(); s.append(i);
+  }
+  y.append(el('b', ad), el('small', alt)); s.append(y); d.append(s, ...icerik); return d;
+}
 /* Oyundaki etkinlikler hazır gelir; kimsenin girmesi gerekmez */
 function katalogCiz() {
   const kutu = $('#katalog');
@@ -150,10 +160,21 @@ function katalogCiz() {
   for (const tur of ['İttifak', 'Kişisel']) {
     const izgara = el('div', null, 'katalog');
     izgara.append(...KATALOG.filter(x => x[1] === tur).map(([ad, , zaman, sure]) => {
-      const k = el('article', null, 'kart'); k.append(el('b', ad), el('span', zaman), el('small', 'Süre: ' + sure)); return k;
+      const [resim, ne, ipucu] = KATALOG_BILGI[ad] || [];
+      return acilir(ad, zaman, resim, el('p', ne), el('p', 'Süre: ' + sure, 'asure'), el('p', 'İpucu: ' + ipucu, 'aipucu'));
     }));
     kutu.append(el('h3', tur + ' etkinlikleri'), izgara);
   }
+}
+/* Hazır bina rehberleri: yönetimden rehber girilmese de sayfa dolu gelir */
+function hazirRehber() {
+  if ($('#hazirRehber') || !$('#rehber')) return;
+  const k = el('div', null, 'katalog'); k.id = 'hazirRehber';
+  k.append(...Object.values(OLAYLAR).map(o => {
+    const resim = Object.entries(KATALOG_BILGI).find(([ad]) => o.ad.startsWith(ad.split(' ')[0]))?.[1][0];
+    return acilir(o.ad, 'Ne yapılır, binalar ve bonuslar', resim, binaRehberi(o));
+  }));
+  $('#rehber').append(k);
 }
 const metinListe = l => l.map(x => `${x.ad}: ${x.sahip}${x.kilit ? ' 🔒' : ''}`).join('\n');
 /* Başlık çubuklu pencere */
@@ -162,6 +183,16 @@ function pencere(baslik, icerik, kopya, adres) {
   u.append(el('h3', baslik));
   if (adres) { const a = el('a', t('tumu')); a.href = adres; u.append(a); }
   if (kopya) { const d = el('button', t('kopyala'), 'ince'); d.onclick = () => kopyala(baslik + '\n' + kopya); u.append(d); }
+  // Başlığa dokununca kutu kapanır/açılır; seçim bu cihazda hatırlanır
+  const ok = el('button', null, 'ok'); ok.setAttribute('aria-label', baslik + ' aç/kapat'); u.prepend(ok);
+  const ayarla = kapali => { p.classList.toggle('kapali', kapali); ok.setAttribute('aria-expanded', !kapali); };
+  let kapali = false; try { kapali = localStorage.getItem('kutu:' + baslik) === '1'; } catch {}
+  ayarla(kapali);
+  u.onclick = e => {
+    if (e.target.closest('a, button:not(.ok)')) return;
+    const k = !p.classList.contains('kapali'); ayarla(k);
+    try { localStorage.setItem('kutu:' + baslik, k ? '1' : ''); } catch {}
+  };
   g.append(...[icerik].flat()); p.append(u, g); return p;
 }
 function etkinlikSatiri(x) {
