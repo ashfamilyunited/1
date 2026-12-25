@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kahramanlar</title><link rel="stylesheet" href="style.css">
+<style>select{width:100%;margin:4px 0}.liste{max-height:420px;overflow:auto}table{width:100%;border-collapse:collapse;overflow-wrap:normal;font-size:14px}td,th{padding:6px;text-align:left;border-bottom:1px solid #2c3d5c}small{color:var(--soluk)}</style>
+<body><div class="kart">
+<select id="sinif" aria-label="Sınıf"><option value="">Tüm sınıflar</option><option value="Infantry">Piyade</option><option value="Lancer">Mızraklı</option><option value="Marksman">Nişancı</option></select>
+<select id="nesil" aria-label="Nesil"><option value="">Tüm nesiller</option></select>
+<div class="liste"><table><thead><tr><th>Kahraman</th><th>Sınıf</th><th>Nesil</th><th>Sefer saldırı / savunma</th></tr></thead><tbody id="g"></tbody></table></div>
+<p><small>Topluluk verisidir, hatalı veya eksik olabilir. Kaynak: whiteout-survival-data, MIT lisansı.</small></p>
+<details><summary><small>Lisans metni</small></summary><pre style="white-space:pre-wrap"><small>MIT License
+
+Copyright (c) 2026 Christopher Pezza
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</small></pre></details>
+</div>
+<script>
+const V=[["Bahiti", "Epic", "Marksman", 0, 140.11, 140.11], ["Charlie", "Rare", "Lancer", 0, 90.07, 90.07], ["Cloris", "Rare", "Marksman", 0, 90.07, 90.07], ["Eugene", "Rare", "Infantry", 0, 90.07, 90.07], ["Gina", "Epic", "Marksman", 0, 110.08, 110.08], ["Jasser", "Epic", "Marksman", 0, 140.11, 140.11], ["Jessie", "Epic", "Lancer", 0, 140.11, 140.11], ["Ling Xue", "Epic", "Lancer", 0, 140.11, 140.11], ["Lumak Bokan", "Epic", "Lancer", 0, 140.11, 140.11], ["Patrick", "Epic", "Lancer", 0, 140.11, 140.11], ["Seo-yoon", "Epic", "Marksman", 0, 140.11, 140.11], ["Sergey", "Epic", "Infantry", 0, 140.11, 140.11], ["Smith", "Rare", "Infantry", 0, 90.07, 90.07], ["Jeronimo", "Legendary", "Infantry", 1, 260.2, 260.2], ["Molly", "Legendary", "Lancer", 1, 200.16, 200.16], ["Natalia", "Legendary", "Infantry", 1, 200.16, 200.16], ["Zinman", "Legendary", "Marksman", 1, 200.16, 200.16], ["Alonso", "Legendary", "Marksman", 2, 240.19, 240.19], ["Flint", "Legendary", "Infantry", 2, 240.19, 240.19], ["Philly", "Legendary", "Lancer", 2, 240.19, 240.19], ["Greg", "Legendary", "Marksman", 3, 290.23, 290.23], ["Logan", "Legendary", "Infantry", 3, 290.23, 290.23], ["Mia", "Legendary", "Lancer", 3, 290.23, 290.23], ["Ahmose", "Legendary", "Infantry", 4, 370.29, 370.29], ["Lynn", "Legendary", "Marksman", 4, 370.29, 370.29], ["Reina", "Legendary", "Lancer", 4, 370.29, 370.29], ["Gwen", "Legendary", "Marksman", 5, 444.35, 444.35], ["Hector", "Legendary", "Infantry", 5, 444.35, 444.35], ["Norah", "Legendary", "Lancer", 5, 444.35, 444.35], ["Renee", "Legendary", "Lancer", 6, 540.43, 540.43], ["Wayne", "Legendary", "Marksman", 6, 540.43, 540.43], ["Wu Ming", "Legendary", "Infantry", 6, 540.43, 540.43], ["Bradley", "Legendary", "Marksman", 7, 650.52, 650.52], ["Edith", "Legendary", "Infantry", 7, 650.52, 650.52], ["Gordon", "Legendary", "Lancer", 7, 650.52, 650.52], ["Gatot", "Legendary", "Infantry", 8, 780.62, 780.62], ["Hendrik", "Legendary", "Marksman", 8, 780.62, 780.62], ["Sonya", "Legendary", "Lancer", 8, 780.62, 780.62], ["Fred", "Legendary", "Lancer", 9, 940.75, 940.75], ["Magnus", "Legendary", "Infantry", 9, 940.75, 940.75], ["Xura", "Legendary", "Marksman", 9, 940.75, 940.75], ["Blanchette", "Legendary", "Marksman", 10, 1110.88, 1110.88], ["Freya", "Legendary", "Lancer", 10, 1110.88, 1110.88], ["Gregory", "Legendary", "Infantry", 10, 1110.88, 1110.88], ["Eleonora", "Legendary", "Infantry", 11, 1281.02, 1281.02], ["Lloyd", "Legendary", "Lancer", 11, 1281.02, 1281.02], ["Rufus", "Legendary", "Marksman", 11, 1281.02, 1281.02], ["Hervor", "Legendary", "Infantry", 12, 1451.16, 1451.16], ["Karol", "Legendary", "Lancer", 12, 1451.16, 1451.16], ["Ligeia", "Legendary", "Marksman", 12, 1451.16, 1451.16], ["Flora", "Legendary", "Lancer", 13, 1621.29, 1621.29], ["Gisela", "Legendary", "Infantry", 13, 1621.29, 1621.29], ["Vulcanus", "Legendary", "Marksman", 13, 1621.29, 1621.29], ["Cara", "Legendary", "Marksman", 14, 1791.43, 1791.43], ["Dominic", "Legendary", "Lancer", 14, 1791.43, 1791.43], ["Elif", "Legendary", "Infantry", 14, 1791.43, 1791.43], ["Estrella", "Legendary", "Lancer", 15, 1961.56, 1961.56], ["Hank", "Legendary", "Infantry", 15, 1961.56, 1961.56], ["Viveca", "Legendary", "Marksman", 15, 1961.56, 1961.56], ["Aisling", "Legendary", "Marksman", 16, 2131.7, 2131.7], ["Seigel", "Legendary", "Infantry", 16, 2131.7, 2131.7], ["Ursar", "Legendary", "Lancer", 16, 2131.7, 2131.7], ["Aiden", "Legendary", "Infantry", 17, 2301.84, 2301.84], ["Bertha", "Legendary", "Lancer", 17, 2301.84, 2301.84], ["Eleanor", "Legendary", "Marksman", 17, 2301.84, 2301.84], ["Aisha", "Legendary", "Marksman", 18, 2471.97, 2471.97], ["Jordan", "Legendary", "Infantry", 18, 2471.97, 2471.97], ["Nikola", "Legendary", "Lancer", 18, 2471.97, 2471.97]];
+const S={Infantry:'Piyade',Lancer:'Mızraklı',Marksman:'Nişancı'}, $=i=>document.getElementById(i);
+[...new Set(V.map(r=>r[3]))].forEach(n=>$('nesil').add(new Option(n?n+'. nesil':'Başlangıç',n)));
+function ciz(){
+  $('g').replaceChildren(...V.filter(r=>(!$('sinif').value||r[2]===$('sinif').value)&&($('nesil').value===''||r[3]==$('nesil').value)).map(r=>{
+    const tr=document.createElement('tr');
+    for(const m of [r[0],S[r[2]]||r[2],r[3]||'-',(r[4]??'-')+' / '+(r[5]??'-')]){const td=document.createElement('td');td.textContent=m;tr.append(td)}
+    return tr}));
+}
+$('sinif').onchange=$('nesil').onchange=ciz; ciz();
+new ResizeObserver(()=>parent.postMessage({tur:'boy',boy:document.body.offsetHeight+20},location.origin)).observe(document.body);
+</script></body></html>
