@@ -12,12 +12,19 @@
 <h2>Yönetim</h2>
 <p id="don"><a href="./" style="color:var(--buz)">Siteye dön</a></p>
 <form class="kart" id="giris">
- <label>E-posta<input id="eposta" type="email" required autocomplete="username"></label>
+ <label>İttifak (R4/R5 girişi)<select id="girisItt"></select></label>
+ <label>E-posta (yalnızca kurucu; R4/R5 boş bıraksın)<input id="eposta" type="email" autocomplete="username"></label>
  <label>Şifre<input id="sifre" type="password" required autocomplete="current-password"></label>
  <button>Giriş yap</button>
 </form>
 <p id="kim"></p><button id="cikis" hidden>Çıkış yap</button>
 <div id="panel" hidden>
+<div class="kart" id="r4kutu" hidden>
+ <b>R4/R5 şifresi belirle veya değiştir</b>
+ <label>İttifak<select id="r4itt"></select></label>
+ <label>Yeni şifre (en az 8 karakter)<input id="r4sifre" autocomplete="off"></label>
+ <button id="r4kaydet">Şifreyi ayarla</button>
+</div>
 <p><select id="dosya">
  <option value="etkinlikler.json">Etkinlikler</option>
  <option value="kodlar.json">Hediye kodları</option>
@@ -80,6 +87,31 @@ function dondur(liste) {
   acik.forEach((x, i) => x.sahip = eski[(i - 1 + eski.length) % eski.length]);
 }
 
+const r4Posta = id => `r4-${id.toLowerCase()}@ashfamilyunited.github.io`;
+async function ittifakListesi() {
+  let l;
+  try { l = (await (await rest('/rest/v1/veriler?select=icerik&ittifak=eq.&dosya=eq.ittifaklar')).json())[0]?.icerik.ittifaklar; } catch {}
+  if (!l) try { l = (await (await fetch('ittifaklar.json?v=' + Date.now())).json()).ittifaklar; } catch {}
+  return l || [{id: 'TUR', etiket: 'TUR'}];
+}
+const secenekler = (id, l) => $(id).replaceChildren(...l.map(x => new Option(x.etiket, x.id)));
+async function r4Ayarla() {
+  const itt = $('r4itt').value, sifre = $('r4sifre').value.trim();
+  if (sifre.length < 8) return $('durum').textContent = 'Şifre en az 8 karakter olmalı.';
+  const cagir = () => rest('/rest/v1/rpc/r4_ayarla', {method: 'POST', body: JSON.stringify({itt, sifre})});
+  $('durum').textContent = 'Ayarlanıyor...';
+  try {
+    let r = await cagir();
+    if (!r.ok) throw Error((await r.json()).message || r.status);
+    if (await r.json() === false) {          // hesap henüz yok: önce oluştur
+      const k = await fetch(SB + '/auth/v1/signup', {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({email: r4Posta(itt), password: sifre})});
+      if (!k.ok) { const j = await k.json(); throw Error(j.msg || j.message || k.status); }
+      r = await cagir();
+      if (!r.ok || await r.json() !== true) throw Error('yetki verilemedi');
+    }
+    $('r4sifre').value = ''; $('durum').textContent = 'R4/R5 şifresi ayarlandı ✅';
+  } catch (e) { $('durum').textContent = 'Olmadı: ' + e.message; }
+}
 const ittifakli = () => ['kadro', 'etkinlikler'].includes(dosya);
 async function yukle() {
   dosya = $('dosya').value.replace('.json', ''); $('itt').hidden = !ittifakli();
@@ -97,12 +129,10 @@ async function yukle() {
   } catch (e) { $('durum').textContent = 'Okunamadı (' + e.message + ').'; }
 }
 async function ittifaklar() {
-  let l;
-  try { l = (await (await rest('/rest/v1/veriler?select=icerik&ittifak=eq.&dosya=eq.ittifaklar')).json())[0]?.icerik.ittifaklar; } catch {}
-  if (!l) try { l = (await (await fetch('ittifaklar.json?v=' + Date.now())).json()).ittifaklar; } catch {}
-  l = l || [{id: 'TUR', etiket: 'TUR'}];
+  let l = await ittifakListesi();
   if (oturum.rol !== 'kurucu') l = l.filter(x => x.id === oturum.ittifak);
-  $('itt').replaceChildren(...l.map(x => new Option(x.etiket, x.id)));
+  secenekler('itt', l); secenekler('r4itt', l);
+  $('r4kutu').hidden = oturum.rol !== 'kurucu';
 }
 async function kaydet() {
   if (!veri) return;
@@ -120,8 +150,8 @@ $('giris').onsubmit = async e => {
   e.preventDefault(); $('durum').textContent = 'Giriş yapılıyor...';
   try {
     oturum = null;
-    const r = await rest('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify({email: $('eposta').value.trim(), password: $('sifre').value})});
-    if (!r.ok) throw Error('E-posta veya şifre yanlış.');
+    const r = await rest('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify({email: $('eposta').value.trim() || r4Posta($('girisItt').value), password: $('sifre').value})});
+    if (!r.ok) throw Error('Giriş bilgileri yanlış.');
     oturum = {token: (await r.json()).access_token};
     const y = (await (await rest('/rest/v1/yetkiler?select=rol,ittifak')).json())[0];
     if (!y) throw Error('Bu hesabın yetkisi yok.');
@@ -133,6 +163,8 @@ $('giris').onsubmit = async e => {
   for (const o of [...$('dosya').options]) if (oturum.rol !== 'kurucu' && ['ayarlar.json', 'ittifaklar.json'].includes(o.value)) o.remove();
   await ittifaklar(); $('panel').hidden = false; yukle();
 };
+$('r4kaydet').onclick = r4Ayarla;
+ittifakListesi().then(l => secenekler('girisItt', l));
 $('cikis').onclick = () => location.reload();
 $('dosya').onchange = yukle;
 $('itt').onchange = yukle;
