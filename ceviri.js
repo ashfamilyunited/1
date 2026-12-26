@@ -2,6 +2,58 @@
    R4'ün kendi yazdığı mesajlar olduğu gibi kalır. */
 (() => {
 const SOZLUK = `
+🤖 Yardımcı|🤖 Assistant
+Plan kontrolü|Plan check
+Yedek öner|Suggest a sub
+Takımlara böl|Split into teams
+Mesaj hazırla|Write a message
+Savaş sonuçları|Battle results
+Rakip notları|Rival notes
+🤖 Sohbeti özetle|🤖 Summarize chat
+✓ Sorun yok. Plan hazır.|✓ No problems. The plan is ready.
+Etkinlik saati seçilmemiş.|No event time set.
+Etkinlik saati geçmişte kalmış.|The event time is in the past.
+Kim gelemiyor?|Who can't come?
+Yerine koy|Put in place
+Uygun oyuncu kalmamış. Tüm oyuncular listesine yeni kişi ekleyin.|No suitable player left. Add someone to the All players list.
+Böl|Split
+Bunu uygula|Apply this
+Yer kalmayanlar:|No room for:
+Toplam güçler dengeli olacak şekilde bölündü.|Split so that total power is balanced.
+✓ Uygulandı. İstemezsen Geri al.|✓ Applied. Use Undo if you don't want it.
+Nasıl olsun?|What style?
+Kısa ve net|Short and clear
+Heveslendirici|Motivating
+Ayrıntılı, herkesin yeri yazılı|Detailed, with everyone's place
+Sadece hatırlatma|Just a reminder
+Yaz|Write
+Eklemek istediğin (isteğe bağlı)|Anything to add (optional)
+Yeni sonuç ekle|Add a new result
+Etkinlik bitince puan listesinin ekran görüntülerini seç. Resimler Google’a gönderilir.|After the event, choose screenshots of the score list. The images are sent to Google.
+Resimleri oku|Read images
+Elle yaz|Type by hand
+Kayıtlı sonuçlar|Saved results
+Sonucu kontrol et|Check the result
+Bizim puan|Our score
+Rakip puan|Rival score
+Sonuç yazılmamış|No outcome entered
+Savaş özeti yaz|Write battle summary
+Bu sonucu sil|Delete this result
+← Sonuçlar|← Results
+Yeni not|New note
+Rakip ittifakın adı|Rival alliance name
+İstersen üye listesinin ekran görüntülerini de seç. Resimler Google’a gönderilir.|You can also choose screenshots of its member list. The images are sent to Google.
+Kayıtlı rakipler|Saved rivals
+Sohbet özeti|Chat summary
+Bu odadaki son 100 mesaj özetlenir. Mesajlar Google’a gönderilir.|The last 100 messages in this room are summarized. The messages are sent to Google.
+Özetle|Summarize
+Ne konuşuldu|What was discussed
+Kararlar|Decisions
+Kazandık|We won
+Kaybettik|We lost
+Belirsiz|Unclear
++ Oyuncu|+ Player
+Ekran görüntüsünü yapay zeka okusun (resim Google’a gönderilir)|Let AI read the screenshot (the image is sent to Google)
 🤝 İttifaklar|🤝 Alliances
 Bütün ittifaklar tek yerde. Bir düğmeye basınca o ittifaka geçersin.|All alliances in one place. A button switches you to that alliance.
 Yayındaki planlar|Published plans
