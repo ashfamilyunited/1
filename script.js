@@ -84,6 +84,7 @@ async function ciz() {
   const kodlar = kod?.kodlar?.filter(gecerli);
   doldur('etkinlik', etkinlikler, etkinlikSatiri, `veri/${secim}/etkinlikler.json`);
   doldur('kod', kodlar, kodBileti, 'veri/kodlar.json');
+  kodBaglantilari();
   doldur('kadro', kadro?.gruplar, kadroTablosu, `veri/${secim}/kadro.json`);
   $('#rehber .izgara').replaceChildren(...(rehber?.rehberler || []).map(x => pencere(x.baslik, el('p', x.metin, 'rehber-metin'), x.metin)));
   const napKutu = $('#nap .izgara');
@@ -271,6 +272,13 @@ function kodBileti(x) {
   const kd = el('code', x.kod); kd.translate = false; sol.append(kd, el('span', x.aciklama));
   const d = el('button', t('kopyala')); d.onclick = () => kopyala(x.kod);
   r.append(sol, d); return r;
+}
+/* Kodların kullanıldığı resmi sayfa ve başka bir sitedeki güncel liste */
+function kodBaglantilari() {
+  if ($('#kodBag') || !$('#kod')) return;
+  const d = el('div', null, 'vdugme'); d.id = 'kodBag';
+  for (const [ad, u, s] of [['Kodu kullan (resmi site)', 'https://wos-giftcode.centurygame.com/', 'dugme ana'], ['Güncel kod listesi (wostools.net)', 'https://wostools.net/gift-codes', 'dugme']]) { const a = el('a', ad, s); a.href = u; a.target = '_blank'; a.rel = 'noopener'; d.append(a); }
+  $('#kod').append(d);
 }
 /* "245,120,000", "98.5M" gibi güç yazılarını sayıya çevirir */
 function gucSayi(m) {
@@ -549,9 +557,11 @@ addEventListener('error', e => {
   if (i.tagName === 'IMG' && !i.dataset.yedek && !i.onerror) { i.dataset.yedek = 1; i.src = yol('gorseller/logo.svg'); }
 }, true);
 
+const evSahibi = x => /^\[?ASH\]?$/i.test(x.etiket?.trim());   // sitenin sahibi ittifak listede hep önce gelir
 async function basla() {
   ayar = await oku('veri/ayarlar.json') || {};
-  const liste = (await oku('veri/ittifaklar.json'))?.ittifaklar || [{id:'TUR', etiket:'TUR'}];
+  const liste = ((await oku('veri/ittifaklar.json'))?.ittifaklar || [{id:'TUR', etiket:'TUR'}])
+    .sort((a, b) => evSahibi(b) - evSahibi(a));   // yeni gelen önce ASH'ı görür
   const diller = [{kod:'tr', ad:'Türkçe'}, {kod:'en', ad:'English'}];  // yeni dil buraya
   $('#dil').append(...diller.map(d => new Option(d.ad, d.kod)));
   $('#ittifak').append(...liste.map(i => new Option(i.etiket, i.id)));

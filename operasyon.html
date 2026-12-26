@@ -159,6 +159,8 @@ pre.metin{max-height:none;line-height:1.7;font-size:.9rem;overflow-wrap:anywhere
 .bpUst>div:first-child{flex:1;min-width:0}#bpAyar{background:var(--zemin)}#bpAyar span{min-width:54px;color:var(--yazi)}
 @media(max-width:599px){.tikler{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tikler button{padding:6px 9px;gap:8px;font-size:.9rem}.alanH{margin-inline:-6px;padding:12px 6px;gap:8px 6px}.alanH .yer{padding:7px 3px;border-radius:10px}.yer b{font-size:.82rem}.yer i{font-size:.82rem}.yer small{font-size:.78rem}.yer img{width:60px;height:58px}}
 .alanH .yer.kapali{background:#1a2a41;justify-content:center}
+.hepsiListe{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}.hepsiListe .kart{margin:0}.hepsiListe .kbas h3{margin:0}.hepsiListe p{margin:0 0 10px;color:var(--yazi);overflow-wrap:anywhere}.hepsiListe p small{display:block;color:var(--soluk)}.hepsiListe .dugmeler{margin-top:14px}.hepsiListe button em{margin-inline-start:8px;font-style:normal;font-size:.78rem;background:#c02f45;color:#fff;border-radius:6px;padding:1px 6px}
+.bolumler.besli:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:699px){.bolumler.besli:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}.bolumler.besli #hepsiSekme{grid-column:1/-1}}
 /* Tüm oyuncular listesi ve okunan isim notları */
 #kayitliKutu h4{margin:0 0 4px;font:700 1.15rem var(--baslik)}#kayitliKutu h4 span{color:var(--soluk)}
 .kayitSatir{display:grid;grid-template-columns:minmax(0,1fr) 116px auto;gap:6px;width:100%;margin-bottom:8px}.kayitSatir input{width:100%;min-width:0;min-height:44px;padding-inline:8px}.kayitSatir button{min-width:44px;padding:0 12px}
@@ -174,7 +176,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <body>
 <div class="ust">
  <div><a href="index.html" id="siteDon">← Site</a><b>Operasyon odası</b><span id="kayitDurum" role="status"></span><select id="itt" translate="no" aria-label="İttifak" hidden></select><button id="cikis" class="ikinci" hidden>Çıkış</button></div>
- <div class="bolumler" id="bolumler" hidden><button data-b="savas">📋 Etkinlik planı</button><button data-b="nap">🛡 Eyalet NAP</button><button data-b="kural">📜 Kurallar</button><button data-b="sohbet">💬 Sohbet</button></div>
+ <div class="bolumler" id="bolumler" hidden><button data-b="savas">📋 Etkinlik planı</button><button data-b="nap">🛡 Eyalet NAP</button><button data-b="kural">📜 Kurallar</button><button data-b="sohbet">💬 Sohbet</button><button data-b="hepsi" id="hepsiSekme" hidden>🤝 İttifaklar</button></div>
  <div id="etkBaslik" hidden><button class="ikinci" id="etkGeri">← Etkinlikler</button><img id="etkResim" alt=""><b id="etkAdi"></b></div>
 </div>
 <main>
@@ -203,6 +205,11 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
   <input id="sohbetAd" maxlength="30" placeholder="Oyundaki adınız" aria-label="Oyundaki adınız">
   <div id="mesajListe" aria-live="polite"></div>
   <form class="yaz" id="sohbetForm"><input id="sohbetYazi" maxlength="500" placeholder="Mesaj yazın" aria-label="Mesaj yazın" autocomplete="off"><button class="ana">Gönder</button></form>
+ </section>
+
+ <section id="hepsiBolum" hidden>
+  <p class="ipucu">Bütün ittifaklar tek yerde. Bir düğmeye basınca o ittifaka geçersin.</p>
+  <div id="hepsiListe" class="hepsiListe"></div>
  </section>
 
  <section id="napBolum" hidden>
@@ -290,7 +297,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <div class="cubuk" id="cubuk" hidden><button class="ikinci" id="geri" disabled>Geri al</button><button id="oto">Oyuncuları dağıt</button><button id="yayinla">Yayınla</button></div>
 <dialog id="binaPencere"><div class="bpUst"><div><b id="bpAd"></b><span id="bpSayi"></span></div><div class="bsSayi" id="bpAyar"></div><button class="ana" id="bpKapat">Tamam</button></div><p id="bpBilgi"></p><h4>Bu binada</h4><div class="cipler" id="bpIcinde"></div><h4>Eklemek için dokun</h4><input type="search" id="bpAra" placeholder="İsim ara" aria-label="İsim ara"><div class="cipler" id="bpBos"></div></dialog>
 <div id="mesaj" hidden role="status"></div>
-<script src="ceviri.js?v=27"></script>
+<script src="ceviri.js?v=28"></script>
 <script src="harita.js"></script>
 <script>
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
@@ -308,8 +315,10 @@ async function ittifaklar() {
   let l;
   try { l = (await (await rest('/rest/v1/veriler?select=icerik&ittifak=eq.&dosya=eq.ittifaklar')).json())[0]?.icerik.ittifaklar; } catch {}
   if (!l) try { l = (await (await fetch('ittifaklar.json')).json()).ittifaklar; } catch {}
-  return l?.length ? l : [{id: 'TUR', etiket: 'TUR'}];
+  l = l?.length ? l : [{id: 'TUR', etiket: 'TUR'}];
+  const ash = x => /^\[?ASH\]?$/i.test(x.etiket?.trim()); return ittListe = l.sort((a, b) => ash(b) - ash(a));
 }
+let ittListe = [];
 ittifaklar().then(l => { for (const id of ['girisItt', 'itt']) $(id).replaceChildren(...l.map(x => new Option(x.etiket, x.id))); if (oturum) $('itt').value = itt; });
 $('kurucuAc').onclick = () => { $('postaAlan').hidden = !$('postaAlan').hidden; };
 $('giris').onsubmit = async e => {
@@ -337,10 +346,10 @@ async function ac() {
   const ayniItt = oturum.rol === 'kurucu' ? (itt || $('girisItt').value || 'TUR') : oturum.ittifak;
   if (itt === ayniItt) { $('giris').hidden = true; goster(adim); return gonder(); }  // oturum yenileme: eldekini koru
   await yukle(ayniItt);
-  $('giris').hidden = true; $('cikis').hidden = false; $('itt').hidden = oturum.rol !== 'kurucu'; $('itt').value = itt;
+  $('giris').hidden = true; $('cikis').hidden = false; $('itt').hidden = $('hepsiSekme').hidden = oturum.rol !== 'kurucu'; $('bolumler').classList.toggle('besli', oturum.rol === 'kurucu'); $('itt').value = itt;
   goster('secim');
 }
-$('itt').onchange = async () => { await gonder(); try { await yukle($('itt').value); goster(adim); } catch (h) { $('itt').value = itt; mesaj(h.message); } };
+$('itt').onchange = async () => { const b = bolum; await gonder(); try { await yukle($('itt').value); if (b === 'savas') goster(adim); else await bolumAc(b); } catch (h) { $('itt').value = itt; mesaj(h.message); } };
 
 /* ---------- veri ---------- */
 async function yukle(yeniItt) {
@@ -387,10 +396,10 @@ addEventListener('beforeunload', e => { if (bekleyen.size) { gonder(); e.prevent
 function goster(a) {
   if (a && a !== 'secim') a = 'etk';
   $('bolumler').hidden = a !== 'secim';   // etkinlik açıkken ekran sade kalsın
-  if (!a) { bolum = 'savas'; $('napBolum').hidden = $('kuralBolum').hidden = $('sohbetBolum').hidden = true; }
+  if (!a) { bolum = 'savas'; $('hepsiBolum').hidden = $('napBolum').hidden = $('kuralBolum').hidden = $('sohbetBolum').hidden = true; }
   $('secim').hidden = a !== 'secim'; $('etkinlik').hidden = $('etkBaslik').hidden = $('cubuk').hidden = a !== 'etk';
   if (!a) return;
-  adim = a; bolum = 'savas'; $('napBolum').hidden = $('kuralBolum').hidden = $('sohbetBolum').hidden = true;
+  adim = a; bolum = 'savas'; $('hepsiBolum').hidden = $('napBolum').hidden = $('kuralBolum').hidden = $('sohbetBolum').hidden = true;
   for (const b of $('bolumler').children) b.classList.toggle('secili', b.dataset.b === 'savas');
   sohbetYokla();
   if (a === 'secim') secimCiz();
@@ -443,15 +452,34 @@ $('napKopya').onclick = async () => {
   const m = ['Eyalet NAP', ...yaz(nap.kale), ...yaz(nap.tesisler), ...$('napKural').value.split('\n').filter(Boolean)].join('\n');
   try { await navigator.clipboard.writeText(cv(m)); mesaj('Kopyalandı.'); } catch { mesaj('Kopyalanamadı.'); }
 };
-$('bolumler').onclick = async e => {
-  const b = e.target.dataset.b; if (!b) return;
+$('bolumler').onclick = e => { if (e.target.dataset.b) bolumAc(e.target.dataset.b); };
+async function bolumAc(b) {
   if (b === 'savas') { goster('secim'); return scrollTo(0, 0); }
-  bolum = b; for (const x of $('bolumler').children) x.classList.toggle('secili', x === e.target);
+  $('bolumler').hidden = false; bolum = b; for (const x of $('bolumler').children) x.classList.toggle('secili', x.dataset.b === b);
   for (const id of ['secim', 'etkinlik', 'etkBaslik', 'cubuk']) $(id).hidden = true;
-  $('napBolum').hidden = b !== 'nap'; $('kuralBolum').hidden = b !== 'kural'; $('sohbetBolum').hidden = b !== 'sohbet';
+  $('napBolum').hidden = b !== 'nap'; $('kuralBolum').hidden = b !== 'kural'; $('sohbetBolum').hidden = b !== 'sohbet'; $('hepsiBolum').hidden = b !== 'hepsi';
   scrollTo(0, 0);
-  try { await (b === 'sohbet' ? sohbetAc() : b === 'nap' ? napAc() : kuralAc()); } catch (h) { mesaj(h.message); }
-};
+  try { await (b === 'sohbet' ? sohbetAc() : b === 'nap' ? napAc() : b === 'hepsi' ? hepsiAc() : kuralAc()); } catch (h) { mesaj(h.message); }
+}
+/* ---------- kurucu: bütün ittifakların etkinlikleri ve sohbet odaları ---------- */
+async function hepsiAc() {
+  const oku = async y => { const r = await rest('/rest/v1/' + y); if (r.status === 401) { oturumBitti(); throw Error('Oturum süresi doldu.'); } if (!r.ok) throw Error('Veriler okunamadı (' + r.status + ').'); return r.json(); };
+  $('hepsiListe').replaceChildren(yeni('p', 'Yükleniyor...'));
+  const [oy, yay, tak, son] = await Promise.all([oku('operasyon?select=ittifak,icerik&id=eq.oyuncular'), oku('yayinlar?select=ittifak,id,icerik'), oku('veriler?select=ittifak,icerik&dosya=eq.etkinlikler'),
+    Promise.all(ittListe.map(x => sohbetOku(x.id, 1).then(l => l[0], () => null)))]);
+  if (bolum !== 'hepsi') return;
+  const tarih = z => new Date(z).toLocaleString(yerel(), {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  $('hepsiListe').replaceChildren(...ittListe.map((x, i) => {
+    const k = yeni('div', null, 'kart'), bas = yeni('div', null, 'kbas'), ad = yeni('h3', x.etiket), m = son[i], satir = (a, v, cevirme) => { const p = yeni('p'), d = yeni('span', v); if (cevirme) d.translate = false; p.append(yeni('small', a), d); return p; };
+    ad.translate = false; const n = oy.find(o => o.ittifak === x.id)?.icerik.liste?.length || 0; bas.append(ad, yeni('span', n + ' kayıtlı oyuncu'));
+    const planlar2 = yay.filter(y => y.ittifak === x.id && OLAYLAR[y.id] && +new Date(y.icerik.saat) > Date.now() - 432e5).sort((a, b) => new Date(a.icerik.saat) - new Date(b.icerik.saat));
+    const sonraki = (tak.find(t => t.ittifak === x.id)?.icerik.etkinlikler || []).map(e => { let z = +new Date(e.utc); if (e.tekrar > 0) while (z < Date.now()) z += e.tekrar * 864e5; return [e.ad, z]; }).filter(e => e[1] > Date.now()).sort((a, b) => a[1] - b[1])[0];
+    k.append(bas, satir('Yayındaki planlar', planlar2.length ? planlar2.map(y => `${cv(OLAYLAR[y.id].ad)} (${tarih(y.icerik.saat)})`).join(', ') : 'Yayında plan yok'), satir('Sıradaki etkinlik', sonraki ? `${cv(sonraki[0])} (${tarih(sonraki[1])})` : 'Tarih girilmemiş'), satir('Son mesaj', m ? `${m.ad}: ${m.metin.slice(0, 120)}` : 'Henüz mesaj yok', !!m));
+    const git = b => async () => { await gonder(); try { await yukle(x.id); $('itt').value = itt; if (b === 'sohbet') oda = 'itt'; await bolumAc(b); } catch (h) { mesaj(h.message); } }, d = yeni('div', null, 'dugmeler');
+    for (const [b, a] of [['savas', 'Etkinliklerini aç'], ['sohbet', 'Sohbet odasını aç']]) { const t = yeni('button', a, b === 'savas' ? 'ana' : 'ikinci'); t.type = 'button'; t.onclick = git(b); if (b === 'sohbet' && m && m.id > gorulen(x.id)) t.append(yeni('em', 'Yeni')); d.append(t); }
+    k.append(d); return k;
+  }));
+}
 /* ---------- sohbet: ittifak odası ve bütün R4/R5'lerin ortak odası ---------- */
 let oda = 'itt', sonCizilen = '';
 const odaKodu = () => oda === 'ortak' ? 'ortak' : itt;

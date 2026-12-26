@@ -268,6 +268,16 @@ function ciz() {
   const acik = [...$('form').querySelectorAll('details')].map(d => d.open);
   $('form').replaceChildren(alan({x: veri}, 'x', ''));
   $('form').querySelectorAll('details').forEach((d, i) => { if (acik[i]) d.open = true; });
+  if (veri.kodlar) {   // birden çok kodu tek seferde yapıştırma; kayıtlı olan tekrar eklenmez
+    const k = yap('div', null, 'kart'), a = yap('textarea'), b = yap('button', 'Kodları ekle', 'ana'), l = yap('a', 'Güncel kodlara bak (wostools.net)');
+    a.placeholder = 'Kodları buraya yapıştırın, her satıra bir kod'; a.setAttribute('aria-label', 'Kodlar'); b.type = 'button'; b.style.cssText = 'width:100%;margin:8px 0'; l.href = 'https://wostools.net/gift-codes'; l.target = '_blank'; l.rel = 'noopener'; l.style.color = 'var(--acik)';
+    b.onclick = () => {
+      const var_ = new Set(veri.kodlar.map(x => x.kod)), yeniler = [...new Set(a.value.split(/[\s,;]+/))].filter(x => /^[A-Za-z0-9]{4,24}$/.test(x) && !/^(active|expired|copy|code|codes|aktif|kopyala)$/i.test(x) && !var_.has(x));
+      if (!yeniler.length) return mesaj('Yeni kod bulunamadı ya da hepsi zaten kayıtlı.');
+      veri.kodlar.unshift(...yeniler.map(kod => ({kod, aciklama: '', son_tarih: ''}))); kirli = true; ciz(); mesaj(yeniler.length + ' kod eklendi. Kontrol edip Kaydet deyin.');
+    };
+    k.append(yap('h3', 'Hızlı ekle'), a, b, l); $('form').prepend(k);
+  }
   if (!veri.tesisler) return;
   const d = yap('button', '🔄 Adil rotasyon uygula'); d.style.width = '100%';
   d.onclick = () => { dondur(veri.tesisler); dondur(veri.kale); kirli = true; ciz(); mesaj('Rotasyon uygulandı. Kontrol edip Kaydet deyin.'); };
@@ -286,7 +296,7 @@ async function ittifakListesi() {
   let l;
   try { l = (await (await rest('/rest/v1/veriler?select=icerik&ittifak=eq.&dosya=eq.ittifaklar')).json())[0]?.icerik.ittifaklar; } catch {}
   if (!l) try { l = (await (await fetch('ittifaklar.json?v=' + Date.now())).json()).ittifaklar; } catch {}
-  return l || [{id: 'TUR', etiket: 'TUR'}];
+  const ash = x => /^\[?ASH\]?$/i.test(x.etiket?.trim()); return (l || [{id: 'TUR', etiket: 'TUR'}]).sort((a, b) => ash(b) - ash(a));
 }
 const secenekler = (id, l) => $(id).replaceChildren(...l.map(x => new Option(x.etiket, x.id)));
 /* İttifaklar ekranındaki R4/R5 şifreleri */

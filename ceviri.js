@@ -2,6 +2,19 @@
    R4'ün kendi yazdığı mesajlar olduğu gibi kalır. */
 (() => {
 const SOZLUK = `
+🤝 İttifaklar|🤝 Alliances
+Bütün ittifaklar tek yerde. Bir düğmeye basınca o ittifaka geçersin.|All alliances in one place. A button switches you to that alliance.
+Yayındaki planlar|Published plans
+Yayında plan yok|No published plan
+Sıradaki etkinlik|Next event
+Tarih girilmemiş|No date entered
+Son mesaj|Last message
+Henüz mesaj yok|No messages yet
+Etkinliklerini aç|Open events
+Sohbet odasını aç|Open chat room
+Yeni|New
+Kodu kullan (resmi site)|Redeem a code (official site)
+Güncel kod listesi (wostools.net)|Current code list (wostools.net)
 Tüm oyuncular|All players
 Eklediğiniz her oyuncu burada kalır. Aynı oyuncu ikinci kez eklenmez.|Every player you add stays here. The same player is never added twice.
 Yeni oyuncu|New player
@@ -565,6 +578,7 @@ const SEVIYE = {'Sıradan': 'Uncommon', 'Nadir': 'Rare', 'Epik': 'Epic', 'Efsane
 const P = [
   [/^(\d+) açık · (\d+) kişilik$/, m => `${m[1]} open · ${m[2]} places`],
   [/^(\d+) seçili · (\d+) kayıtlı$/, m => `${m[1]} selected · ${m[2]} saved`],
+  [/^(\d+) kayıtlı oyuncu$/, m => `${m[1]} saved players`],
   [/^15\. dk$/, () => 'min 15'],
   [/^(.*) kişi (azalt|artır)$/, m => `${m[2] === 'azalt' ? 'Fewer' : 'More'} players: ${c(m[1])}`],
   [/^Yedekler: (.*)$/, m => `Substitutes: ${m[1]}`], [/^Bekleyenler: (.*)$/, m => `Waiting: ${m[1]}`],
