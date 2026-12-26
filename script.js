@@ -412,7 +412,7 @@ async function ozelSayfalar() {
   for (const s of l.filter(x => !x.gizli && /^s-\w+$/.test(x.id))) {
     const a = el('a', null, 'ozel'); a.href = '#' + s.id; a.append(el('span', '📄 ' + s.baslik));
     const araclar = $('#menu > a[href="#araclar"]'); araclar ? araclar.before(a) : $('#menu').append(a);
-    const b = el('section', null, 'ozel ozelsayfa'); b.id = s.id; b.hidden = true; b.append(el('h2', s.baslik), ...(s.kutular || []).map(ozelKutu).filter(Boolean));
+    const b = el('section', null, 'ozel ozelsayfa'); b.id = s.id; b.hidden = true; const ic = el('div', null, 'ozelic'); ic.append(...(s.kutular || []).map(ozelKutu).filter(Boolean)); b.append(el('h2', s.baslik), ic);
     $('main').append(b);
   }
 }
