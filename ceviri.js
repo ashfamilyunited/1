@@ -2,7 +2,83 @@
    R4'ün kendi yazdığı mesajlar olduğu gibi kalır. */
 (() => {
 const SOZLUK = `
+Tüm oyuncular|All players
+Eklediğiniz her oyuncu burada kalır. Aynı oyuncu ikinci kez eklenmez.|Every player you add stays here. The same player is never added twice.
+Yeni oyuncu|New player
+Düzenle / sil|Edit / delete
+✓ Bitti|✓ Done
+İsmi veya gücü yazarak düzelt. ✕ oyuncuyu bütün listelerden siler.|Type to fix a name or power. ✕ deletes the player from every list.
+Silindi:|Deleted:
+Geri getir|Restore
+✓ Kayıtlı oyuncu|✓ Saved player
++ Yeni oyuncu|+ New player
+İsim boş, eklenmez|No name, will not be added
+Listede benzeri var:|Similar saved player:
+Aynı kişi|Same person
+Farklı kişi|Different person
+Turuncu satırda seçim yapın: aynı kişi mi, farklı kişi mi?|Choose on the orange line: same person or different person?
+✓ Zaten kayıtlı, tekrar eklenmedi.|✓ Already saved, not added again.
+✓ İki kayıt birleştirildi.|✓ The two records were merged.
+Bu isimde bir oyuncu zaten var. İkisi tek kayıt olsun mu?|A player with this name already exists. Merge the two records?
+Savaş alanı|Battlefield
+Oyuncu veya kişi sayısı değiştirmek için binaya dokun.|Tap a building to change its players or size.
+Hepsini kaldır|Clear all
+Hepsini seç|Select all
+Seçmek için dokun|Tap to select
+Oyuncular|Players
+Takımlar|Teams
+Binalar|Buildings
+Liste|List
+Harita|Map
+Görünüm|View
+Ekran görüntüsü|Screenshot
+Kayıtlı liste|Saved list
+Yapıştır|Paste
+Oyuna atılacak liste|List for game chat
+Saat ve mesaj|Time and message
+Diğer: yoklama, yanıtlar, ayarlar|More: attendance, answers, settings
+Oyuncuları dağıt|Assign players
+Yeniden dağıt|Assign again
+Kopyala|Copy
+Açıkta kalan oyuncu var. Kişi sayısını artırıp yeniden dağıt.|Some players are not placed. Raise the numbers and assign again.
+Önce oyuncuları ekleyin.|Add players first.
+Önce en az bir bina açın.|Open at least one building first.
+Kayıtlı oyuncular: güç, lider ★, sil|Saved players: power, leader ★, delete
+Yoklama: kim geldi?|Attendance: who came?
+Binalar: adı, kişi sayısı, yeri|Buildings: name, size, position
+Takımlar: adı, kişi sayısı, görevleri|Teams: name, size, tasks
 💬 Sohbet|💬 Chat
+👥 Kayıtlı listeden seç|👥 Choose from saved list
+Önemli binaya daha çok kişi verin. Adına dokunursanız bina kapanır.|Give important buildings more players. Tap a name to close it.
+Kapalı|Closed
+Dokunduğunuz oyuncu bu lejyona girer ya da çıkar.|Tap a player to add or remove from this legion.
+Hepsini seç|Select all
+Seçimi temizle|Clear selection
+📋 Hepsini kopyala|📋 Copy all
+Oyun kabul etmezse parçalara böl|Split into parts if the game rejects it
+Tek parça göster|Show as one
+Açıkta kalan oyuncu var. Yukarıdan binaların kişi sayısını artırın, sonra tekrar ata.|Some players are not placed. Raise building sizes above, then assign again.
+Kayıtlı oyuncu yok. Ekran görüntüsü ya da listeyle ekleyin.|No saved players. Add them by screenshot or list.
+📋 Oyuna atılacak liste|📋 List for game chat
+📋 Listeyi kopyala|📋 Copy the list
+Bazı binalarda yalnız lider var. Birkaç bina kapatırsanız her lidere destek düşer.|Some buildings only have a leader. Close a few so every leader gets support.
+1. Açık binaları seç|1. Choose open buildings
+1. Açık takımları seç|1. Choose open teams
+3. Dağıt|3. Assign
+2. Oyuncuları al|2. Get players
+⚡ Liderleri ve destekleri ata|⚡ Assign leaders and support
+Değiştirmek için binaya dokun.|Tap a building to change it.
+4. Saati kontrol et ve yayınla|4. Check the time and publish
+⚙ Diğer: harita, yoklama, yanıtlar, ayarlar|⚙ More: map, attendance, answers, settings
+👥 Kayıtlı oyuncular: güç, lider ★, sil|👥 Saved players: power, leader ★, delete
+📷 Ekran görüntüsünden al|📷 From screenshot
+Bu lejyonda yalnızca bu listedekiler olsun|Only these players are in this legion
+Bu lejyonun yerleşimini boşalt|Clear this legion
+Bu lejyonun yerleşimi boşaltılsın mı?|Clear this legion?
+Lider yok|No leader
+Önce oyuncuları ekleyin.|First get the players (step 2).
+Önce en az bir bina açın.|First open at least one building (step 1).
+✓ Atandı.|✓ Assigned.
 🔑 R4/R5 şifreleri|🔑 R4/R5 passwords
 Şifreyi değiştir|Change password
 Sıfırla|Reset
@@ -487,6 +563,19 @@ Yaklaşan etkinlik yok|No upcoming event
 const S = new Map(SOZLUK.trim().split('\n').map(x => x.split('|')));
 const SEVIYE = {'Sıradan': 'Uncommon', 'Nadir': 'Rare', 'Epik': 'Epic', 'Efsanevi': 'Mythic', 'Destansı': 'Legendary'};
 const P = [
+  [/^(\d+) açık · (\d+) kişilik$/, m => `${m[1]} open · ${m[2]} places`],
+  [/^(\d+) seçili · (\d+) kayıtlı$/, m => `${m[1]} selected · ${m[2]} saved`],
+  [/^15\. dk$/, () => 'min 15'],
+  [/^(.*) kişi (azalt|artır)$/, m => `${m[2] === 'azalt' ? 'Fewer' : 'More'} players: ${c(m[1])}`],
+  [/^Yedekler: (.*)$/, m => `Substitutes: ${m[1]}`], [/^Bekleyenler: (.*)$/, m => `Waiting: ${m[1]}`],
+  [/^İstenen: (\d+) kişi · Listede: (\d+) oyuncu$/, m => `Wanted: ${m[1]} · In list: ${m[2]} players`],
+  [/^Bu lejyonda (\d+) oyuncu seçili\. Kayıtlı toplam: (\d+)$/, m => `${m[1]} players selected for this legion. Saved in total: ${m[2]}`],
+  [/^(\d+)\. lejyonda$/, m => `in legion ${m[1]}`],
+  [/^📋 (\d+)\. mesajı kopyala$/, m => `📋 Copy message ${m[1]}`],
+  [/^Oyun sohbetine sığması için (\d+) mesaja bölündü\. Sırayla kopyalayıp yapıştırın\.$/, m => `Split into ${m[1]} messages to fit game chat. Copy and paste them in order.`],
+  [/^2\. (\d+)\. lejyonun oyuncuları$/, m => `2. Players of legion ${m[1]}`],
+  [/^Listedeki oyuncular: (\d+)$/, m => `Players in the list: ${m[1]}`],
+  [/^(\d+) kişi$/, m => `${m[1]} players`],
   [/^(\d+) geliyor · (\d+) gelemiyor$/, m => `${m[1]} coming · ${m[2]} can't come`],
   [/^🙋 Katılım yanıtları: (\d+) geliyor · (\d+) gelemiyor$/, m => `🙋 RSVP: ${m[1]} coming · ${m[2]} can't come`],
   [/^Geliyor: (.*)$/s, m => 'Coming: ' + m[1]],

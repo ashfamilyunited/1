@@ -193,6 +193,12 @@ function evGoster() {
     const d = yap('button'); d.type = 'button'; d.dataset.bolum = id;
     d.append(yap('i', simge), yap('span', ad), yap('small', ne)); d.onclick = () => ac(id); return d;
   }));
+  if (kurucu()) {   // ana sayfada sürükleyerek düzenleme (duzen.js)
+    const d = yap('button', null, 'ana'); d.type = 'button'; d.id = 'siteDuzenle'; d.style.gridColumn = '1/-1';
+    d.append(yap('i', '✥'), yap('span', 'Siteyi düzenle'), yap('small', 'Kutuları sürükle, boyutunu ve rengini değiştir')); d.lastChild.style.color = 'inherit';
+    d.onclick = () => parent !== self && parent.duzenAc ? parent.duzenAc({token: oturum.token}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
+    $('ev').prepend(d);
+  }
 }
 async function ac(id) {
   bolum = id; kirli = false; veri = null;
@@ -494,7 +500,7 @@ async function kaydet() {
   $('kaydet').disabled = true; mesaj('Kaydediliyor...', true);
   try {
     let icerik = veri;
-    if (bolum === 'gorunum') { icerik = await ayarlariOku(); icerik.duzen = {...Object.fromEntries(['menu', 'panel', 'bolum', 'dort'].flatMap(t => [[t, duzen[t]], [t + 'Gizli', duzen[t + 'Gizli']]])), renk: $('duzenRenk').value}; }
+    if (bolum === 'gorunum') { icerik = await ayarlariOku(); icerik.duzen = {...(icerik.duzen?.tuval && {tuval: icerik.duzen.tuval}), ...Object.fromEntries(['menu', 'panel', 'bolum', 'dort'].flatMap(t => [[t, duzen[t]], [t + 'Gizli', duzen[t + 'Gizli']]])), renk: $('duzenRenk').value}; }
     if (bolum === 'duyuru') {
       const d = $('siteDiscord').value.trim();
       if (d && !d.startsWith('https://')) throw Error('Discord bağlantısı https:// ile başlamalı.');
