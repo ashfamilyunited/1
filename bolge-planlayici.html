@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bölge planlayıcı</title><link rel="stylesheet" href="style.css?v=41"><script src="hesap.js?v=41"></script>
+<body class="hesap"><div class="kart"><h3>Plan</h3><p>Aracı seç, haritada kareye dokun. Bayrağın çevresindeki 7x7 alan boyanır.</p>
+<div id="arac" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div>
+<div style="overflow:auto;max-width:100%"><canvas id="c" width="720" height="720" style="display:block;border-radius:8px;cursor:pointer"></canvas></div>
+<p id="bilgi"></p></div>
+<script>
+const sakla=hafizaAc('bolge'),N=40,K=18,T=[['bayrak','🚩 Bayrak'],['merkez','🏰 Merkez'],['tuzak','🐻 Tuzak'],['sehir','🏠 Şehir'],['sil','🧽 Sil']],SIM={bayrak:'🚩',merkez:'🏰',tuzak:'🐻',sehir:'🏠'};
+let sec='bayrak';kayit.n||={};const x=$('c').getContext('2d');
+for(const [id,ad] of T){const b=el('button',ad);b.type='button';b.dataset.id=id;b.onclick=()=>{sec=id;isaretle()};$('arac').append(b)}
+const tb=el('button','Hepsini sil');tb.type='button';tb.onclick=()=>{if(tb.dataset.e){kayit.n={};sakla();ciz();delete tb.dataset.e;tb.textContent='Hepsini sil'}else{tb.dataset.e=1;tb.textContent='Emin misin? Bir daha bas'}};$('arac').append(tb);
+const isaretle=()=>{for(const b of $('arac').children)b.style.outline=b.dataset.id===sec?'2px solid #ff9a36':''};
+function ciz(){x.fillStyle='#111821';x.fillRect(0,0,720,720);const alan=new Set();
+for(const [k,t] of Object.entries(kayit.n))if(t==='bayrak'){const [a,b]=k.split(',').map(Number);for(let i=a-3;i<=a+3;i++)for(let j=b-3;j<=b+3;j++)if(i>=0&&j>=0&&i<N&&j<N)alan.add(i+','+j)}
+x.fillStyle='rgba(59,130,246,.35)';for(const k of alan){const [a,b]=k.split(',').map(Number);x.fillRect(a*K,b*K,K,K)}
+x.strokeStyle='#263141';x.beginPath();for(let i=0;i<=N;i++){x.moveTo(i*K+.5,0);x.lineTo(i*K+.5,720);x.moveTo(0,i*K+.5);x.lineTo(720,i*K+.5)}x.stroke();
+x.font='14px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';for(const [k,t] of Object.entries(kayit.n)){const [a,b]=k.split(',').map(Number);x.fillText(SIM[t],a*K+K/2,b*K+K/2+1)}
+$('bilgi').textContent='Bayrak: '+Object.values(kayit.n).filter(t=>t==='bayrak').length+' · Bölge içindeki kare: '+alan.size}
+$('c').onclick=e=>{const r=$('c').getBoundingClientRect(),k=Math.floor((e.clientX-r.left)/r.width*N)+','+Math.floor((e.clientY-r.top)/r.height*N);if(sec==='sil')delete kayit.n[k];else kayit.n[k]=sec;sakla();ciz()};
+isaretle();ciz();
+</script>

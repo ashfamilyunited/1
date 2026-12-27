@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIP seviyesi</title><link rel="stylesheet" href="style.css?v=41"><script src="hesap.js?v=41"></script>
+<body class="hesap"><div class="iki"><div><div class="kart"><h3>VIP</h3><div class="ikili"><label>Şimdiki VIP<select id="b"></select></label><label>Hedef VIP<select id="h"></select></label></div><label>Bu seviyede biriken puanın<input id="p" type="number" min="0" inputmode="decimal" value=""></label></div></div><aside class="sonuc"><div class="kart"><h3>Sonuç</h3><div class="ozetler"><div><span>Gereken puan</span><b id="g">0</b></div></div></div></aside></div>
+<script>const X=[0, 2500, 5000, 12500, 30000, 40000, 60000, 100000, 350000, 600000, 1200000, 2400000];for(let i=1;i<=X.length;i++)for(const s of ['b','h']){const o=el('option',i);o.value=i;$(s).append(o)}$('h').value=X.length;
+function ciz(){const b=+$('b').value,h=+$('h').value;let t=0;for(let i=b;i<h;i++)t+=X[i];$('g').textContent=sayi(Math.max(0,t-(+$('p').value||0)))}$('b').onchange=$('h').onchange=$('p').oninput=ciz;ciz()</script>

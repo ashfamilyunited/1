@@ -42,9 +42,10 @@ const OLAYLAR = {
   sampiyona: {resim: 'alliance-championship', ad: 'İttifak Şampiyonası', yedek: 0, lejyon: 1, ozet: ['Üç koridora oyuncu dağıtın.'], bolgeler: [
     B('sol', 'Sol koridor', 18, 50, 10), B('orta', 'Orta koridor', 50, 50, 10, '', '', 'merkez'), B('sag', 'Sağ koridor', 82, 50, 10)]}
 };
-/* İki ayı avının saati, listesi ve mesajı ayrıdır */
-OLAYLAR.ayi.ad = 'Ayı Avı 1'; OLAYLAR.ayi2 = {...OLAYLAR.ayi, ad: 'Ayı Avı 2'};
-for (const k of ['joe', 'sampiyona']) { const v = OLAYLAR[k]; delete OLAYLAR[k]; OLAYLAR[k] = v; }
+/* Her etkinliğin iki ayrı saati vardır. Ayı avında bunlar iki tuzaktır ve aynı oyuncu ikisine de katılabilir */
+const TEKLI = id => id !== 'dokumhane' && id !== 'kanyon';   // tek saatle de yayınlanabilenler
+for (const o of Object.values(OLAYLAR)) o.lejyon = 2;
+const DILIM = id => id === 'ayi' ? 'Tuzak' : 'Lejyon';
 const yeni = (t, m, s) => { const e = document.createElement(t); if (m != null) e.textContent = m; if (s) e.className = s; return e; };
 /* Güç yazısını sayıya çevirir: "245.120.000", "98,5M" */
 function gucSayisi(m) {

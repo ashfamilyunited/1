@@ -707,6 +707,7 @@ Yaklaşan etkinlik yok|No upcoming event
 const S = new Map(SOZLUK.trim().split('\n').map(x => x.split('|')));
 const SEVIYE = {'Sıradan': 'Uncommon', 'Nadir': 'Rare', 'Epik': 'Epic', 'Efsanevi': 'Mythic', 'Destansı': 'Legendary'};
 const P = [
+  [/^(\d)\. Tuzağın saati \(kendi saatine göre\)$/, m => `Trap ${m[1]} time (your local time)`], [/^(\d)\. Tuzağa görünecek mesaj$/, m => `Message shown to Trap ${m[1]}`], [/^(\d)\. Tuzağın saatini seçin\.$/, m => `Pick the time for Trap ${m[1]}.`], [/^(\d+)\. [Tt]uzak(.*)$/, m => `Trap ${m[1]}${m[2]}`], [/^(.*) (\d)\. Tuzak$/, m => `${c(m[1])} Trap ${m[2]}`],
   [/^(\d)\. Lejyonun saati \(kendi saatine göre\)$/, m => `Legion ${m[1]} time (your local time)`], [/^(\d)\. Lejyona görünecek mesaj$/, m => `Message shown to Legion ${m[1]}`], [/^(\d)\. Lejyonun saatini seçin\.$/, m => `Pick the time for Legion ${m[1]}.`], [/^(.*) (\d)\. Lejyon$/, m => `${c(m[1])} Legion ${m[2]}`],
   [/^(\d+) açık · (\d+) kişilik$/, m => `${m[1]} open · ${m[2]} places`],
   [/^(\d+) seçili · (\d+) kayıtlı$/, m => `${m[1]} selected · ${m[2]} saved`],
@@ -824,7 +825,7 @@ function ayarla(yeni) {
 }
 window.CEVIRI = {cevir, ayarla, en: s => s ? String(s).split('\n').map(c).join('\n') : s, get dil() { return dil; }};
 const kayitli = () => { try { return JSON.parse(localStorage.getItem('portal_dil')); } catch {} };
-const ilk = () => kayitli() || (/^tr/i.test(navigator.language) ? 'tr' : 'en');
+const ilk = () => kayitli() || 'tr';
 function basla() {
   dil = ilk() === 'tr' ? 'tr' : 'en'; if (!document.getElementById('dil')) document.documentElement.lang = dil; izle(document);
   addEventListener('storage', e => { if (e.key === 'portal_dil') ayarla(ilk()); });

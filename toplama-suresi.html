@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toplama süresi</title><link rel="stylesheet" href="style.css?v=41"><script src="hesap.js?v=41"></script>
+<body class="hesap"><div class="iki"><div><div class="kart"><h3>Toplama</h3><label>Toplanacak miktar<input id="y" type="number" min="0" inputmode="decimal" value=""></label><label>Saatlik toplama hızı (bonussuz)<input id="h" type="number" min="0" inputmode="decimal" value=""></label><label>Toplama hızı bonusu (%)<input id="b" type="number" min="0" inputmode="decimal" value=""></label></div></div><aside class="sonuc"><div class="kart"><h3>Sonuç</h3><div class="ozetler"><div><span>Süre</span><b id="s">0</b></div></div></div></aside></div>
+<script>function ciz(){const y=+$('y').value||0,h=(+$('h').value||0)*(1+(+$('b').value||0)/100),d=h?Math.ceil(y/h*60):0;$('s').textContent=Math.floor(d/60)+' sa '+d%60+' dk'}for(const i of ['y','h','b'])$(i).oninput=ciz;ciz()</script>

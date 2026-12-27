@@ -50,10 +50,10 @@ function resimSec(coklu = true) { const i = y('input'); i.type = 'file'; i.accep
 function planSorunlari() {
   const p = plan(), s = [], cok = p.lejyonlar.length > 1, z = +new Date(p.saat);
   if (!cok) { if (!p.saat) s.push('Etkinlik saati seçilmemiş.'); else if (z < Date.now()) s.push('Etkinlik saati geçmişte kalmış.'); }
-  else p.lejyonlar.forEach((l, i) => { if (!lejDolu(l)) return; if (!l.saat) s.push(`${i + 1}. lejyon: saat seçilmemiş.`); else if (+new Date(l.saat) < Date.now()) s.push(`${i + 1}. lejyon: saat geçmişte kalmış.`); });
+  else p.lejyonlar.forEach((l, i) => { if (!lejDolu(l)) return; if (!l.saat) s.push(`${i + 1}. ${DILIM(olayId).toLocaleLowerCase('tr')}: ${TEKLI(olayId) && i ? 'saat yok, oyunculara gösterilmez' : 'saat seçilmemiş'}.`); else if (+new Date(l.saat) < Date.now()) s.push(`${i + 1}. ${DILIM(olayId).toLocaleLowerCase('tr')}: saat geçmişte kalmış.`); });
   const yerler = new Map(), ozler = new Map(), yokDiyen = new Set(yanitlar.filter(x => x.durum === 'yok').map(x => sade(x.ad)));
   p.lejyonlar.forEach((l, i) => {
-    const on = cok ? `${i + 1}. lejyon: ` : '', yerli = Object.keys(l.atama).filter(bul), ydk = l.yedek.filter(bul);
+    const on = cok ? `${i + 1}. ${DILIM(olayId).toLocaleLowerCase('tr')}: ` : '', yerli = Object.keys(l.atama).filter(bul), ydk = l.yedek.filter(bul);
     if (!yerli.length) { if (!cok || kadro(l).length) s.push(on + 'hiç oyuncu yerleştirilmemiş.'); return; }
     const eksik = [], lidersiz = [], boslar = [];
     for (const b of p.bolgeler) {
@@ -74,7 +74,7 @@ function planSorunlari() {
     if (bos.length) s.push(`${on}açıkta kalan ${bos.length} oyuncu: ${bos.map(id => bul(id).ad).join(', ')}`);
     if (!ydk.length && OLAYLAR[olayId].yedek) s.push(on + 'yedek yok.');
   });
-  for (const [id, l] of yerler) if (l.length > 1) s.push(`${bul(id).ad} iki lejyonda birden yazılı.`);
+  for (const [id, l] of yerler) if (l.length > 1 && olayId !== 'ayi') s.push(`${bul(id).ad} iki lejyonda birden yazılı.`);
   for (const a of ozler.values()) if (a.size > 1) s.push(`Aynı kişi olabilir: ${[...a].join(' ve ')}`);
   return s;
 }
@@ -89,7 +89,7 @@ function yedekOner(secilen) {
   if (!yerli.length) return ac('Yedek öner', not('Önce oyuncuları binalara yerleştirin.'));
   const id = yerli.includes(secilen) ? secilen : yerli[0], o = bul(id), bid = l.atama[id], g = gucSayisi(o.guc), e = y('label', 'Kim gelemiyor?'), s = y('select'); s.translate = false;
   s.append(...yerli.map(x => new Option(`${bul(x).ad} (${cv(p.bolgeler.find(b => b.id === l.atama[x])?.ad || '')})`, x))); s.value = id; s.onchange = () => yedekOner(s.value); e.append(s);
-  const dolu = new Set(p.lejyonlar.flatMap(x => Object.keys(x.atama))), digerY = new Set(p.lejyonlar.filter(x => x !== l).flatMap(x => [...x.yedek, ...kadro(x)]));
+  const dolu = new Set(p.lejyonlar.flatMap(x => Object.keys(x.atama))), digerY = new Set(p.lejyonlar.filter(x => x !== l && olayId !== 'ayi').flatMap(x => [...x.yedek, ...kadro(x)]));
   const aday = oyuncular.filter(x => x !== o && !dolu.has(x.id) && !digerY.has(x.id) && durumu(x) !== 'yok').map(x => ({o: x, yer: l.yedek.includes(x.id) ? 0 : kadro(l).includes(x.id) ? 1 : 2, fark: Math.abs(gucSayisi(x.guc) - g)})).sort((a, b) => a.fark - b.fark || a.yer - b.yer).slice(0, 6);
   const u = y('ul'); u.append(...aday.map(a => {
     const t = y('span'), n = gucSayisi(a.o.guc); t.append(isim('b', a.o.ad), y('small', ` ${a.o.guc ? kisaGuc(n) : 'gücü yazılmamış'} · ${['yedekte', 'bekliyor', 'kayıtlı oyuncu'][a.yer]}`));
@@ -106,7 +106,7 @@ const GRUP_KURAL = `Whiteout Survival ittifakında oyuncuları gruplara bölüyo
 Oyuncular listedeki "no" ile yazılır. Her oyuncu en çok bir gruba girer. Grupların kapasitesini aşma. Kapasite yeterse kimseyi açıkta bırakma.
 R4'ün isteği her şeyden önce gelir. İstekte yoksa toplam güçler dengeli olsun. İsteği tam yapamadıysan nedenini söyle. ${VERI}`;
 function bol() {
-  const p = plan(), cok = p.lejyonlar.length > 1, l0 = lejyon(), acik = p.bolgeler.filter(b => !kapaliMi(l0, b.id));
+  const p = plan(), cok = p.lejyonlar.length > 1 && olayId !== 'ayi', l0 = lejyon(), acik = p.bolgeler.filter(b => !kapaliMi(l0, b.id));
   const hazir = new Set(cok ? p.lejyonlar.flatMap(l => kadro(l)) : kadro(l0)), kisiler = (hazir.size ? oyuncular.filter(o => hazir.has(o.id)) : oyuncular).filter(o => durumu(o) !== 'yok').sort((a, b) => gucSayisi(b.guc) - gucSayisi(a.guc));
   if (kisiler.length < 2) return ac('Takımlara böl', not('Önce oyuncuları ekleyin.'));
   const gruplar = cok ? p.lejyonlar.map((l, i) => ({ad: `${i + 1}. lejyon`, l, kap: p.bolgeler.filter(b => !kapaliMi(l, b.id)).reduce((n, b) => n + kotaAl(l, b), 0) + (OLAYLAR[olayId].yedek || 0)})) : acik.map(b => ({ad: b.ad, b, kap: kotaAl(l0, b)}));

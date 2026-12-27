@@ -58,7 +58,7 @@ function gorevBul(ad, b) {
   const q = duz(ad), l = [];
   if (q.length < 2) return null;
   for (const {ittifak: i, icerik: p} of b.planlar) p.lejyonlar.forEach((lj, n) => {
-    const ekle = (o, yer, g) => { const t = duz(o.replace('★', '')); if (t === q || (q.length > 2 && t.startsWith(q))) l.push({tam: t === q, ad: o.replace('★', '').trim(), m: `: ${o.startsWith('★') ? L('RALLİ LİDERİ, ', 'RALLY LEADER, ') : ''}${c(yer)}`, itt: etiket(i), alt: ` · ${c(OLAYLAR[p.olay].ad)}${p.lejyonlar.length > 1 ? L(` · ${n + 1}. lejyon`, ` · Legion ${n + 1}`) : ''} · ${zaman(lejZaman(p, n))}`, g}); };
+    const ekle = (o, yer, g) => { const t = duz(o.replace('★', '')); if (t === q || (q.length > 2 && t.startsWith(q))) l.push({tam: t === q, ad: o.replace('★', '').trim(), m: `: ${o.startsWith('★') ? L('RALLİ LİDERİ, ', 'RALLY LEADER, ') : ''}${c(yer)}`, itt: etiket(i), alt: ` · ${c(OLAYLAR[p.olay].ad)}${p.lejyonlar.length > 1 ? (p.olay === 'ayi' ? L(` · ${n + 1}. tuzak`, ` · Trap ${n + 1}`) : L(` · ${n + 1}. lejyon`, ` · Legion ${n + 1}`)) : ''} · ${zaman(lejZaman(p, n))}`, g}); };
     for (const x of p.bolgeler) (lj.binalar?.[x.id] || []).forEach(o => ekle(o, x.ad, x.gorev)); (lj.yedek || []).forEach(o => ekle(o, L('Yedek', 'Substitute')));
   });
   return l.some(x => x.tam) ? l.filter(x => x.tam) : l;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Operasyon odası</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=40">
+<title>Operasyon odası</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=41">
 <style>
 body{padding-bottom:90px}
 .ust{position:sticky;top:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--cizgi)}
@@ -239,7 +239,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
   <div id="napTesis" class="tesisDuzen"></div>
   <div class="kart" data-p="kale"><h3>Kale ve taretler</h3><div class="napIzgara" id="napKale"></div></div>
   <div class="kart" data-p="diger"><h3>Kurallar</h3><textarea id="napKural" placeholder="Her satıra bir kural"></textarea></div>
-  <details id="gunluk" class="kart" data-p="diger"><summary>🕘 Kim neyi değiştirdi (son 40)</summary><div id="gunlukListe"></div></details>
+  <details id="gunluk" class="kart" data-p="diger"><summary>🕘 Kim neyi değiştirdi (son 40)</summary><p id="sonGiris"></p><div id="gunlukListe"></div></details>
   <div class="dugmeler tyayin"><button class="ana" id="napKaydet">Onayla ve yayınla</button><button class="ikinci" id="napKopya">Kopyala</button></div>
  </section>
 
@@ -250,7 +250,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
  </section>
 
  <section id="etkinlik" hidden>
-  <div class="secmeli" id="lejyonSekme" role="group" aria-label="Lejyon"></div>
+  <div class="secmeli" id="lejyonSekme" role="group" aria-label="Saat seçimi"></div>
   <div class="duzen">
   <div class="kart" id="binaKart">
    <div class="kbas"><h3 id="secBaslik">Binalar</h3><span id="istenen"></span>
@@ -317,9 +317,9 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <div class="cubuk" id="cubuk" hidden><button class="ikinci" id="geri" disabled>Geri al</button><button id="oto">Oyuncuları dağıt</button><button id="yayinla">Yayınla</button></div>
 <dialog id="binaPencere"><div class="bpUst"><div><b id="bpAd"></b><span id="bpSayi"></span></div><div class="bsSayi" id="bpAyar"></div><button class="ana" id="bpKapat">Tamam</button></div><p id="bpBilgi"></p><h4>Bu binada</h4><div class="cipler" id="bpIcinde"></div><h4>Eklemek için dokun</h4><input type="search" id="bpAra" placeholder="İsim ara" aria-label="İsim ara"><div class="cipler" id="bpBos"></div></dialog>
 <div id="mesaj" hidden role="status"></div>
-<script src="ceviri.js?v=40"></script>
-<script src="yz.js?v=40"></script>
-<script src="harita.js?v=40"></script><script src="tesis.js?v=40"></script>
+<script src="ceviri.js?v=41"></script>
+<script src="yz.js?v=41"></script>
+<script src="harita.js?v=41"></script><script src="tesis.js?v=41"></script>
 <script>
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
 const cv = s => window.CEVIRI ? CEVIRI.cevir(s) : s, yerel = () => window.CEVIRI?.dil === 'en' ? 'en-GB' : 'tr';
@@ -353,6 +353,7 @@ $('giris').onsubmit = async e => {
     const y = (await (await rest('/rest/v1/yetkiler?select=rol,ittifak')).json())[0];
     if (!y) throw Error('Bu hesabın yetkisi yok.');
     Object.assign(oturum, y, {ad: $('girisAd').value.trim()}); try { localStorage.setItem('op_ad', oturum.ad); } catch {}
+    setTimeout(girisYaz, 1500);
     try { sessionStorage.setItem('portal_op', JSON.stringify(oturum)); } catch {}
     $('sifre').value = ''; await ac();
     $('girisHata').textContent = '';
@@ -391,6 +392,10 @@ function plan() {
   }
   const p = planlar[olayId] ||= {bolgeler: kopya(o.bolgeler), lejyonlar: Array.from({length: o.lejyon}, () => ({atama: {}, yedek: []})), saat: '', talimat: '', gizli: '', arka: ''};
   if (p.lejyonlar.length > 1) for (const l of p.lejyonlar) { l.saat ??= p.saat; l.talimat ??= p.talimat; }   // eski planlarda ortaktı
+  while (p.lejyonlar.length < o.lejyon) {   // tek saatli eski plan: ikinci saat boş açılır
+    const ilk = p.lejyonlar[0]; ilk.saat ??= p.saat; ilk.talimat ??= p.talimat;
+    p.lejyonlar.push({atama: {}, yedek: [], saat: '', talimat: ilk.talimat});
+  }
   return p;
 }
 /* Her lejyonun saati ve mesajı ayrıdır. p.saat en erken lejyonun saatidir: sıralama ve katılım yanıtları onu kullanır */
@@ -450,6 +455,13 @@ async function veriOku(sahip, dosya) {
 }
 const AD = {'eyalet-nap': 'Tesisler, kale ve kurallar', etkinlikler: 'Etkinlik takvimi'};
 const gunlukOku = async () => { const r = await rest('/rest/v1/gunluk?select=icerik&id=eq.son'); if (!r.ok) throw Error(); return (await r.json())[0]?.icerik.kayit || []; };
+async function girisOku() { const r = await rest('/rest/v1/gunluk?select=icerik&id=eq.giris'); if (!r.ok) throw Error(); return (await r.json())[0]?.icerik.kisiler || {}; }
+async function girisYaz() {
+  try {
+    const l = await girisOku(); l[oturum.ad || 'İsimsiz'] = new Date().toISOString();
+    await rest('/rest/v1/gunluk?on_conflict=id', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'}, body: JSON.stringify({id: 'giris', icerik: {kisiler: l}})});
+  } catch {}
+}
 let gunlukSira = Promise.resolve(); const sonPlan = {};
 function gunlukEkle(ne, sahip, dosya, eski) {
   const kim = (oturum.ad ? oturum.ad + ' · ' : '') + (oturum.rol === 'kurucu' ? 'Kurucu' : 'R4/R5 (' + oturum.ittifak + ')');
@@ -468,18 +480,18 @@ async function veriYaz(sahip, dosya, icerik) {
   gunlukEkle((AD[dosya] || dosya) + ' yayınlandı', sahip, dosya, eski); mesaj('✓ Kaydedildi. Sitede görünüyor.'); return true;
 }
 /* Yayınlanan etkinlik sitedeki takvime kendiliğinden yazılır */
-const LEJ_AD = i => ` ${i + 1}. Lejyon`, lejNo = ad => +(String(ad).match(/(\d)\s*\.?\s*(?:lejyon|legion)|(?:lejyon|legion)\s*(\d)/i) || []).slice(1).find(Boolean) || 0;
+const LEJ_AD = (i, id) => ` ${i + 1}. ${DILIM(id)}`, lejNo = ad => +(String(ad).match(/(\d)\s*\.?\s*(?:lejyon|legion|tuzak|trap)|(?:lejyon|legion|tuzak|trap)\s*(\d)/i) || []).slice(1).find(Boolean) || 0;
 async function takvimeYaz(id) {
   const p = plan(), ara = OLAYLAR[id].ad, kat = KATALOG.find(x => x[0].startsWith(ara.replace(/ \d$/, ''))), temel = / \d$/.test(ara) ? ara : kat?.[0] || ara, gelecek = z => z && +new Date(z) > Date.now();
-  let isler = cokLej() ? p.lejyonlar.map((l, i) => ({no: i + 1, saat: l.saat, dolu: lejDolu(l)})).filter(x => x.dolu && gelecek(x.saat)) : [{no: 0, saat: p.saat}].filter(x => gelecek(x.saat));
-  if (!isler.length) return true; if (isler.length > 1 && isler.every(x => Math.abs(new Date(x.saat) - new Date(isler[0].saat)) < 6e4)) isler = [{no: 0, saat: isler[0].saat}];   // aynı saatteyse takvimde tek satır
+  let isler = cokLej() ? p.lejyonlar.map((l, i) => ({no: i + 1, saat: l.saat, dolu: lejDolu(l)})).filter(x => gelecek(x.saat)) : [{no: 0, saat: p.saat}].filter(x => gelecek(x.saat));
+  if (!isler.length) return true; if (TEKLI(id) && isler.length === 1 && isler[0].no === 1) isler[0].no = 0; if (isler.length > 1 && isler.every(x => Math.abs(new Date(x.saat) - new Date(isler[0].saat)) < 6e4)) isler = [{no: 0, saat: isler[0].saat}];   // aynı saatteyse takvimde tek satır
   try {
     let l = (await veriOku(itt, 'etkinlikler'))?.etkinlikler || [];
     const uzak = (x, saat) => { const a = +x.tekrar * 864e5, f = Math.abs(new Date(saat) - new Date(x.utc)); return a > 0 ? Math.min(f % a, a - f % a) : f; };   // iki Ayı Avı varsa saati tutan güncellenir
     const ayni = () => l.filter(x => String(x.ad).startsWith(ara)); if (isler[0].no === 0 && cokLej() && ayni().some(x => lejNo(x.ad))) l = l.filter(x => !(String(x.ad).startsWith(ara) && lejNo(x.ad) > 1));
     for (const {no, saat} of isler) {
       const a = ayni(), eski = no ? a.find(x => lejNo(x.ad) === no) || a.find(x => !lejNo(x.ad)) : a.sort((x, y) => uzak(x, saat) - uzak(y, saat))[0];
-      const ad = no ? (eski && lejNo(eski.ad) === no ? eski.ad : temel + LEJ_AD(no - 1)) : eski && !lejNo(eski.ad) ? eski.ad : temel;
+      const ad = no ? (eski && lejNo(eski.ad) === no ? eski.ad : temel + LEJ_AD(no - 1, id)) : eski && !lejNo(eski.ad) ? eski.ad : temel;
       const kayit = {ad, utc: new Date(saat).toISOString().slice(0, 19) + 'Z', tekrar: eski ? eski.tekrar : kat?.[4] || '', aciklama: eski?.aciklama || ''}; l = eski ? l.map(x => x === eski ? kayit : x) : [...l, kayit];
     }
     return await veriYaz(itt, 'etkinlikler', {etkinlikler: l});
@@ -506,6 +518,7 @@ async function napAc() {
 $('gunluk').ontoggle = async () => {
   if (!$('gunluk').open) return;
   const kutu = $('gunlukListe'); await gunlukSira;
+  girisOku().then(g => { $('sonGiris').textContent = 'Son girişler: ' + (Object.entries(g).sort((a, b) => b[1].localeCompare(a[1])).map(([ad, z]) => `${ad} (${new Date(z).toLocaleString('tr-TR', {dateStyle: 'short', timeStyle: 'short'})})`).join(' · ') || 'henüz yok'); }).catch(() => {});
   try {
     const l = await gunlukOku();
     kutu.replaceChildren(...(l.length ? l.map(k => {
@@ -682,7 +695,7 @@ async function yanitOku() {
   if (!r?.ok || anahtar !== itt + olayId + (cokLej() ? lej : 0)) return;
   yanitlar = [...new Map((await r.json()).map(x => [sade(x.ad), x])).values()];   // her isimde son yanıt geçerli
   const g = yanitlar.filter(x => x.durum === 'geliyor'), y = yanitlar.filter(x => x.durum === 'yok');
-  $('yanitKutu').hidden = false; $('yanitOzet').textContent = `🙋 ${cokLej() ? `${lej + 1}. Lejyon` : 'Katılım'} yanıtları: ${g.length} geliyor · ${y.length} gelemiyor`;
+  $('yanitKutu').hidden = false; $('yanitOzet').textContent = `🙋 ${cokLej() ? `${lej + 1}. ${DILIM(olayId)}` : 'Katılım'} yanıtları: ${g.length} geliyor · ${y.length} gelemiyor`;
   $('yanitGelen').textContent = 'Geliyor: ' + (g.map(x => x.ad).join(', ') || '—');
   $('yanitYok').textContent = 'Gelemiyor: ' + (y.map(x => x.ad).join(', ') || '—');
 }
@@ -711,7 +724,7 @@ $('yedekAl').onclick = async () => {
     if (!OLAYLAR[id]) continue;
     s.push('', OLAYLAR[id].ad.toLocaleUpperCase('tr') + (p.saat ? ' ' + new Date(p.saat).toLocaleString('tr-TR') : ''));
     p.lejyonlar.forEach((l, i) => {
-      if (p.lejyonlar.length > 1) s.push(`${i + 1}. lejyon` + (l.saat ? ' ' + new Date(l.saat).toLocaleString('tr-TR') : ''));
+      if (p.lejyonlar.length > 1) s.push(`${i + 1}. ${DILIM(id).toLocaleLowerCase('tr')}` + (l.saat ? ' ' + new Date(l.saat).toLocaleString('tr-TR') : ''));
       for (const b of p.bolgeler) s.push(`${b.ad}: ${Object.entries(l.atama).filter(x => x[1] === b.id).map(x => ad[x[0]]).join(', ') || '—'}`);
       if (l.yedek.length) s.push('Yedekler: ' + l.yedek.map(x => ad[x]).join(', '));
     });
@@ -756,7 +769,6 @@ const HAZIR_MESAJ = {
   gunes: 'Görev yerinizde kalın, ralli çağrılarına katılın.',
   svs: 'Görev yerinizde kalın, ralli çağrılarına katılın.',
   ayi: 'Ralli liderleri ralli açar, herkes kendi grubunun rallisine katılır.',
-  ayi2: 'Ralli liderleri ralli açar, herkes kendi grubunun rallisine katılır.',
   joe: 'Grubunuzdaki üyelere takviye gönderin.',
   sampiyona: 'Görevli olduğunuz koridora yerleşin.'};
 async function takvimSaati(o, no = 0) {   // no: lejyon; o lejyona ait kayıt yoksa ortak kayda bakılır
@@ -777,7 +789,7 @@ async function etkinlikAc(id) {
   for (const [i, l] of p.lejyonlar.entries()) if (eskiMi(cokLej() ? l.saat : p.saat)) { try { yeniSaat[i] = await takvimSaati(OLAYLAR[id], p.lejyonlar.length > 1 ? i + 1 : 0); } catch {} if (benim !== itt || olayId !== id) return; }
   if (benim !== itt || olayId !== id) return;
   const liste = oyuncular.filter(o => durumu(o) !== 'yok').map(o => ({...o, durum: durumu(o)}));
-  if (yeniMi && liste.length) p.lejyonlar = dagit(liste, p.bolgeler, p.lejyonlar.length, OLAYLAR[id].yedek, $('dagitim').value);
+  if (yeniMi && liste.length) p.lejyonlar = id === 'ayi' ? p.lejyonlar.map(() => dagit(liste, p.bolgeler, 1, OLAYLAR[id].yedek, $('dagitim').value)[0]) : TEKLI(id) ? [dagit(liste, p.bolgeler, 1, OLAYLAR[id].yedek, $('dagitim').value)[0], {atama: {}, yedek: [], kadro: [], saat: '', talimat: ''}] : dagit(liste, p.bolgeler, p.lejyonlar.length, OLAYLAR[id].yedek, $('dagitim').value);
   yeniSaat.forEach((t, i) => { if (t) { plan(); saatVer(t, i); } });
   if (yeniMi || yeniSaat.some(Boolean)) planDegisti();
   $('oyuncuKutu').open = false; $('binaKutu').open = false; $('digerKutu').open = false;
@@ -1145,7 +1157,7 @@ function lejyonDagit(kayitli) {
 function kadroyaAl(idler, yalniz) {
   const p = plan(), l = lejyon(), yeniler = new Set(idler);
   p.lejyonlar.forEach(x => {
-    if (x === l) return;
+    if (x === l || olayId === 'ayi') return;
     x.kadro = kadro(x).filter(id => !yeniler.has(id)); x.yedek = x.yedek.filter(id => !yeniler.has(id));
     for (const id of yeniler) delete x.atama[id];
   });
@@ -1165,7 +1177,7 @@ function planCiz() {
   const acik = p.bolgeler.filter(b => !kapaliMi(l, b.id));
   $('lejyonSekme').hidden = p.lejyonlar.length < 2;
   $('lejyonSekme').replaceChildren(...p.lejyonlar.map((x, i) => {
-    const b = yeni('button', `${i + 1}. Lejyon`, i === lej ? 'secili' : ''); b.type = 'button'; b.setAttribute('aria-pressed', i === lej);
+    const b = yeni('button', `${i + 1}. ${DILIM(olayId)}`, i === lej ? 'secili' : ''); b.type = 'button'; b.setAttribute('aria-pressed', i === lej);
     b.append(yeni('small', String(kadro(x).length))); b.onclick = () => { lej = i; planCiz(); paylasCiz(); yanitOku(); }; return b;
   }));
   $('secBaslik').textContent = takim ? 'Takımlar' : 'Binalar';
@@ -1247,7 +1259,7 @@ function kayitliCiz() {
     const secili = kadro(l).includes(o.id), diger = p.lejyonlar.findIndex((x, i) => i !== lej && kadro(x).includes(o.id));
     const c = yeni('button', (secili ? '✓ ' : '') + o.ad, 'cip' + (secili ? ' sec' : '')); c.type = 'button'; c.translate = false; c.setAttribute('aria-pressed', secili);
     if (o.guc) c.append(yeni('small', o.guc));
-    if (diger >= 0) c.append(yeni('small', `${diger + 1}. lejyonda`));
+    if (diger >= 0) c.append(yeni('small', `${diger + 1}. ${olayId === 'ayi' ? 'tuzakta' : 'lejyonda'}`));
     c.onclick = () => {
       hatirla();
       if (secili) { cikar(o.id); l.kadro = l.kadro.filter(v => v !== o.id); }
@@ -1264,7 +1276,7 @@ $('hepsiSec').onclick = () => {
   hatirla(); for (const id of idler) (p.durum ||= {})[id] = 'geliyor'; kadroyaAl(idler, false); planDegisti(); planCiz();
 };
 $('hicSec').onclick = () => { hatirla(); Object.assign(lejyon(), {kadro: [], atama: {}, yedek: [], lider: {}}); planDegisti(); planCiz(); };
-function cikar(id) { for (const l of plan().lejyonlar) { for (const [bid, x] of Object.entries(l.lider || {})) if (x === id) delete l.lider[bid]; delete l.atama[id]; l.yedek = l.yedek.filter(x => x !== id); } }
+function cikar(id) { for (const l of olayId === 'ayi' ? [lejyon()] : plan().lejyonlar) { for (const [bid, x] of Object.entries(l.lider || {})) if (x === id) delete l.lider[bid]; delete l.atama[id]; l.yedek = l.yedek.filter(x => x !== id); } }
 /* Binaya dokununca: isim seçiliyse oraya koyar, değilse bina penceresi açılır */
 let acikBina = '';
 function binayaDokun(bid) {
@@ -1337,7 +1349,7 @@ function yerlestir() { lejyonDagit(); }
 $('oto').onclick = () => {
   const l = lejyon();
   if (!kadro(l).length) {   // liste boşsa: başka lejyonda olmayan kayıtlı oyuncular
-    const dolu = new Set(plan().lejyonlar.flatMap(x => kadro(x)));
+    const dolu = new Set(olayId === 'ayi' ? [] : plan().lejyonlar.flatMap(x => kadro(x)));
     l.kadro = oyuncular.filter(o => durumu(o) !== 'yok' && !dolu.has(o.id)).map(o => o.id);
   }
   if (!kadro(l).length) return mesaj('Önce oyuncuları ekleyin.');
@@ -1372,17 +1384,17 @@ $('arkaDosya').onchange = async () => {
 const ikiHane = n => String(n).padStart(2, '0');
 const yerelSaat = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${ikiHane(d.getMonth() + 1)}-${ikiHane(d.getDate())}T${ikiHane(d.getHours())}:${ikiHane(d.getMinutes())}`; };
 /* Yayınlanacak sürüm: yalnızca isimler; güç ve gizli not yok */
-function yayinIcerigi() {
+function yayinIcerigi(hepsi) {
   const p = plan();
   return {olay: olayId, saat: p.saat, talimat: p.talimat, arka: p.arka,
     bolgeler: p.bolgeler.filter(b => p.lejyonlar.some(l => !kapaliMi(l, b.id))).map(({id, ad, x, y, tur, gorev}) => ({id, ad, x, y, tur, gorev})),
-    lejyonlar: p.lejyonlar.map(l => ({...(cokLej() && {saat: l.saat, talimat: l.talimat}), kapali: l.kapali || [], binalar: Object.fromEntries(p.bolgeler.map(b => [b.id, adlar(l, b.id)])), yedek: l.yedek.filter(bul).map(id => bul(id).ad)}))};
+    lejyonlar: p.lejyonlar.filter((l, i) => hepsi || !i || !TEKLI(olayId) || l.saat).map(l => ({...(cokLej() && {saat: l.saat, talimat: l.talimat}), kapali: l.kapali || [], binalar: Object.fromEntries(p.bolgeler.map(b => [b.id, adlar(l, b.id)])), yedek: l.yedek.filter(bul).map(id => bul(id).ad)}))};
 }
 function sohbetMetni() {   // ekrandaki lejyon, tek parça: bina, lider, oyuncular
-  const p = plan(), y = yayinIcerigi(), l = y.lejyonlar[lej] || y.lejyonlar[0];
+  const p = plan(), y = yayinIcerigi(true), l = y.lejyonlar[lej] || y.lejyonlar[0];
   if (!Object.values(l.binalar).some(x => x.length)) return '';
   const utc = lejSaat() ? new Date(lejSaat()).toISOString().slice(11, 16) + ' UTC' : '';
-  const satirlar = [`${OLAYLAR[olayId].ad}${y.lejyonlar.length > 1 ? ` - ${lej + 1}. Lejyon` : ''} ${utc}`.trim()];
+  const satirlar = [`${OLAYLAR[olayId].ad}${y.lejyonlar.length > 1 ? ` - ${lej + 1}. ${DILIM(olayId)}` : ''} ${utc}`.trim()];
   for (const b of p.bolgeler) {
     const v = l.binalar[b.id]; if (!v?.length) continue;
     satirlar.push(`▶ ${b.ad}: ${v.join(', ')}`, ...(b.gorev || []).map((g, i) => `${i + 1}. aşama: ${g}`));
@@ -1403,8 +1415,8 @@ function parcala(metin, sinir) {
 function paylasCiz() {
   const p = plan();
   const cok = cokLej(), kisa = z => z ? new Date(z).toLocaleString(yerel(), {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : cv('saat yok');
-  $('saatAd').textContent = cok ? `${lej + 1}. Lejyonun saati (kendi saatine göre)` : 'Etkinlik saati (kendi saatine göre)'; $('mesajAd').textContent = cok ? `${lej + 1}. Lejyona görünecek mesaj` : 'Herkese görünecek mesaj';
-  $('lejSaatler').hidden = !cok; $('lejSaatler').textContent = cok ? p.lejyonlar.map((l, i) => `${i + 1}. Lejyon: ${kisa(l.saat)}`).join(' · ') : '';
+  $('saatAd').textContent = cok ? `${lej + 1}. ${olayId === 'ayi' ? 'Tuzağın' : 'Lejyonun'} saati (kendi saatine göre)` : 'Etkinlik saati (kendi saatine göre)'; $('mesajAd').textContent = cok ? `${lej + 1}. ${olayId === 'ayi' ? 'Tuzağa' : 'Lejyona'} görünecek mesaj` : 'Herkese görünecek mesaj';
+  $('lejSaatler').hidden = !cok; $('lejSaatler').textContent = cok ? p.lejyonlar.map((l, i) => `${i + 1}. ${DILIM(olayId)}: ${kisa(l.saat)}`).join(' · ') : '';
   $('saat').value = yerelSaat(lejSaat()); $('talimat').value = cv(lejMesaj()); $('gizli').value = p.gizli; metinCiz();
   $('yayinDurum').textContent = p.yayinda ? '✓ Bu plan sitede yayında. Değiştirirsen tekrar Yayınla.' : 'Henüz yayınlanmadı.';
   $('kaldir').hidden = !p.yayinda;
@@ -1437,7 +1449,7 @@ async function yayin(kaldir) {
   const takvimde = await takvimeYaz(olayId);
   mesaj(takvimde ? '✓ Yayınlandı. Sitede plan ve takvimde görünüyor.' : 'Plan yayınlandı ama takvime yazılamadı.');
 }
-$('yayinla').onclick = () => { const eksik = cokLej() ? plan().lejyonlar.findIndex(l => lejDolu(l) && !l.saat) : -1; if (eksik >= 0 && plan().saat) { lej = eksik; planCiz(); paylasCiz(); $('saat').focus(); $('zamanKart').scrollIntoView({block: 'center'}); return mesaj(`${eksik + 1}. Lejyonun saatini seçin.`); }
+$('yayinla').onclick = () => { const eksik = cokLej() ? plan().lejyonlar.findIndex((l, i) => !l.saat && (TEKLI(olayId) ? !i : lejDolu(l))) : -1; if (eksik >= 0 && plan().saat) { lej = eksik; planCiz(); paylasCiz(); $('saat').focus(); $('zamanKart').scrollIntoView({block: 'center'}); return mesaj(`${eksik + 1}. ${olayId === 'ayi' ? 'Tuzağın' : 'Lejyonun'} saatini seçin.`); }
   if (!plan().saat) { $('saat').focus(); $('zamanKart').scrollIntoView({block: 'center'}); return mesaj('Önce etkinlik saatini seçin.'); } yayin(false); };
 $('kaldir').onclick = () => yayin(true);
 $('resimIndir').onclick = async () => {
@@ -1463,6 +1475,6 @@ if (self !== top) $('siteDon').hidden = true;   // site içinde açıldıysa
   if (oturum) try { await ac(); } catch (h) { oturum = null; $('girisHata').textContent = h.message; }
 })();
 </script>
-<script src="yardimci.js?v=40"></script>
+<script src="yardimci.js?v=41"></script>
 </body>
 </html>

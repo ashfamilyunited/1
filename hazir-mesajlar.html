@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hazır mesajlar</title><link rel="stylesheet" href="style.css?v=41"><script src="hesap.js?v=41"></script>
+<body class="hesap"><div class="kart"><h3>Hazır mesaj</h3><p>Seç, düzenle, kopyala, oyunda yapıştır.</p>
+<label>Mesaj türü<select id="tur"><option value="hafta">Haftalık özet</option><option value="gorev">Kişiye görev mesajı</option><option value="ilan">İttifak alım ilanı</option><option value="sifre">Şifre değişti duyurusu</option></select></label>
+<label id="ik">İttifak<input id="itt" value="TUR" maxlength="12"></label>
+<label id="nk">Oyuncunun adı<input id="ad" maxlength="30"></label>
+<textarea id="m" rows="10" style="width:100%" aria-label="Mesaj"></textarea>
+<p><button id="kopya" type="button">Kopyala</button> <span id="durum"></span></p></div>
+<script>
+const SB='https://kublpqfyydhamuxlcwop.supabase.co',KEY='sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
+const oku=async y=>{const r=await fetch(SB+'/rest/v1/'+y,{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+const z=t=>new Date(t).toLocaleString('tr-TR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' (UTC '+new Date(t).toISOString().slice(11,16)+')';
+let no=0;
+async function hazirla(){const sira=++no,t=$('tur').value,i=encodeURIComponent($('itt').value.trim()),ad=$('ad').value.trim();$('nk').hidden=t!=='gorev';$('ik').hidden=t==='sifre';$('durum').textContent='';let m='';
+try{
+if(t==='sifre')m='R4/R5 bilgilendirme: Operasyon odası şifresi '+new Date().toLocaleDateString('tr-TR')+' tarihinde değişti. Yeni şifreyi oyun içi mesajla R5’ten isteyin. Şifreyi sohbete yazmayın.';
+else if(t==='ilan')m='['+$('itt').value.trim()+'] ittifakı yeni üyeler arıyor!\n• Etkinliklere düzenli katılım\n• Ayı Avı ve Dökümhane planlı\n• Yardımlaşan ekip\nKatılmak için bize yazın.';
+else if(t==='hafta'){const e=(await oku('veriler?select=icerik&ittifak=eq.'+i+'&dosya=eq.etkinlikler'))[0]?.icerik.etkinlikler||[],simdi=Date.now();
+const l=e.map(x=>{let u=+new Date(x.utc);const a=+x.tekrar*864e5;if(a>0&&u<simdi)u+=Math.ceil((simdi-u)/a)*a;return{ad:x.ad,u}}).filter(x=>x.u>=simdi&&x.u<simdi+7*864e5).sort((a,b)=>a.u-b.u);
+m=l.length?'Bu haftanın etkinlikleri:\n'+l.map(x=>'• '+x.ad+': '+z(x.u)).join('\n')+'\nSaatinde hazır olalım!':'Önümüzdeki 7 gün için kayıtlı etkinlik yok.';}
+else{if(!ad)m='Oyuncunun adını yazın.';else{const p=await oku('yayinlar?select=icerik&ittifak=eq.'+i),b=[];
+for(const {icerik:y} of p)(y.lejyonlar||[]).forEach((l,n)=>{const saat=l.saat||y.saat;if(saat&&+new Date(saat)<Date.now()-432e5)return;
+const ayni=s=>s.replace('★','').trim().toLocaleLowerCase('tr')===ad.toLocaleLowerCase('tr');
+for(const [bid,kisiler] of Object.entries(l.binalar||{}))if(kisiler.some(ayni)){const bina=(y.bolgeler||[]).find(x=>x.id===bid);b.push('• '+(y.olay==='ayi'?'Ayı Avı, '+(n+1)+'. tuzak':(bina?.ad||bid))+(y.olay==='ayi'?', '+(bina?.ad||bid):' ('+(n+1)+'. lejyon)')+(saat?', '+z(saat):''))}
+if((l.yedek||[]).some(ayni))b.push('• Yedek'+(saat?', '+z(saat):''))});
+m=b.length?ad+', görevin:\n'+b.join('\n')+'\nGelemeyeceksen haber ver.':'Bu isim yayınlanmış planlarda bulunamadı.';}}
+}catch{m='Bilgi okunamadı. İnterneti kontrol edip tekrar deneyin.'}
+if(sira===no)$('m').value=m}
+$('tur').onchange=$('itt').onchange=$('ad').oninput=hazirla;
+$('kopya').onclick=async()=>{try{await navigator.clipboard.writeText($('m').value);$('durum').textContent='✓ Kopyalandı'}catch{$('m').select();$('durum').textContent='Seçildi, Ctrl+C ile kopyalayın'}};
+addEventListener('message',e=>{if(e.data?.tur==='ayar'&&e.data.ittifak){$('itt').value=e.data.ittifak;hazirla()}});
+hazirla();
+</script>
