@@ -24,14 +24,14 @@ function kutu({ad, bilgi, ornek, dugme, yer, resimli, is}) {
 /* ---------- etkinlik ---------- */
 const yerelYaz = z => { const d = new Date(z); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
 const ETK = `Whiteout Survival ittifak takvimine etkinlik ekleyen yardımcısın. YALNIZ {"cevap":"kısa Türkçe cümle","etkinlikler":[{"no":0,"ad":"...","yerel":"2026-12-31T21:00","utcMi":false,"tekrar":0,"aciklama":""}]} döndür.
-no: yeni etkinlikte 0; listede olan birini değiştiriyorsan onun numarası. ad: bilinen adlardan biri uyuyorsa aynen onu yaz. yerel: istenen gün ve saat, kullanıcının saatinde. Kullanıcı UTC ya da oyun saati dediyse o saati yaz ve utcMi true yap.
+no: yeni etkinlikte 0; listede olan birini değiştiriyorsan onun numarası. ad: bilinen adlardan biri uyuyorsa aynen onu yaz. Aynı etkinlikten birden çok varsa (BT1/BT2, 1. ayı/2. ayı, tuzak 1/tuzak 2 gibi) her birini ayrı etkinlik yap ve adın sonuna numara koy: "Ayı Avı 1", "Ayı Avı 2". Dökümhane ve Kanyon'da lejyon saatleri ayrıysa "Dökümhane Savaşı 1. Lejyon", "Dökümhane Savaşı 2. Lejyon" diye yaz. yerel: istenen gün ve saat, kullanıcının saatinde. Kullanıcı UTC ya da oyun saati dediyse o saati yaz ve utcMi true yap.
 tekrar: kaç günde bir; tek seferse 0, her haftaysa 7; söylenmediyse boş bırak (null). "Cumartesi" gibi günlerde verilen şu andan sonraki ilk uygun günü seç. Gün ya da saat söylenmediyse etkinlik ekleme, cevapta sor. Silme isteği gelirse listeden elle silmesini söyle. ${VERI_NOT}`;
 async function etkinlikEkle(m) {
   const l = veri.etkinlikler, simdi = new Date(), v = await sor(ETK, JSON.stringify({istek: m, simdiYerel: yerelYaz(simdi), gun: simdi.toLocaleDateString('tr', {weekday: 'long'}), saatDilimi: Intl.DateTimeFormat().resolvedOptions().timeZone, bilinenAdlar: KATALOG.map(x => x[0]), liste: l.map((x, i) => ({no: i + 1, ad: x.ad, yerel: x.utc ? yerelYaz(x.utc) : '', tekrar: x.tekrar}))}));
   const olan = [], yaz = z => new Date(z).toLocaleString('tr', {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
   for (const o of (Array.isArray(v?.etkinlikler) ? v.etkinlikler : []).slice(0, 30)) {
     if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(o?.yerel || '')) continue; const z = new Date(o.yerel.slice(0, 16) + (o.utcMi === true ? 'Z' : '')); if (!+z || Math.abs(z - simdi) > 400 * 864e5) continue;
-    const e = l[o.no - 1], ad = String(o.ad || e?.ad || '').trim().slice(0, 60), kat = KATALOG.find(x => x[0] === ad); if (!ad) continue;
+    const e = l[o.no - 1], ad = String(o.ad || e?.ad || '').trim().slice(0, 60), kat = KATALOG.find(x => ad.startsWith(x[0])); if (!ad) continue;
     const tek = Number.isInteger(o.tekrar) && o.tekrar >= 0 && o.tekrar <= 60 ? o.tekrar || '' : e ? e.tekrar : kat?.[4] || '', utc = z.toISOString();
     if (!e && l.some(x => x.ad === ad && +new Date(x.utc) === +z)) { olan.push(`${ad} zaten listede`); continue; }
     if (e) Object.assign(e, {ad, utc, tekrar: tek, ...('son_tarih' in e && {son_tarih: utc.slice(0, 10)}), ...(o.aciklama && {aciklama: String(o.aciklama).slice(0, 500)})}); else l.push({ad, utc, tekrar: tek, aciklama: String(o.aciklama || '').slice(0, 500)});
@@ -74,7 +74,7 @@ async function sayfaHazirla(m) {
 /* ---------- ekrana yerleştirme ---------- */
 const asilCiz = ciz; ciz = () => {
   asilCiz(); if (!veri) return;
-  if (bolum === 'etkinlikler' && veri.etkinlikler) $('form').prepend(kutu({ad: '🤖 Yazarak ekle', bilgi: 'Etkinliği, günü ve saati yaz. Saat senin saatindir.', ornek: 'Örnek: Cumartesi 21:00 Ayı Avı, iki günde bir tekrarlansın', dugme: 'Listeye ekle', yer: 'etk', is: etkinlikEkle}));
+  if (bolum === 'etkinlikler' && veri.etkinlikler) $('form').prepend(kutu({ad: '🤖 Yazarak ekle', bilgi: 'Etkinliği, günü ve saati yaz. Saat senin saatindir.', ornek: 'Örnek: BT1 bugün 21:00, BT2 yarın 15:00, ikisi de iki günde bir', dugme: 'Listeye ekle', yer: 'etk', is: etkinlikEkle}));
   if (bolum === 'kodlar' && veri.kodlar) $('form').prepend(kutu({ad: '🤖 Karışık yazıdan kod bul', bilgi: 'Mesajı olduğu gibi yapıştır ya da ekran görüntüsünü seç. Yazı ve resim Google’a gönderilir.', ornek: 'Kodların geçtiği yazıyı buraya yapıştır', dugme: 'Kodları bul', yer: 'kod', resimli: true, is: kodAyikla}));
 };
 const asilSayfa = sayfaCiz; sayfaCiz = () => {

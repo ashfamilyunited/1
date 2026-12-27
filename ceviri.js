@@ -1,7 +1,86 @@
+try { if (localStorage.getItem('portal_tema') === '"acik"') document.documentElement.dataset.tema = 'acik'; } catch {}   // renk seçimi, sayfa çizilmeden önce
 /* Türkçe yazıları diğer dillerde İngilizce gösterir. Yeni bir çeviri eklemek için SOZLUK içine satır ekleyin.
    R4'ün kendi yazdığı mesajlar olduğu gibi kalır. */
 (() => {
 const SOZLUK = `
+Saldırı|Attack
+Savunma|Defense
+Boş|Empty
+Bizdeki tesisler|Our facilities
+Bu ittifakta kayıtlı tesis yok.|No facility recorded for this alliance.
+İnşaat|Construction
+Araştırma|Tech
+Sefer|Expedition
+Eğitim|Training
+Toplama|Gathering
+Üretim|Production
+İnşaat hızı|Construction speed
+Araştırma hızı|Research speed
+Yürüyüş hızı|March speed
+Asker eğitim hızı|Training speed
+Toplama hızı|Gathering speed
+Kaynak üretimi|Resource production
+Koruma bitiyor:|Protection ends:
+Saldırıya açık, kapanır:|Open to attack, closes in:
+Savaş sürüyor|Battle in progress
+Hisar ve kale savaşları|Fortress and stronghold battles
+4 kale|4 strongholds
+12 hisar|12 fortresses
+Sezonda 2 puan|2 season points
+Sezonda 1 puan|1 season point
+İttifakların gücü|Alliance power
+Dağıtım bu sıraya göre başlar. Boş bıraktığın ittifaka tesis verilmez.|Sharing starts in this order. An alliance left empty gets no facility.
+Eşit dağıt|Share equally
+Öneri: boşları doldur|Suggest: fill the empty ones
+🤖 Tesis soru botu|🤖 Facility question bot
+Sor|Ask
+Onayla ve yayınla|Approve and publish
+🕘 Kim neyi değiştirdi (son 40)|🕘 Who changed what (last 40)
+Öncesine dön|Restore previous
+📈 Katılım ve güç takibi|📈 Attendance and power tracking
+⚖️ Dağıt|⚖️ Share
+🏭 Tesisler|🏭 Facilities
+🏰 Kale|🏰 Castle
+📜 Diğer|📜 More
+Güçleri yaz, yöntemi seç|Enter power, pick a method
+Kim hangi bonusu alıyor?|Who gets which bonus?
++ Başka ittifak ekle|+ Add another alliance
+🔒 Sabit|🔒 Keep
+Oyundaki adın|Your in-game name
+Değişiklik listesinde görünür|Shown in the change list
+Güce göre dağıt|Share by power
+Sırayı bir kaydır|Rotate by one
+Eyaletinde kaç tane var?|How many are in your state?
+Şimdi alındı|Captured now
+Değişmesin|Keep fixed
+Haftalık savaşlar|Weekly battles
+Kale savaşları (4)|Stronghold battles (4)
+Hisar savaşları (12)|Fortress battles (12)
+Dağıtıldı. Kontrol edip kaydet.|Shared out. Check and save.
+Önce en az bir ittifakın gücünü yaz.|Enter the power of at least one alliance first.
+Saat girilmedi|No time entered
+Kadro yayında|Lineup published
+Kadro bekleniyor|Lineup pending
+Kadro henüz yayınlanmadı. Yayınlanınca görevin burada görünür. Şimdilik binaları öğrenebilirsin.|The lineup is not published yet. Your task will appear here. Meanwhile you can learn the buildings.
+📅 Takvimime ekle|📅 Add to my calendar
+Google Takvim|Google Calendar
+iPhone / diğer takvim|iPhone / other calendar
+Kullandım|Mark as used
+✓ Kullandım|✓ Used
+☀️ Açık renk|☀️ Light theme
+🌙 Koyu renk|🌙 Dark theme
+📲 Uygulama gibi ekle|📲 Add as an app
+Uygulama gibi ekle|Add as an app
+Siteyi Safari ile aç.|Open the site in Safari.
+Alttaki paylaş düğmesine bas (yukarı ok).|Tap the share button (up arrow).
+“Ana Ekrana Ekle”yi seç.|Choose “Add to Home Screen”.
+Siteyi Chrome ile aç.|Open the site in Chrome.
+Sağ üstteki üç noktaya bas.|Tap the three dots at the top right.
+“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.|Choose “Add to Home screen” or “Install app”.
+Kale, 74 tesis, koruma süreleri ve haftalık savaşlar.|Castle, 74 facilities, protection times and weekly battles.
+Yetenek, karşılaştırma, yıldız hesabı|Skills, comparison, star calculator
+Diğer: yanıtlar, ayarlar|More: answers, settings
+Oyuncu listesi, planlar ve kurallar tek bir yazı dosyası olarak iner.|Players, plans and rules download as one text file.
 🤖 Yardımcı|🤖 Assistant
 Plan kontrolü|Plan check
 Yedek öner|Suggest a sub
@@ -200,8 +279,8 @@ Operasyon odasını aç|Open the war room
 Yönetim|Admin
 Etkinlik planı|Event plan
 📋 Etkinlik planı|📋 Event plan
-🛡 Eyalet NAP|🛡 State NAP
-Eyalet NAP|State NAP
+🛡 Tesisler ve kale|🛡 Facilities and castle
+Tesisler ve kale|Facilities and castle
 ← Site|← Site
 Çıkış|Log out
 ← Etkinlikler|← Events
@@ -628,6 +707,7 @@ Yaklaşan etkinlik yok|No upcoming event
 const S = new Map(SOZLUK.trim().split('\n').map(x => x.split('|')));
 const SEVIYE = {'Sıradan': 'Uncommon', 'Nadir': 'Rare', 'Epik': 'Epic', 'Efsanevi': 'Mythic', 'Destansı': 'Legendary'};
 const P = [
+  [/^(\d)\. Lejyonun saati \(kendi saatine göre\)$/, m => `Legion ${m[1]} time (your local time)`], [/^(\d)\. Lejyona görünecek mesaj$/, m => `Message shown to Legion ${m[1]}`], [/^(\d)\. Lejyonun saatini seçin\.$/, m => `Pick the time for Legion ${m[1]}.`], [/^(.*) (\d)\. Lejyon$/, m => `${c(m[1])} Legion ${m[2]}`],
   [/^(\d+) açık · (\d+) kişilik$/, m => `${m[1]} open · ${m[2]} places`],
   [/^(\d+) seçili · (\d+) kayıtlı$/, m => `${m[1]} selected · ${m[2]} saved`],
   [/^(\d+) kayıtlı oyuncu$/, m => `${m[1]} saved players`],
@@ -692,6 +772,8 @@ const P = [
   [/^Yayında olan plan: (\d+)$/, m => `Published plans: ${m[1]}`],
   [/^(.*) · Görevini gör →$/, m => `${m[1]} · See your task →`],
   [/^(.*?): (RALLİ LİDERİ, )?(.*) \(([^()]*?) · ([^()]*?)(?:, (\d+)\. lejyon)?\)$/, m => `${m[1]}: ${m[2] ? 'RALLY LEADER, ' : ''}${c(m[3])} (${m[4]} · ${c(m[5])}${m[6] ? ', legion ' + m[6] : ''})`],
+  [/^(.*?) (\d)\. seviye$/, m => `${c(m[1])} level ${m[2]}`], [/^(\d)\. seviye tesisler$/, m => `Level ${m[1]} facilities`], [/^(.*) \+%(\d+)$/, m => `${c(m[1])} +${m[2]}%`], [/^\+%(\d+)$/, m => `+${m[1]}%`],
+  [/^(\d)\. Lejyon: (.*)$/, m => `Legion ${m[1]}: ${c(m[2])}`],
   [/^(.*?) - (\d+)\. Lejyon(.*)$/, m => `${c(m[1])} - Legion ${m[2]}${m[3]}`],
   [/^(.*?) (\d{4}-\d\d-\d\d \d\d:\d\d UTC)$/, m => `${c(m[1])} ${m[2]}`],
   [/^(.*?) · (.*)$/, m => `${c(m[1])} · ${c(m[2])}`],
@@ -740,7 +822,7 @@ function ayarla(yeni) {
   for (const d of belgeler) if (d.defaultView) tara(d.body);
   for (const f of document.querySelectorAll('iframe')) try { const w = f.contentWindow; if (w.CEVIRI && w.CEVIRI.dil !== dil) w.CEVIRI.ayarla(dil); } catch {}
 }
-window.CEVIRI = {cevir, ayarla, get dil() { return dil; }};
+window.CEVIRI = {cevir, ayarla, en: s => s ? String(s).split('\n').map(c).join('\n') : s, get dil() { return dil; }};
 const kayitli = () => { try { return JSON.parse(localStorage.getItem('portal_dil')); } catch {} };
 const ilk = () => kayitli() || (/^tr/i.test(navigator.language) ? 'tr' : 'en');
 function basla() {

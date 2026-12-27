@@ -20,6 +20,13 @@ const t = k => sozluk[k] || EK[dil]?.[k] || EK.en[k] || k;
 
 /* Önbellek kıran, hataya dayanıklı veri okuma */
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
+/* Ziyaret sayacı: her cihaz günde bir kez sayılır; isim ya da kimlik tutulmaz */
+function ziyaretSay(itt) {
+  const gun = new Date().toISOString().slice(0, 10);
+  try { if (localStorage.getItem('ziyaret') === gun) return; localStorage.setItem('ziyaret', gun); } catch { return; }
+  fetch(SB + '/rest/v1/ziyaretler', {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({gun, ittifak: itt, cihaz: matchMedia('(pointer:coarse)').matches ? 'telefon' : 'bilgisayar'})}).catch(() => {});
+}
+
 async function oku(dosya) {
   // Önce Supabase; kayıt yoksa depodaki dosya
   const p = dosya.split('/'), ad = p.at(-1).replace('.json', '');
@@ -91,8 +98,10 @@ async function ciz() {
   if (!nap) napKutu.replaceChildren(kart(t('hata'), 'veri/eyalet-nap.json'));
   else napKutu.replaceChildren(
     pencere(t('kale'), kaleHaritasi(nap.kale), metinListe(nap.kale)),
-    pencere(t('tesisler'), tesisler(nap.tesisler), metinListe(nap.tesisler)),
-    pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n')));
+    ...(nap.tesisler?.some(x => x.sahip && x.sahip !== '-') && !TESIS.dolu(nap) ? [pencere(t('tesisler'), tesisler(nap.tesisler), metinListe(nap.tesisler))] : []),
+    ...(nap.kurallar?.length ? [pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n'))] : []),
+    TESIS.goster(nap, $('#ittifak').selectedOptions[0]?.text || secim));
+  sonTakvim = etkinlikler || [];
   anaSayfa(etkinlikler, kodlar);
   say();
   planlariCiz();
@@ -100,7 +109,11 @@ async function ciz() {
   hazirRehber();
 }
 /* R4/R5 operasyon odasından yayınlanan planlar */
-let planSecili = '', planLejyon = 0, planAra = '';
+let planSecili = '', planLejyon = 0, planAra = '', sonTakvim = [];
+// iki lejyonun saati aynıysa yanıtlar karışmasın diye anahtar birkaç saniye kaydırılır
+const lejAnahtar = (p, i) => { const z = lejZaman(p, i); return i && p.lejyonlar.slice(0, i).some((_, j) => +new Date(lejZaman(p, j)) === +new Date(z)) ? new Date(+new Date(z) + i * 1000).toISOString() : z; };
+const lejZaman = (p, i) => p.lejyonlar[i]?.saat || p.saat, planSonu = p => Math.max(+new Date(p.saat) || 0, ...p.lejyonlar.map(l => +new Date(l.saat) || 0));   // her lejyonun saati ayrı olabilir
+const planSiradaki = p => { const dolu = p.lejyonlar.map((l, i) => [l, lejZaman(p, i)]).filter(([l]) => l.yedek?.length || Object.values(l.binalar || {}).some(x => x.length)).map(x => x[1]).sort((a, b) => new Date(a) - new Date(b)); return dolu.find(z => +new Date(z) > Date.now()) || dolu.at(-1) || p.saat; };
 async function planlariCiz() {
   const secim = ittifak, kutu = $('#plan > div');
   if (!kutu) return;
@@ -113,60 +126,89 @@ async function planlariCiz() {
   const etiket = id => [...$('#ittifak').options].find(o => o.value === id)?.text || id;
   // 12 saatten eski planlar kendiliğinden gizlenir
   l = l.map(x => ({...x.icerik, itt: x.ittifak, anahtar: x.ittifak + '|' + x.icerik.olay}))
-    .filter(p => OLAYLAR[p.olay] && +new Date(p.saat) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
+    .filter(p => OLAYLAR[p.olay] && planSonu(p) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
   const adi = p => `${etiket(p.itt)} · ${OLAYLAR[p.olay].ad}`;
   const ana = $('#anaPlan'), bizim = l.find(x => x.itt === secim) || l[0];
   ana.hidden = !l.length;
-  if (l.length) ana.replaceChildren(el('small', `Yayında olan plan: ${l.length}`), el('b', adi(bizim)), el('span', new Date(bizim.saat).toLocaleString(dil, {dateStyle: 'medium', timeStyle: 'short'}) + ' · Görevini gör →'));
+  if (l.length) ana.replaceChildren(el('small', `Yayında olan plan: ${l.length}`), el('b', adi(bizim)), el('span', new Date(planSiradaki(bizim)).toLocaleString(dil, {dateStyle: 'medium', timeStyle: 'short'}) + ' · Görevini gör →'));
   const rehber = el('div');
   rehber.append(el('h3', 'Bina bilgileri'), ...['dokumhane', 'kanyon'].map(id => { const d = el('details', null, 'kart'); d.append(el('summary', OLAYLAR[id].ad + ': binalar ve bonuslar'), binaRehberi(OLAYLAR[id])); return d; }));
   if (!l.length) {
     const bos = el('div', null, 'bosplan'), res = el('img'), y = el('div'), a = el('a', 'Operasyon odasını aç', 'dugme');
     res.alt = ''; res.src = RESIM + 'events/foundry-battle.png'; a.href = '#oda';
     y.append(el('b', 'Henüz yayınlanmış plan yok'), el('p', 'Hangi ittifak plan yayınlarsa haritası ve görevleri burada görünür.'), a);
-    bos.append(res, y); return kutu.replaceChildren(bos, rehber);
+    bos.append(res, y); const o = planSecili.startsWith('bos|') && OLAYLAR[planSecili.slice(4)]; return kutu.replaceChildren(planOzeti(l, secim), o ? planYok(planSecili.slice(4)) : bos, ...(o ? [] : [rehber]));
   }
+  const bosOlay = planSecili.startsWith('bos|') && OLAYLAR[planSecili.slice(4)] && !l.some(x => x.itt === secim && x.olay === planSecili.slice(4));
+  if (bosOlay) return kutu.replaceChildren(planOzeti(l, secim), planYok(planSecili.slice(4)));
   const p = l.find(x => x.anahtar === planSecili) || bizim;
   planSecili = p.anahtar; if (planLejyon >= p.lejyonlar.length) planLejyon = 0;
   const sekmeler = el('div', null, 'sekmeler'), lejSekme = el('div', null, 'sekmeler'), harita = el('div'), liste = el('div', null, 'gorevler'), benim = el('p', null, 'benim');
   sekmeler.append(...l.map(x => { const b = el('button', adi(x), x.anahtar === planSecili ? 'secili' : ''); b.onclick = () => { planSecili = x.anahtar; planLejyon = 0; planlariCiz(); }; return b; }));
   lejSekme.hidden = p.lejyonlar.length < 2;
+  const zaman = el('article', null, 'kart planzaman'), kat = el('div');
+  const ara = el('input');
   const lejyonCiz = () => {
-    const lj = p.lejyonlar[planLejyon];
+    const lj = p.lejyonlar[planLejyon], lz = lejZaman(p, planLejyon), s = el('div', null, 'sayac'), ms = lj.talimat ?? p.talimat; s.dataset.z = +new Date(lz);
+    zaman.replaceChildren(el('b', adi(p) + (p.lejyonlar.length > 1 ? ` · ${planLejyon + 1}. Lejyon` : '')), el('span', new Date(lz).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'}) + ` (UTC ${new Date(lz).toISOString().slice(11, 16)})`), s, ...(ms ? [el('p', ms)] : []), takvimDugme({ad: OLAYLAR[p.olay].ad + (p.lejyonlar.length > 1 ? ` ${planLejyon + 1}. Lejyon` : ''), utc: lz, aciklama: ms || ''})); say(); kat.replaceChildren(katilimKutu(p, ara, planLejyon));
     lejSekme.replaceChildren(...p.lejyonlar.map((_, i) => { const b = el('button', `${i + 1}. Lejyon`, i === planLejyon ? 'secili' : ''); b.onclick = () => { planLejyon = i; lejyonCiz(); }; return b; }));
     haritaCiz(harita, p.bolgeler.filter(b => !lj.kapali?.includes(b.id)), id => lj.binalar[id] || [], p.arka);
     liste.replaceChildren(...p.bolgeler.filter(b => !b.gorev && lj.binalar[b.id]?.length).map(b => kart(b.ad, lj.binalar[b.id].join('\n'))), ...(lj.yedek.length ? [kart('Yedekler', lj.yedek.join('\n'))] : []));
   };
-  const ara = el('input'); ara.type = 'search'; ara.placeholder = 'Adını yaz, görevini gör'; ara.setAttribute('aria-label', 'Adını yaz'); ara.value = planAra; ara.className = 'adara';
+  ara.type = 'search'; ara.placeholder = 'Adını yaz, görevini gör'; ara.setAttribute('aria-label', 'Adını yaz'); ara.value = planAra; ara.className = 'adara';
   const bul = () => {
     planAra = ara.value;
     const q = ara.value.trim().toLocaleLowerCase('tr'), bulunan = [];
     // ad bütün ittifakların planlarında aranır
     if (q.length > 1) l.forEach(pl => pl.lejyonlar.forEach((lj, i) => {
-      const yaz = (ad, yer, gorev) => { if (ad.toLocaleLowerCase('tr').includes(q)) bulunan.push(`${ad.replace('★', '')}: ${ad.startsWith('★') ? 'RALLİ LİDERİ, ' : ''}${yer} (${adi(pl)}${pl.lejyonlar.length > 1 ? `, ${i + 1}. lejyon` : ''})` + (gorev || []).map((g, n) => `\n   ${n + 1}. aşama: ${g}`).join('')); };
+      const yaz = (ad, yer, gorev) => { if (ad.toLocaleLowerCase('tr').includes(q)) bulunan.push(`${ad.replace('★', '')}: ${ad.startsWith('★') ? 'RALLİ LİDERİ, ' : ''}${yer} (${adi(pl)}${pl.lejyonlar.length > 1 ? `, ${i + 1}. lejyon` : ''}, ${new Date(lejZaman(pl, i)).toLocaleString(dil, {weekday: 'short', hour: '2-digit', minute: '2-digit'})})` + (gorev || []).map((g, n) => `\n   ${n + 1}. aşama: ${g}`).join('')); };
       for (const b of pl.bolgeler) (lj.binalar[b.id] || []).forEach(ad => yaz(ad, b.ad, b.gorev));
       lj.yedek.forEach(ad => yaz(ad, 'Yedek'));
     }));
     benim.hidden = q.length < 2; benim.textContent = bulunan.join('\n') || 'Bu isim planda yok.';
   };
   ara.oninput = bul;
-  const zaman = el('article', null, 'kart planzaman'), s = el('div', null, 'sayac'); s.dataset.z = +new Date(p.saat);
-  zaman.append(el('b', adi(p)), el('span', new Date(p.saat).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'}) + ` (UTC ${p.saat.slice(11, 16)})`), s);
-  if (p.talimat) zaman.append(el('p', p.talimat));
   lejyonCiz(); bul();
-  kutu.replaceChildren(sekmeler, zaman, ara, benim, katilimKutu(p, ara), lejSekme, harita, liste, rehber);
+  if (l.every(x => x.itt === secim)) sekmeler.hidden = true;
+  kutu.replaceChildren(planOzeti(l, secim), sekmeler, lejSekme, zaman, ara, benim, kat, harita, liste, rehber);
   say();
 }
-/* Üyeler oyundaki adıyla "geliyorum / gelemiyorum" bildirir. Tablo kurulmadıysa hiç görünmez. */
-function katilimKutu(p, ara) {
+/* Bütün etkinlikler ve lejyonların saatleri; kadrosu yayınlanmamış olan da görünür */
+function planOzeti(l, secim) {
+  const k = el('div', null, 'planozet'), kisaZ = z => new Date(z).toLocaleString(dil, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  for (const [id, o] of Object.entries(OLAYLAR)) {
+    const p = l.find(x => x.itt === secim && x.olay === id), b = el('button', null, planSecili === (p ? p.anahtar : 'bos|' + id) ? 'secili' : ''), y = el('span');
+    const tk = sonTakvim.filter(x => String(x.ad).startsWith(o.ad)), sat = p ? p.lejyonlar.map((_, i) => [p.lejyonlar.length > 1 ? `${i + 1}. Lejyon` : '', lejZaman(p, i)]) : tk.map(x => [/(\d)\. Lejyon/.exec(x.ad)?.[0] || String(x.ad).slice(o.ad.length).trim(), x.utc]);
+    b.type = 'button'; y.append(el('b', o.ad), ...(sat.length ? sat.map(([a, z]) => el('small', (a ? a + ': ' : '') + kisaZ(z))) : [el('small', 'Saat girilmedi')]), el('em', p ? 'Kadro yayında' : 'Kadro bekleniyor', p ? 'var' : ''));
+    const i = el('img'); i.alt = ''; i.loading = 'lazy'; i.src = RESIM + 'events/' + o.resim + '.png'; b.append(i, y);
+    b.onclick = () => { planSecili = p ? p.anahtar : 'bos|' + id; planLejyon = 0; planlariCiz(); }; k.append(b);
+  }
+  return k;
+}
+function planYok(id) { const o = OLAYLAR[id], d = el('div', null, 'kart'); d.append(el('h3', o.ad), el('p', 'Kadro henüz yayınlanmadı. Yayınlanınca görevin burada görünür. Şimdilik binaları öğrenebilirsin.'), binaRehberi(o)); return d; }
+/* Telefon takvimine ekleme: Google bağlantısı ya da .ics dosyası; tekrar eden etkinlik takvimde de tekrar eder */
+function takvimDugme(x) {
+  const d = el('details', null, 'takvimEk'), z = new Date(x.utc), bit = new Date(+z + 36e5), f = a => a.toISOString().replace(/[-:]|\.\d+/g, ''), kural = +x.tekrar > 0 ? `RRULE:FREQ=DAILY;INTERVAL=${Math.round(x.tekrar)}` : '';
+  const g = el('a', 'Google Takvim'), i = el('a', 'iPhone / diğer takvim'), kac = m => String(m).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  g.href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: x.ad, dates: f(z) + '/' + f(bit), details: x.aciklama || '', ...(kural && {recur: kural})}); g.target = '_blank'; g.rel = 'noopener';
+  i.href = '#'; i.onclick = e => {
+    e.preventDefault();
+    const m = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ASH FamilyUnited//TR', 'BEGIN:VEVENT', `UID:${f(z)}-${encodeURIComponent(x.ad)}@ashfamilyunited`, 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(z), 'DTEND:' + f(bit), 'SUMMARY:' + kac(x.ad), ...(x.aciklama ? ['DESCRIPTION:' + kac(x.aciklama)] : []), ...(kural ? [kural] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + kac(x.ad), 'TRIGGER:-PT15M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([m], {type: 'text/calendar'})); a.download = 'etkinlik.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
+  };
+  d.append(el('summary', '📅 Takvimime ekle'), g, i); return d;
+}
+/* Üyeler oyundaki adıyla "geliyorum / gelemiyorum" bildirir; her lejyon ayrı. Tablo kurulmadıysa hiç görünmez. */
+function katilimKutu(p, ara, lj = 0) {
+  const anahtar = lejAnahtar(p, lj);
   const k = el('div', null, 'katilim'), say = el('p', null, 'ksay'), not = el('p', null, 'knot'), dugmeler = el('div');
-  const yol = SB + '/rest/v1/katilim', sart = `ittifak=eq.${encodeURIComponent(p.itt)}&olay=eq.${p.olay}&saat=eq.${encodeURIComponent(p.saat)}`;
+  const yol = SB + '/rest/v1/katilim', sart = `ittifak=eq.${encodeURIComponent(p.itt)}&olay=eq.${p.olay}&saat=eq.${encodeURIComponent(anahtar)}`;
   k.hidden = true; not.setAttribute('role', 'status');
   const oku = async () => {
     const r = await fetch(`${yol}?select=ad,durum&${sart}&order=id.asc`, {headers: {apikey: SB_KEY}, cache: 'no-store'}).catch(() => null);
     if (!r?.ok) return;
     const l = [...new Map((await r.json()).map(x => [x.ad.toLocaleLowerCase('tr'), x.durum])).values()];
-    say.textContent = `${l.filter(x => x === 'geliyor').length} geliyor · ${l.filter(x => x === 'yok').length} gelemiyor`;
+    say.textContent = (p.lejyonlar.length > 1 ? `${lj + 1}. Lejyon: ` : '') + `${l.filter(x => x === 'geliyor').length} geliyor · ${l.filter(x => x === 'yok').length} gelemiyor`;
     k.hidden = false;
   };
   dugmeler.append(...[['geliyor', 'Geliyorum'], ['yok', 'Gelemiyorum']].map(([durum, yazi]) => {
@@ -174,7 +216,7 @@ function katilimKutu(p, ara) {
     b.onclick = async () => {
       const ad = ara.value.trim();
       if (ad.length < 2 || ad.length > 30) { not.textContent = 'Önce yukarıdaki kutuya oyundaki adını yaz.'; return ara.focus(); }
-      const r = await fetch(yol, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify({ittifak: p.itt, olay: p.olay, saat: p.saat, ad, durum})}).catch(() => null);
+      const r = await fetch(yol, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify({ittifak: p.itt, olay: p.olay, saat: anahtar, ad, durum})}).catch(() => null);
       not.textContent = r?.ok ? `✓ ${ad}: ${yazi}` : 'Gönderilemedi, tekrar dene.';
       if (r?.ok) oku();
     };
@@ -265,13 +307,16 @@ function etkinlikSatiri(x) {
   const s = el('div', null, 'sayac'); s.dataset.z = +z;
   const d = el('button', t('kopyala'), 'ince'); d.onclick = () => kopyala(`${x.ad}: ${x.utc.slice(0, 16).replace('T', ' ')} UTC`);
   if (x.aciklama) orta.append(el('span', x.aciklama, 'talimat'));
-  r.append(tarih, orta, s, d); return r;
+  orta.append(takvimDugme(x)); r.append(tarih, orta, s, d); return r;
 }
 function kodBileti(x) {
   const r = el('article', null, 'bilet'), sol = el('div');
   const kd = el('code', x.kod); kd.translate = false; sol.append(kd, el('span', x.aciklama));
   const d = el('button', t('kopyala')); d.onclick = () => kopyala(x.kod);
-  r.append(sol, d); return r;
+  const kul = hafiza.al('kullandim', []), b = el('button', '', 'ince kulla');   // hangi kodu girdiği yalnız bu cihazda durur
+  const yaz = () => { const v = kul.includes(x.kod); r.classList.toggle('kullanildi', v); b.textContent = v ? '✓ Kullandım' : 'Kullandım'; b.setAttribute('aria-pressed', v); };
+  b.onclick = () => { const s = hafiza.al('kullandim', []), v = s.includes(x.kod); hafiza.yaz('kullandim', v ? s.filter(k => k !== x.kod) : [...s, x.kod].slice(-300)); kul.splice(0, kul.length, ...hafiza.al('kullandim', [])); yaz(); };
+  yaz(); r.append(sol, b, d); return r;
 }
 /* Kodların kullanıldığı resmi sayfa ve başka bir sitedeki güncel liste */
 function kodBaglantilari() {
@@ -307,7 +352,7 @@ function kurallar(l) { const u = el('ul'); u.append(...l.map(m => el('li', m)));
 const ETKINLIK_RESMI = {'Ayı Avı': 'bear-hunt', 'Dökümhane Savaşı': 'foundry-battle', 'Kanyon Çatışması': 'canyon-clash', 'Güneş Kalesi Savaşı': 'sunfire-castle', 'SvS Eyalet Gücü': 'svs-state-of-power', 'Çılgın Joe': 'crazy-joe', 'İttifak Şampiyonası': 'alliance-championship', 'İttifak Seferberliği': 'alliance-mobilization', 'İttifak Kapışması': 'alliance-showdown', 'Buz Alanı Kralı': 'king-of-icefield', 'Şefler Salonu': 'hall-of-chief', 'Silah Arkadaşları': 'brothers-in-arms', 'Kahramanlar Salonu': 'hall-of-heroes', 'Şans Çarkı': 'lucky-wheel', 'Subay Projesi': 'officer-project', 'Yakındaki Canavarlar': 'defeat-nearby-beasts', 'Balık Turnuvası': 'fishing-tournament'};
 function etkinlikResmi(ad) {
   const i = el('img'); i.alt = ''; i.loading = 'lazy';
-  i.src = RESIM + 'events/' + (ETKINLIK_RESMI[ad] || 'tundra-games') + '.png'; i.onerror = () => i.remove(); return i;
+  i.src = RESIM + 'events/' + (ETKINLIK_RESMI[ad] || ETKINLIK_RESMI[Object.keys(ETKINLIK_RESMI).find(k => ad.startsWith(k))] || 'tundra-games') + '.png'; i.onerror = () => i.remove(); return i;
 }
 const saatYaz = z => z.toLocaleTimeString(dil, {hour: '2-digit', minute: '2-digit'});
 function baslik(metin, adres, adresMetni) {
@@ -368,16 +413,41 @@ function anaSayfa(etkinlikler = [], kodlar = []) {
 /* Yönetim panelinde seçilen sıraya göre dizer; listede olmayanlar sona kalır */
 const sirala = (l, sira = []) => [...l].sort((a, b) => ((sira.indexOf(a) + 1) || 99) - ((sira.indexOf(b) + 1) || 99));
 const RENKLER = {turuncu: ['#ff912e', '#ffbd73'], mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mor: ['#b79cff', '#d5c6ff'], kirmizi: ['#ff7a72', '#ffaea8'], altin: ['#e6c15a', '#f2da92']};
+const tema = () => hafiza.al('tema', 'koyu');
+function altMenu() {   // menünün altında: açık/koyu ve uygulama gibi ekleme
+  if (!$('#menu') || $('#menuAlt')) return;
+  const k = el('div'), a = el('button', '', 'ince'), b = el('button', '📲 Uygulama gibi ekle', 'ince'); k.id = 'menuAlt';
+  const yaz = () => a.textContent = tema() === 'acik' ? '🌙 Koyu renk' : '☀️ Açık renk';
+  a.onclick = () => { hafiza.yaz('tema', tema() === 'acik' ? 'koyu' : 'acik'); yaz(); renklendir(document); document.querySelectorAll('iframe').forEach(f => { try { renklendir(f.contentDocument); } catch {} }); gorunum(); };
+  b.onclick = async () => { if (kurIstek) { kurIstek.prompt(); kurIstek = null; return; } uygulamaAnlat(); };
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) b.hidden = true;
+  yaz(); k.append(a, b); $('#menu').append(k);
+}
+let kurIstek = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurIstek = e; });
+function uygulamaAnlat() {
+  const d = el('dialog', null, 'anlat'), ios = /iPhone|iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, ol = el('ol'), k = el('button', 'Tamam');
+  ol.append(...(ios ? ['Siteyi Safari ile aç.', 'Alttaki paylaş düğmesine bas (yukarı ok).', '“Ana Ekrana Ekle”yi seç.'] : ['Siteyi Chrome ile aç.', 'Sağ üstteki üç noktaya bas.', '“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.']).map(x => el('li', x)));
+  k.onclick = () => d.close(); d.onclose = () => d.remove(); d.append(el('h3', 'Uygulama gibi ekle'), ol, k); document.body.append(d); d.showModal();
+}
+/* Kurucunun yazdığı karşılama: girince görünür, süresi dolunca kendiliğinden kaybolur */
+function karsilama() {
+  const k = ayar.karsilama; if (!k?.aktif || !k.metin?.trim() || $('#karsilama')) return;
+  const d = el('div'), p = el('p', k.metin.trim()), x = el('button', '✕', 'ince'), cizgi = el('i'), sn = Math.min(60, Math.max(3, +k.sure || 8)); d.id = 'karsilama'; d.setAttribute('role', 'status'); x.setAttribute('aria-label', 'Kapat');
+  const git = () => { d.classList.add('git'); setTimeout(() => d.remove(), 400); }; x.onclick = git; cizgi.style.animationDuration = sn + 's'; d.append(p, x, cizgi); document.body.append(d);
+  let son = Date.now(), gecen = 0; const s = setInterval(() => { const n = Date.now(); if (!document.hidden) gecen += n - son; son = n; if (!d.isConnected || gecen >= sn * 1000) { clearInterval(s); if (d.isConnected) git(); } }, 200);
+}
 function renklendir(belge) {
   const r = RENKLER[ayar.duzen?.renk] || RENKLER.turuncu;
-  belge?.documentElement?.style.setProperty('--ates', r[0]); belge?.documentElement?.style.setProperty('--acik', r[1]);
+  const acik = tema() === 'acik', s = belge?.documentElement; if (!s) return;
+  acik ? s.dataset.tema = 'acik' : delete s.dataset.tema;
+  s.style.setProperty('--ates', r[0]); s.style.setProperty('--acik', acik ? `color-mix(in srgb, ${r[0]} 62%, #000)` : r[1]);
 }
 const cerceveRenk = e => { if (e.target.tagName === 'IFRAME') try { renklendir(e.target.contentDocument); } catch {} };
 /* Yönetimde seçilen renk, ana sayfa bölüm sırası ve büyük kutular */
 function gorunum() {
   const d = ayar.duzen || {};
   renklendir(document); hafiza.yaz('renk', d.renk || 'turuncu');
-  addEventListener('load', cerceveRenk, true);
+  document.addEventListener('load', cerceveRenk, true);
   const bolum = {ust: ['.vitrin', '#anaYaklasan'], plan: ['#anaPlan'], araclar: ['#anaAraclar'], ittifak: ['#anaIttifak'], hafta: ['#anaHafta', '#anaKod']};
   const sira = sirala(Object.keys(bolum), d.bolum);
   sira.forEach((id, i) => bolum[id].forEach(q => { const e = $('.anagrid > ' + q); if (!e) return; e.style.order = i; e.classList.toggle('gizliBolum', id !== 'ust' && !!d.bolumGizli?.includes(id)); }));
@@ -467,7 +537,7 @@ const ARAC = {
   'asker.html': ['Asker eğitimi', 'Şehir ve asker', 'asker', 'Kaynak, süre ve yükseltme'],
   'binalar.html': ['Bina yükseltme', 'Şehir ve asker', 'bina', 'Seviye aralığı için maliyet'],
   'etkinlik-puanı.html': ['Etkinlik puanı', 'Etkinlik', 'kupa', 'SvS, KOI ve diğerleri'],
-  'kahramanlar.html': ['Kahramanlar', 'Kahraman', 'kisi', 'Nesil ve sınıfa göre tablo']};
+  'kahramanlar.html': ['Kahramanlar', 'Kahraman', 'kisi', 'Yetenek, karşılaştırma, yıldız hesabı']};
 const RESIM = 'https://raw.githubusercontent.com/chiefpansancolt/whiteout-survival-data/main/images/';
 const KART_RESMI = {'sef-ekipmani.html': 'chief-gear/Coat-Legendary.png', 'sef-tilsimi.html': 'chief-charm/Infantry-12.png', 'asker.html': 'troops/infantry/infantry-t10.png',
   'binalar.html': 'buildings/Furnace.png', 'etkinlik-puanı.html': 'events/svs-state-of-power.png', 'kahramanlar.html': 'heroes/Smith/Smith.png'};
@@ -569,6 +639,7 @@ async function basla() {
   let ilk = hafiza.al('dil', tarayici);
   if (!diller.some(d => d.kod === ilk)) ilk = diller.some(d => d.kod === 'en') ? 'en' : 'tr';
   ittifak = hafiza.al('ittifak', liste[0].id);
+  ziyaretSay(ittifak);
   if (!liste.some(i => i.id === ittifak)) ittifak = liste[0].id;
   $('#dil').value = ilk; $('#ittifak').value = ittifak;
   await dilAyarla(ilk);
@@ -577,7 +648,7 @@ async function basla() {
     const img = el('img'); img.alt = ''; img.src = ayar.logo; img.style.cssText = 'width:44px;height:44px';
     $('header').prepend(img);
   }
-  menuDuzeni(); gorunum();
+  menuDuzeni(); gorunum(); altMenu(); karsilama();
   if (ayar.state) $('#state').textContent = 'State ' + ayar.state;
   if (ayar.discord?.startsWith('https://')) { $('#discord').href = ayar.discord; $('#discord').hidden = false; }
   if (ayar.duyuru?.aktif) { $('#duyuru').textContent = ayar.duyuru.metin; $('#duyuru').hidden = false; }
@@ -618,11 +689,6 @@ function aramaKur() {
 if ($('#ana')) { addEventListener('hashchange', sayfaGoster); sayfaGoster(); aramaKur(); }
 if ($('#menu')) basla();
 
-/* Ana ekrana ekleme (PWA) ve çevrimdışı destek */
-document.head.append(Object.assign(document.createElement('link'), {rel: 'manifest', href: yol('manifest.json')}));
-document.head.append(Object.assign(document.createElement('link'), {rel: 'apple-touch-icon', href: yol('icon.png')}));
-if ('serviceWorker' in navigator) navigator.serviceWorker.register(yol('sw.js')).catch(console.warn);
-
 /* Yönetim panelini ana sayfanın içinde açar */
 const yonetimLink = $('#menu a[href="yonetim.html"]');
 if (yonetimLink) {
@@ -642,3 +708,8 @@ if (yonetimLink) {
     pencere.showModal();
   });
 }
+
+/* Ana ekrana ekleme (PWA) ve çevrimdışı destek */
+document.head.append(Object.assign(document.createElement('link'), {rel: 'manifest', href: yol('manifest.json')}));
+document.head.append(Object.assign(document.createElement('link'), {rel: 'apple-touch-icon', href: yol('icon.png')}));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register(yol('sw.js')).catch(console.warn);

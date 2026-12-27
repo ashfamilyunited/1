@@ -49,7 +49,8 @@ function resimSec(coklu = true) { const i = y('input'); i.type = 'file'; i.accep
 /* ---------- 1. plan kontrolü (yapay zekasız, anında) ---------- */
 function planSorunlari() {
   const p = plan(), s = [], cok = p.lejyonlar.length > 1, z = +new Date(p.saat);
-  if (!p.saat) s.push('Etkinlik saati seçilmemiş.'); else if (z < Date.now()) s.push('Etkinlik saati geçmişte kalmış.');
+  if (!cok) { if (!p.saat) s.push('Etkinlik saati seçilmemiş.'); else if (z < Date.now()) s.push('Etkinlik saati geçmişte kalmış.'); }
+  else p.lejyonlar.forEach((l, i) => { if (!lejDolu(l)) return; if (!l.saat) s.push(`${i + 1}. lejyon: saat seçilmemiş.`); else if (+new Date(l.saat) < Date.now()) s.push(`${i + 1}. lejyon: saat geçmişte kalmış.`); });
   const yerler = new Map(), ozler = new Map(), yokDiyen = new Set(yanitlar.filter(x => x.durum === 'yok').map(x => sade(x.ad)));
   p.lejyonlar.forEach((l, i) => {
     const on = cok ? `${i + 1}. lejyon: ` : '', yerli = Object.keys(l.atama).filter(bul), ydk = l.yedek.filter(bul);
@@ -141,8 +142,8 @@ function mesajYaz() {
   const tur = sec('Nasıl olsun?', ['Kısa ve net', 'Heveslendirici', 'Ayrıntılı, herkesin yeri yazılı', 'Sadece hatırlatma']), dil = sec('Dil', DILLER), ek = y('input'); ek.maxLength = 300; ek.placeholder = 'Eklemek istediğin (isteğe bağlı)'; ek.setAttribute('aria-label', 'Eklemek istediğin'); dil.s.translate = false;
   const cik = y('textarea'); cik.rows = 9; cik.translate = false; cik.setAttribute('aria-label', 'Hazırlanan mesaj'); const say = y('p', '', 'ipucu'), alt = div('', cik, say, kopyala(() => cik.value)); alt.hidden = true; const sayaci = () => say.textContent = `${cik.value.length} harf`; cik.oninput = sayaci;
   ac('Mesaj hazırla', div('yIki', tur, dil), ek, isle('Yaz', 'Yazıyor...', async guncel => {
-    const z = plan().saat, v = await sor(`Whiteout Survival ittifakı için oyun içi sohbete yapıştırılacak bir mesaj yazıyorsun. YALNIZ {"mesaj":"..."} döndür. Düz yazı kullan, markdown yok. Oyuncu ve bina adlarını, saatleri değiştirme. Mesaj mümkünse 450 harfi geçmesin; ayrıntılı istenirse geçebilir. ${VERI}`,
-      JSON.stringify({tur: tur.s.value, dil: dil.s.value, ekIstek: ek.value.trim(), etkinlik: OLAYLAR[olayId].ad, saatUTC: z ? new Date(z).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'belli değil', talimat: plan().talimat, plan: m}));
+    const z = lejSaat(), v = await sor(`Whiteout Survival ittifakı için oyun içi sohbete yapıştırılacak bir mesaj yazıyorsun. YALNIZ {"mesaj":"..."} döndür. Düz yazı kullan, markdown yok. Oyuncu ve bina adlarını, saatleri değiştirme. Mesaj mümkünse 450 harfi geçmesin; ayrıntılı istenirse geçebilir. ${VERI}`,
+      JSON.stringify({tur: tur.s.value, dil: dil.s.value, ekIstek: ek.value.trim(), etkinlik: OLAYLAR[olayId].ad, saatUTC: z ? new Date(z).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'belli değil', talimat: lejMesaj(), plan: m}));
     if (!guncel()) return; if (typeof v?.mesaj !== 'string' || !v.mesaj.trim()) throw Error('Mesaj gelmedi, tekrar deneyin.');
     cik.value = v.mesaj.trim(); alt.hidden = false; sayaci();
   }), alt);

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Yönetim</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=40">
 <style>
 main{max-width:640px;margin:0 auto;padding:14px 14px 110px}
 input,select,textarea{min-height:46px;width:100%;box-sizing:border-box;background:var(--zemin);color:var(--yazi);border:1px solid var(--cizgi);border-radius:10px;padding:9px 11px;font:inherit}
@@ -37,6 +37,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 </head>
 <body>
 <main>
+<section id="b-ziyaret" hidden><div id="ziyaretListe"></div></section>
 <div class="ust"><button id="geri" hidden>← Geri</button><h2 id="baslik">Yönetim</h2><button id="cikis" hidden>Çıkış</button></div>
 <p class="ipucu" id="kim"></p>
 <p id="don"><a href="./" style="color:var(--buz)">Siteye dön</a></p>
@@ -73,6 +74,10 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
  <div class="kart"><h3>Duyuru</h3>
   <label class="onay"><input type="checkbox" id="duyuruAktif">Sitenin en üstünde göster</label>
   <label>Duyuru yazısı<textarea id="duyuruMetin" maxlength="300"></textarea></label></div>
+ <div class="kart"><h3>Girişte görünüp kaybolan mesaj</h3>
+  <label class="onay"><input type="checkbox" id="karsiAktif">Siteye girene göster</label>
+  <label>Mesaj<textarea id="karsiMetin" maxlength="200"></textarea></label>
+  <label>Kaç saniye dursun?<input id="karsiSure" type="number" min="3" max="60" inputmode="numeric"></label></div>
  <div class="kart"><h3>Site bilgisi</h3>
   <label>İttifak adı<input id="siteAd"></label>
   <label>Eyalet numarası<input id="siteState" inputmode="numeric"></label>
@@ -103,7 +108,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <p id="durum" role="status"></p>
 </main>
 <datalist id="olaylar"></datalist>
-<script src="harita.js"></script>
+<script src="harita.js?v=40"></script>
 <script>
 document.getElementById('olaylar').append(...KATALOG.map(x => new Option(x[0])));
 if (self !== top) document.getElementById('don').hidden = true;
@@ -166,12 +171,13 @@ async function geriAl() {
 const BOLUMLER = [   // kimlik, simge, ad, açıklama, yalnızca kurucu
   ['sayfalar', '➕', 'Sayfalar', 'Yeni sayfa ekle, resim, video', true],
   ['gorunum', '🎨', 'Görünüm', 'Renk, sıra, menü, logo', true],
-  ['duyuru', '📣', 'Duyuru ve bilgi', 'Üst duyuru, ittifak adı', true],
+  ['duyuru', '📣', 'Duyuru ve bilgi', 'Üst duyuru, giriş mesajı, ittifak adı', true],
   ['etkinlikler', '📅', 'Etkinlik tarihleri', 'Takvimdeki saatler'],
   ['kodlar', '🎁', 'Hediye kodları', 'Kod ekle, sil'],
   ['rehberler', '📖', 'Rehberler', 'Nasıl oynanır yazıları', true],
-  ['eyalet-nap', '🛡', 'Eyalet NAP', 'Kale sahipleri, rotasyon'],
+  ['eyalet-nap', '🛡', 'Tesisler ve kale', 'Kale sahipleri, rotasyon'],
   ['ittifaklar', '🤝', 'İttifaklar', 'Ekle, sil, R4/R5 şifreleri', true],
+  ['ziyaret', '👥', 'Ziyaretçiler', 'Siteye kaç kişi girdi', true],
   ['yardim', '🧰', 'Yedek ve yardım', 'Yedek, sistem kontrolü']];
 const VERI = {
   etkinlikler: 'Satıra dokunup açın. Tekrar eden etkinlikler kendiliğinden ileri alınır.',
@@ -207,6 +213,7 @@ async function ac(id) {
   document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== sec);
   $('cubuk').hidden = !kaynak(); $('kaydet').disabled = true;
   scrollTo(0, 0);
+  if (id === 'ziyaret') return ziyaretCiz();
   if (!kaynak()) return;
   const bu = bolum;
   try {
@@ -219,6 +226,23 @@ async function ac(id) {
 $('geri').onclick = () => { if (!kirli || confirm('Kaydetmeden çıkılsın mı? Yaptığınız değişiklik kaybolur.')) evGoster(); };
 for (const olay of ['input', 'change']) document.querySelector('main').addEventListener(olay, e => { if (!['itt', 'logodosya'].includes(e.target.id) && !e.target.closest('#giris, .sifreKart') && e.target.type !== 'file') kirli = true; });
 addEventListener('beforeunload', e => { if (kirli) e.preventDefault(); });
+
+async function ziyaretCiz() {
+  const kutu = $('ziyaretListe'); kutu.textContent = 'Yükleniyor...';
+  try {
+    const r = await rest('/rest/v1/ziyaretler?select=gun,ittifak,cihaz'), l = r.ok ? await r.json() : null;
+    if (!Array.isArray(l)) throw Error();
+    const gunOnce = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const hafta = l.filter(x => x.gun >= gunOnce(6)), say = (dizi, k) => Object.entries(dizi.reduce((a, x) => (a[x[k]] = (a[x[k]] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
+    const kart = (baslik, satirlar) => { const d = yap('div', null, 'kart'); d.append(yap('h3', baslik), ...satirlar.map(([a, b]) => yap('p', `${a}: ${b}`))); return d; };
+    kutu.replaceChildren(
+      kart('Özet', [['Bugün', l.filter(x => x.gun === gunOnce(0)).length], ['Son 7 gün', hafta.length], ['Toplam', l.length]]),
+      kart('Son 7 gün, gün gün', [0, 1, 2, 3, 4, 5, 6].map(n => [new Date(gunOnce(n)).toLocaleDateString('tr-TR', {weekday: 'long', day: 'numeric', month: 'long'}), l.filter(x => x.gun === gunOnce(n)).length])),
+      kart('İttifaka göre (7 gün)', say(hafta, 'ittifak').map(([a, b]) => [a === 'TUR' ? 'ASH' : a, b])),
+      kart('Cihaza göre (7 gün)', say(hafta, 'cihaz')),
+      yap('p', 'Her cihaz günde bir kez sayılır. İsim tutulmaz.'));
+  } catch { kutu.textContent = 'Ziyaret sayıları okunamadı.'; }
+}
 
 /* ---------- listeli bölümler ---------- */
 const satirAdi = (v, i) => (typeof v === 'object' && (v.ad || v.baslik || v.kod || v.etiket)) || (i + 1) + '. satır';
@@ -237,7 +261,7 @@ function alan(nesne, k, etiket) {
       ekle.onclick = () => { v.push(yeniSatir = structuredClone(BOS[k] ?? '')); kirli = true; ciz(); };
       d.append(ekle);
     } else for (const a in v)
-      if (!['github','diller','duzen'].includes(a) && !(a === 'son_tarih' && 'utc' in v)) d.append(alan(v, a, AD[a] || a));
+      if (!['github','diller','duzen','karsilama','tesis2','tesisler'].includes(a) && !(a === 'son_tarih' && 'utc' in v)) d.append(alan(v, a, AD[a] || a));
     return d;
   }
   if (k === 'sahip' || nesne === veri?.sira) {          // ittifak açılır listeden seçilir
@@ -251,7 +275,7 @@ function alan(nesne, k, etiket) {
   if (k === 'ad' && 'utc' in nesne) {
     i.setAttribute('list', 'olaylar');
     // listeden etkinlik seçilince tekrar süresi kendiliğinden dolar
-    i.addEventListener('change', () => { const h = KATALOG.find(x => x[0] === i.value); if (h) { nesne.ad = i.value; nesne.tekrar = h[4] || ''; yeniSatir = nesne; ciz(); } });
+    i.addEventListener('change', () => { const h = KATALOG.find(x => i.value.startsWith(x[0])); if (h) { nesne.ad = i.value; nesne.tekrar ||= h[4] || ''; yeniSatir = nesne; ciz(); } });
   }
   if (k === 'tekrar') { i.type = 'number'; i.min = 0; }
   if (i.tagName === 'TEXTAREA') { i.rows = 8; i.style.cssText = 'width:100%;font:inherit;padding:8px;background:var(--zemin);color:var(--yazi);border:1px solid var(--cizgi);border-radius:6px'; }
@@ -279,8 +303,8 @@ function ciz() {
     k.append(yap('h3', 'Hızlı ekle'), a, b, l); $('form').prepend(k);
   }
   if (!veri.tesisler) return;
-  const d = yap('button', '🔄 Adil rotasyon uygula'); d.style.width = '100%';
-  d.onclick = () => { dondur(veri.tesisler); dondur(veri.kale); kirli = true; ciz(); mesaj('Rotasyon uygulandı. Kontrol edip Kaydet deyin.'); };
+  const d = yap('button', '🔄 Kale ve taretlerde sırayı kaydır'); d.style.width = '100%';
+  d.onclick = () => { dondur(veri.kale); kirli = true; ciz(); mesaj('Rotasyon uygulandı. Kontrol edip Kaydet deyin.'); };
   $('form').prepend(d);
 }
 // Sıra listesi doluysa her sahip listedeki bir sonraki ittifaka geçer; boşsa sahipler bir sıra kayar
@@ -374,10 +398,10 @@ $('itt').onchange = async () => {
 
 /* ---------- görünüm ve duyuru ---------- */
 const DUZEN = {
-  menu: {ana: 'Ana sayfa', plan: 'Etkinlik planı', rehber: 'Etkinlik rehberleri', etkinlik: 'Etkinlikler', nap: 'Eyalet NAP', kod: 'Hediye kodları', kurallar: 'Kurallar', araclar: 'Araçlar'},
+  menu: {ana: 'Ana sayfa', plan: 'Etkinlik planı', rehber: 'Etkinlik rehberleri', etkinlik: 'Etkinlikler', nap: 'Tesisler ve kale', kod: 'Hediye kodları', kurallar: 'Kurallar', araclar: 'Araçlar'},
   panel: {etkinlik: 'Yaklaşanlar', kod: 'Hediye kodları'},
   bolum: {ust: 'Sıradaki etkinlik ve Yaklaşanlar', plan: 'Yayında olan plan', araclar: 'Hesaplayıcılar', ittifak: 'Büyük kutular', hafta: 'Bu hafta ve Hediye kodları'},
-  dort: {nap: 'Eyalet NAP', plan: 'Etkinlik planı', oda: 'Operasyon odası', kurallar: 'Kurallar'}
+  dort: {nap: 'Tesisler ve kale', plan: 'Etkinlik planı', oda: 'Operasyon odası', kurallar: 'Kurallar'}
 };
 const RENK_ADI = {turuncu: 'Turuncu', mavi: 'Mavi', yesil: 'Yeşil', mor: 'Mor', kirmizi: 'Kırmızı', altin: 'Altın'};
 // Menü ve pencere gizlemeyi ayrı tutar: aynı adlılar (etkinlik, kod) karışmasın
@@ -417,6 +441,7 @@ function duzenYukle() {
 }
 function duyuruCiz() {
   $('duyuruAktif').checked = !!veri.duyuru?.aktif; $('duyuruMetin').value = veri.duyuru?.metin || '';
+  $('karsiAktif').checked = !!veri.karsilama?.aktif; $('karsiMetin').value = veri.karsilama?.metin || ''; $('karsiSure').value = veri.karsilama?.sure || 8;
   $('siteAd').value = veri.ad || ''; $('siteState').value = veri.state || ''; $('siteDiscord').value = veri.discord || '';
 }
 $('varsayilan').onclick = async () => {
@@ -515,7 +540,7 @@ async function kaydet() {
     if (bolum === 'duyuru') {
       const d = $('siteDiscord').value.trim();
       if (d && !d.startsWith('https://')) throw Error('Discord bağlantısı https:// ile başlamalı.');
-      icerik = await ayarlariOku(); Object.assign(icerik, {ad: $('siteAd').value.trim(), state: $('siteState').value.trim(), discord: d, duyuru: {aktif: $('duyuruAktif').checked, metin: $('duyuruMetin').value.trim()}});
+      icerik = await ayarlariOku(); Object.assign(icerik, {ad: $('siteAd').value.trim(), state: $('siteState').value.trim(), discord: d, duyuru: {aktif: $('duyuruAktif').checked, metin: $('duyuruMetin').value.trim()}, karsilama: {aktif: $('karsiAktif').checked, metin: $('karsiMetin').value.trim(), sure: Math.min(60, Math.max(3, Math.round(+$('karsiSure').value) || 8))}});
     }
     await yazGuvenli(k, icerik);
     kirli = false; mesaj('✓ Kaydedildi. Sitede görünüyor.');
@@ -582,7 +607,7 @@ ittifakListesi().then(l => secenekler('girisItt', l));
 $('cikis').onclick = () => location.reload();
 try { localStorage.removeItem('portal_anahtar'); } catch {}
 </script>
-<script src="yz.js?v=31"></script>
-<script src="yonetim-yz.js?v=31"></script>
+<script src="yz.js?v=40"></script>
+<script src="yonetim-yz.js?v=40"></script>
 </body>
 </html>
