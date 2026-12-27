@@ -297,7 +297,7 @@ function menuUygula() {
   const m = guncel()?.menu; if (!m && !menuIlk) return;
   menuIlk ||= [...menu.children].map(menuNo).filter(menuKimlik);
   if (!m && menu.querySelector('[data-tm]')) asilMenu();   // Yönetim > Görünüm'deki gizlemeler geri gelsin
-  const oge = m?.oge || {}, sira = m ? [...m.sira] : [...menuIlk], koy = e => { const alt = e.nextElementSibling?.classList.contains('altmenu') ? e.nextElementSibling : null; menu.insertBefore(e, son); if (alt) menu.insertBefore(alt, son); }, son = mkaplama?.parentNode === menu ? mkaplama : null;   // tutamak katmanı yerinden oynarsa sürükleme kopar
+  const oge = m?.oge || {}, sira = m ? [...m.sira] : [...menuIlk], koy = e => { const alt = e.nextElementSibling?.classList.contains('altmenu') ? e.nextElementSibling : null; menu.insertBefore(e, son); if (alt) menu.insertBefore(alt, son); }, son = menu.querySelector(':scope>b.bgrup') || (mkaplama?.parentNode === menu ? mkaplama : null);   // hesaplayıcı ve rehber grupları sonda kalsın   // tutamak katmanı yerinden oynarsa sürükleme kopar
   menu.querySelectorAll('[data-m]').forEach(e => { if (!oge[e.dataset.m]) e.remove(); });
   for (const [id, k] of Object.entries(oge)) if (id.startsWith('m-')) {
     let e = menuEl(id); if (e && (e.tagName === 'B') !== !!k.baslik) { e.remove(); e = null; }

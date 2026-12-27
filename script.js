@@ -461,13 +461,19 @@ function menuDuzeni() {
   const d = ayar.duzen;
   if (!d || !$('.kisayollar')) return;
   const menu = $('#menu'), son = null;
-  menu.querySelectorAll('b').forEach(b => b.hidden = !!d.menu);
-  for (const [kap, secici, once] of [[menu, ':scope > a[href^="#"]', son], [$('.kisayollar'), 'a', null]]) {
+  // Başlıklar açılır kapanır olduğu için hep görünür; kayıtlı sıra yalnız aynı başlık altındakilere uygulanır
+  for (const [kap, secici] of [[menu, ':scope > a[href^="#"]:not(.byazi)'], [$('.kisayollar'), 'a']]) {
     const l = [...kap.querySelectorAll(secici)], ids = l.map(a => a.getAttribute('href').slice(1));
     l.forEach(a => a.hidden = (d.menuGizli || []).includes(a.getAttribute('href').slice(1)));
+    if (!d.menu) continue;
     // yeni bölüm, eski kayıtlı menü sırasında yoksa ana sayfanın altına gelsin
-    const sira = d.menu && !d.menu.includes('plan') ? d.menu.flatMap(x => x === 'ana' ? ['ana', 'plan'] : [x]) : d.menu;
-    if (d.menu) sirala(ids, sira).forEach(id => kap.insertBefore(l[ids.indexOf(id)], once));
+    const sira = !d.menu.includes('plan') ? d.menu.flatMap(x => x === 'ana' ? ['ana', 'plan'] : [x]) : d.menu;
+    const gruplar = []; let grup = [];
+    for (const e of kap.children) if (e.tagName === 'B') { gruplar.push(grup); grup = []; } else if (l.includes(e)) grup.push(e);
+    for (const g of [...gruplar, grup]) if (g.length > 1) {
+      const yer = document.createComment(''), gid = g.map(a => a.getAttribute('href').slice(1));
+      g.at(-1).after(yer); sirala(gid, sira).forEach(id => yer.before(g[gid.indexOf(id)])); yer.remove();
+    }
   }
 }
 /* Yönetimden eklenen sayfalar: menüye ve ana sayfaya kendiliğinden gelir */
