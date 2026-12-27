@@ -1,5 +1,5 @@
 /* Önce ağ, internet yoksa önbellek. Büyük güncellemede sürümü artırın. */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v3';
 const AD = 'eyalet-' + CACHE_VERSION;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(

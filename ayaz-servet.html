@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ayaz Servet</title><link rel="stylesheet" href="style.css?v=44"><script src="sayi.js?v=44"></script><script src="utc.js?v=44"></script><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
+<style></style><body class="hesap"><div class="iki"><div>
+<div class="kart"><h3>Kaç Gizem Taşın var?</h3><label>Biriktirdiğin Gizem Taşı<input id="n" type="number" min="0" inputmode="numeric" placeholder="örn. 3800"></label><p class="soluk">Oyundaki İngilizce adı Gem of Enigma. Çantada kalır, bir sonraki etkinliğe taşınır.</p></div>
+<div class="kart"><h3>Nasıl açılır?</h3><ul><li>Yürüyüş görünümü için yalnız altın ve kırmızı sandıkları aç, diğerlerini yenile.</li><li>Ocak görünümü için de altın ve kırmızıyı aç. Gümüşü ancak 3 ya da daha az sandık kaldığında aç.</li><li>İlk 3 yenileme bedava, sonrakiler 90 taş.</li><li>5, 10, 20, 30 ve 50 sandıkta ek ödül gelir.</li></ul></div></div>
+<aside class="sonuc"><div class="kart"><h3>Görünümü alma şansın</h3><div id="s"></div><p class="soluk">Tahmindir. Oranlar oyuncuların denemelerinden gelir, oyunun açıkladığı sayılar değildir. Tablodaki iki değerin arası düz çizgiyle hesaplanır.</p></div><div class="kart"><h3>Taşa göre şans</h3><table id="t"></table></div></aside></div>
+<script>
+const G=CV('ayaz-servet',[['Kar motosikleti (yürüyüş)',[[2800,73.28],[3800,97.59],[4800,99.77],[5800,99.98],[6800,99.99]]],['Vahşi mamut (yürüyüş)',[[2800,17.25],[3800,58.54],[4800,84.06],[5800,95.65],[6800,99.15],[7800,99.9],[8800,99.99]]],['Ocak görünümü',[[15000,24.9],[16000,39.82],[17000,55.67],[18000,70.83],[19000,83.15],[20000,90.98],[22000,98.4],[24000,98.82],[26000,100]]]]);
+const sakla=hafizaAc('ayaz-servet'),yz=n=>'%'+String(Math.round(n*10)/10).replace('.',',');
+function ciz(){kayit.n=$('n').value;sakla();const n=+$('n').value||0;$('s').replaceChildren(...G.map(([ad,l])=>{const k=el('div');let m;if(!n)m='Taş sayını yaz.';else if(n<l[0][0])m=`Bilinen en düşük değer ${sayi(l[0][0])} taş. Biraz daha biriktir.`;else{const i=l.findIndex(x=>x[0]>n);if(i<0)m=yz(l[l.length-1][1]);else{const [a,b]=[l[i-1],l[i]];m='Yaklaşık '+yz(a[1]+(b[1]-a[1])*(n-a[0])/(b[0]-a[0]))}}k.append(el('b',ad),el('p',m));return k}))}
+for(const [ad,l] of G){const r=$('t').insertRow(),h=el('th',ad);h.colSpan=2;r.append(h);for(const [a,b] of l){const s=$('t').insertRow();s.insertCell().textContent=sayi(a)+' taş';s.insertCell().textContent='%'+String(b).replace('.',',')}}
+$('n').value=kayit.n||'';$('n').oninput=ciz;ciz();
+new ResizeObserver(()=>parent.postMessage({tur:'boy',boy:document.body.offsetHeight+20},location.origin)).observe(document.body);</script></body></html>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kaynak paketleri</title><link rel="stylesheet" href="style.css?v=41"><script src="hesap.js?v=41"></script>
+<title>Kaynak paketleri</title><link rel="stylesheet" href="style.css?v=44"><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
 <body class="hesap"><div class="iki"><div><div class="kart"><h3>Elindeki paket sayısı</h3><label>Kaynak<select id="k"><option value="Et">Et</option><option value="Odun">Odun</option><option value="Kömür">Kömür</option><option value="Demir">Demir</option></select></label><div id="g"></div><label>Gereken miktar<input id="z" type="number" min="0" inputmode="decimal" value=""></label></div></div><aside class="sonuc"><div class="kart"><h3>Sonuç</h3><div class="ozetler"><div><span>Toplam</span><b id="t">0</b></div><div><span>Eksik</span><b id="e">0</b></div></div></div></aside></div>
 <script>const sakla=hafizaAc('kaynak-paketi'),B=[1000,10000,100000,1000000];
 for(const b of B){const l=el('label',sayi(b)+' paketinden (adet)'),i=el('input');i.type='number';i.min=0;i.id='p'+b;i.inputMode='numeric';i.oninput=()=>{kayit[$('k').value+b]=i.value;sakla();ciz()};l.append(i);$('g').append(l)}

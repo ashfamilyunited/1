@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yürüyüş oranı</title><link rel="stylesheet" href="style.css?v=41"><script src="hesap.js?v=41"></script>
+<title>Yürüyüş oranı</title><link rel="stylesheet" href="style.css?v=44"><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
 <body class="hesap"><div class="iki"><div><div class="kart"><h3>Yürüyüş</h3><label>Bir yürüyüşün kapasitesi<input id="kap" type="number" min="0" inputmode="numeric" placeholder="örn. 100000"></label><label>Yürüyüş sayısı<input id="say" type="number" min="1" value="1" inputmode="numeric"></label><div class="ikili"><label>Piyade %<input id="p" type="number" min="0" value="10"></label><label>Mızraklı %<input id="m" type="number" min="0" value="30"></label></div><label>Nişancı %<input id="n" type="number" min="0" value="60"></label><p><small>10 / 30 / 60 ayı avında katılımcılar için önerilen orandır (1-2. nesil).</small></p></div></div><aside class="sonuc"><div class="kart"><h3>Sonuç</h3><p id="u"></p><table id="ihtiyac"></table></div></aside></div>
 <script>function ciz(){const k=+$('kap').value||0,s=+$('say').value||1,o=['p','m','n'].map(i=>+$(i).value||0),top=o[0]+o[1]+o[2];
 $('u').textContent=top===100?'':'Oranların toplamı 100 olmalı (şu an '+top+').';const t=$('ihtiyac');t.replaceChildren();const b=t.insertRow();['Asker','Her yürüyüş','Toplam'].forEach(x=>b.append(el('th',x)));if(top!==100)return;

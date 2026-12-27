@@ -105,7 +105,14 @@ const KATALOG = [
   ['Şans Çarkı', 'Kişisel', '2 haftada bir, salıdan perşembeye', '3 gün', 14],
   ['Subay Projesi', 'Kişisel', '2 haftada bir', '2 gün', 14],
   ['Yakındaki Canavarlar', 'Kişisel', '2 haftada bir', '2 gün', 14],
-  ['Balık Turnuvası', 'Kişisel', 'Ayda bir', '3 gün', 0]];
+  ['Balık Turnuvası', 'Kişisel', 'Ayda bir', '3 gün', 0],
+  ['Kale ve Hisar Savaşı', 'İttifak', 'Her hafta cuma', '2 saat', 7],
+  ['Buz Ateşi Madeni', 'Kişisel', 'Etkinlik açıkken günde 7 seans', '30 dakika', 0],
+  ['Tundra Silah Ligi', 'İttifak', 'Sezon açılınca oyun duyurur', '18 gün', 0],
+  ['Tundra Ticaret Yolu', 'Kişisel', '4 haftada bir', '6 gün', 28],
+  ['Paralı Asker İtibarı', 'İttifak', '4 haftada bir', '3 gün', 28],
+  ['Buz Ejderi Zorbası', 'İttifak', 'Oyun duyurur', '6 saat savaş', 0],
+  ['Eyalet Transferi', 'Kişisel', 'Çoğunlukla 4-6 haftada bir', '7 gün', 0]];
 
 /* Etkinlik kartlarının içi: [resim, ne yapılır, ipucu] */
 const KATALOG_BILGI = {
@@ -125,4 +132,66 @@ const KATALOG_BILGI = {
   'Şans Çarkı': ['lucky-wheel', 'Çark çevirip güncel nesil kahraman parçası kazanılır.', 'Belli çevirme sayılarında ek parça verilir.'],
   'Subay Projesi': ['officer-project', 'Asker veya kahraman faaliyetleriyle puan toplanan sıralama etkinliği.', 'Hedef puanlara ulaşınca ödülleri al.'],
   'Yakındaki Canavarlar': ['defeat-nearby-beasts', 'Haritada canavar veya Kutup Dehşeti avlayarak puan kazanılır.', 'Avlarken Gina kahramanını kullan, dayanıklılık azalır.'],
-  'Balık Turnuvası': ['fishing-tournament', 'Mevsim sularında balık, dalgıç ve sandık avlanır.', 'Önce misina ve oltayı yükselt.']};
+  'Balık Turnuvası': ['fishing-tournament', 'Mevsim sularında balık, dalgıç ve sandık avlanır.', 'Önce misina ve oltayı yükselt.'],
+  'Kale ve Hisar Savaşı': ['sunfire-castle', 'İttifaklar eyaletteki 16 bina için savaşır. 30 dakika kesintisiz tutan alır.', 'Başvuruyu R4/R5 yapar; saati kaçırma.'],
+  'Buz Ateşi Madeni': ['frostfire-mine', 'Maden damarlarını tutup cevher toplarsın, askerlerin ölmez.', 'Seanslar 02, 05, 11, 14, 16, 18 ve 21 UTC.'],
+  'Tundra Silah Ligi': ['tundra-arms-league', 'Dökümhanenin turnuva hâlidir; lejyonlar eleme usulü savaşır.', 'Savaş saatinde kayıtlı olduğun ittifakta ol.'],
+  'Tundra Ticaret Yolu': ['tundra-trade-route', 'Kamyon gönderir, rakip kamyonlara baskın yaparsın.', 'Her gün 4 kamyon gönder ve 4 baskın yap.'],
+  'Paralı Asker İtibarı': ['mercenary-prestige', 'Paralı askerlere karşı kişisel ve ittifak görevleri.', 'Yenemediğin düşman için ralli aç ya da yardım iste.'],
+  'Buz Ejderi Zorbası': ['frostdragon-tyrant', 'Eyaletler başkenti tutmak için 6 saat savaşır.', 'Yalnızca ralli kaptanının tutma süresi sayılır.'],
+  'Eyalet Transferi': ['state-transfer-event', 'Başka bir eyalete geçebildiğin dönem.', 'Şartlara ve bilet sayına önceden bak.']};
+
+/* ---------- ortak: birleştirme, tekrar, oturum ---------- */
+/* Anahtar sırasına bakmadan aynı mı? (veritabanı sırayı değiştirebilir) */
+function ayniMi(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const k = Object.keys(a).filter(x => a[x] !== undefined), m = Object.keys(b).filter(x => b[x] !== undefined);
+  return k.length === m.length && k.every(x => ayniMi(a[x], b[x]));
+}
+/* İki kişi aynı kaydı değiştirdiyse ikisini de korur. taban: açtığımdaki hâl, benim: bendeki, onlar: sunucudaki.
+   Aynı alanı ikimiz de değiştirdiysek son kaydeden geçerlidir. */
+function birlestir(taban, benim, onlar) {
+  if (ayniMi(benim, onlar) || ayniMi(taban, onlar)) return benim;
+  if (ayniMi(taban, benim)) return onlar;
+  const nesne = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (Array.isArray(benim) && Array.isArray(onlar)) {
+    const t = Array.isArray(taban) ? taban : [], hepsi = [...t, ...benim, ...onlar];
+    if (hepsi.every(x => typeof x === 'string')) return [...benim.filter(x => onlar.includes(x) || !t.includes(x)), ...onlar.filter(x => !benim.includes(x) && !t.includes(x))];
+    const kim = x => nesne(x) ? x.id ?? x.kod ?? x.ad : undefined, tekil = l => l.every(x => kim(x) != null) && new Set(l.map(kim)).size === l.length;
+    if (![t, benim, onlar].every(tekil)) return benim;
+    const T = new Map(t.map(x => [kim(x), x])), O = new Map(onlar.map(x => [kim(x), x])), B = new Map(benim.map(x => [kim(x), x])), son = [];
+    for (const x of benim) { const k = kim(x); if (O.has(k)) son.push(birlestir(T.get(k), x, O.get(k))); else if (!T.has(k) || !ayniMi(T.get(k), x)) son.push(x); }
+    for (const x of onlar) { const k = kim(x); if (!B.has(k) && (!T.has(k) || !ayniMi(T.get(k), x))) son.push(x); }
+    return son;
+  }
+  if (nesne(benim) && nesne(onlar)) {
+    const t = nesne(taban) ? taban : {}, son = {};
+    for (const k of new Set([...Object.keys(benim), ...Object.keys(onlar)])) {
+      if (k in benim && k in onlar) son[k] = birlestir(t[k], benim[k], onlar[k]);
+      else if (k in benim) { if (!(k in t) || !ayniMi(t[k], benim[k])) son[k] = benim[k]; }
+      else if (!(k in t) || !ayniMi(t[k], onlar[k])) son[k] = onlar[k];
+    }
+    return son;
+  }
+  return benim;
+}
+/* Tekrar eden etkinliğin geçmiş saatini sıradakine taşır; başladıktan sonra 2 saat yerinde kalır */
+function siradakiTekrar(z, gun, pay = 72e5) {
+  const t = +new Date(z), ara = +gun * 864e5, simdi = Date.now() - pay;
+  return !t || !(ara > 0) || t >= simdi ? z : new Date(t + Math.ceil((simdi - t) / ara) * ara).toISOString();
+}
+/* Oturum bir saatte düşmesin: süresi dolunca sessizce yenilenir. Yönetim ve operasyon odası aynı oturumu kullanır. */
+const OTURUM = {
+  al() { try { return JSON.parse(sessionStorage.getItem('portal_op')); } catch { return null; } },
+  yaz(o) { try { sessionStorage.setItem('portal_op', JSON.stringify(o)); } catch {} },
+  sil() { try { sessionStorage.removeItem('portal_op'); } catch {} },
+  async yenile(o, sb, anahtar) {
+    const k = this.al();
+    if (k?.token && k.token !== o.token && k.rol === o.rol && k.ittifak === o.ittifak) { o.token = k.token; o.yenile = k.yenile; return true; }   // öteki pencere yenilemiş
+    if (!o.yenile) return false;
+    return this.is ||= fetch(sb + '/auth/v1/token?grant_type=refresh_token', {method: 'POST', headers: {apikey: anahtar, 'Content-Type': 'application/json'}, body: JSON.stringify({refresh_token: o.yenile})})
+      .then(async r => { if (!r.ok) return false; const v = await r.json(); if (!v.access_token) return false; o.token = v.access_token; o.yenile = v.refresh_token; this.yaz(o); return true; })
+      .catch(() => false).finally(() => { this.is = null; });
+  }
+};

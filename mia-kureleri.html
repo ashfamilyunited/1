@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mia’nın küreleri</title><link rel="stylesheet" href="style.css?v=44"><script src="sayi.js?v=44"></script><script src="utc.js?v=44"></script><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
+<style>.kure{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.kure button{aspect-ratio:1;border-radius:50%;padding:0;font-size:1.3rem}.kure .bos{opacity:.35}.kure .bul{background:#ff912e;color:#1d0f02;opacity:1}</style><body class="hesap"><div class="iki"><div>
+<div class="kart"><h3>Küreleri dene</h3><p>10 kürenin birinde dilediğin ödül var. Dokun ve bul, gerçek jeton harcanmaz.</p><div class="kure" id="k"></div><p id="d"></p><button id="y" class="ince">Yeni tur</button></div></div>
+<aside class="sonuc"><div class="kart"><h3>Sonuç</h3><p id="t" class="buyuk"></p><p id="o"></p></div><div class="kart"><h3>Kaçıncı kürede ne olur?</h3><table id="s"></table><p class="soluk">Ortalama, ödülü bulana kadar devam edildiğinde geçerlidir. Yan ödüller ve 2x, 3x, 4x katlayıcılar hesaba katılmaz, çünkü şansları bilinmiyor.</p></div></aside></div>
+<script>
+const B=CV('mia',[1,2,3,4,5,8,12,15,20,25]);let yer,ac,har,tur=0,jet=0;
+function yeni(){yer=Math.floor(Math.random()*10);ac=0;har=0;$('k').replaceChildren(...[...Array(10).keys()].map(i=>{const b=el('button','?');b.setAttribute('aria-label',(i+1)+'. küre');b.onclick=()=>{if(b.disabled||$('k').dataset.bitti)return;har+=B[ac++];b.disabled=true;if(i===yer){b.className='bul';b.textContent='★';$('k').dataset.bitti='1';tur++;jet+=har;$('d').textContent=`Buldun. Bu tur ${har} jeton gitti.`}else{b.className='bos';b.textContent='';$('d').textContent=`Bu kürede yoktu. Sıradaki küre ${B[ac]} jeton.`}ciz()};return b}));delete $('k').dataset.bitti;$('d').textContent=`İlk küre ${B[0]} jeton.`;ciz()}
+function ciz(){$('t').textContent=sayi(jet+($('k').dataset.bitti?0:har))+' jeton';$('o').textContent=tur?`${tur} turda buldun. Tur başına ortalama ${(jet/tur).toFixed(1).replace('.',',')} jeton.`:'Henüz ödülü bulmadın.'}
+{const t=$('s'),b=t.insertRow();['Küre','Bedel','Toplam','Bulmuş olma şansı'].forEach(m=>b.append(el('th',m)));let n=0,o=0;B.forEach((x,i)=>{n+=x;o+=n/10;const r=t.insertRow();for(const m of [i+1,x,n,'%'+(i+1)*10])r.insertCell().textContent=m});const r=t.insertRow(),c=r.insertCell();c.colSpan=4;c.textContent=`Ödülü bulmak ortalama ${o.toFixed(1).replace('.',',')} jeton ister.`}
+$('y').onclick=yeni;yeni();
+new ResizeObserver(()=>parent.postMessage({tur:'boy',boy:document.body.offsetHeight+20},location.origin)).observe(document.body);</script></body></html>

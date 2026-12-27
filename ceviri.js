@@ -330,7 +330,7 @@ düğmesine bas. Değişiklikler kendiliğinden kaydedilir.|below. Changes are s
 Dokunarak aç ya da kapat. Her seçili binaya bir|Tap to turn on or off. Each chosen building gets a
 ★ ralli lideri|★ rally leader
 ve ondan güçsüz destek oyuncuları kendiliğinden atanır.|and weaker support players automatically.
-Etkinlik saati (kendi saatine göre)|Event time (your local time)
+Etkinlik saati (UTC)|Event time (UTC)
 Herkese görünecek mesaj|Message for everyone
 Gizli not (sadece R4/R5 görür)|Private note (R4/R5 only)
 Gizli not|Private note
@@ -704,11 +704,11 @@ En güçlü oyuncular|Strongest players
 Sıradaki etkinlik|Next event
 Yaklaşan etkinlik yok|No upcoming event
 `;
-const S = new Map(SOZLUK.trim().split('\n').map(x => x.split('|')));
+const S = new Map((SOZLUK.trim() + '\n' + (window.CEVIRI_EK || '').trim()).split('\n').map(x => x.split('|')).filter(x => x.length === 2));
 const SEVIYE = {'Sıradan': 'Uncommon', 'Nadir': 'Rare', 'Epik': 'Epic', 'Efsanevi': 'Mythic', 'Destansı': 'Legendary'};
 const P = [
-  [/^(\d)\. Tuzağın saati \(kendi saatine göre\)$/, m => `Trap ${m[1]} time (your local time)`], [/^(\d)\. Tuzağa görünecek mesaj$/, m => `Message shown to Trap ${m[1]}`], [/^(\d)\. Tuzağın saatini seçin\.$/, m => `Pick the time for Trap ${m[1]}.`], [/^(\d+)\. [Tt]uzak(.*)$/, m => `Trap ${m[1]}${m[2]}`], [/^(.*) (\d)\. Tuzak$/, m => `${c(m[1])} Trap ${m[2]}`],
-  [/^(\d)\. Lejyonun saati \(kendi saatine göre\)$/, m => `Legion ${m[1]} time (your local time)`], [/^(\d)\. Lejyona görünecek mesaj$/, m => `Message shown to Legion ${m[1]}`], [/^(\d)\. Lejyonun saatini seçin\.$/, m => `Pick the time for Legion ${m[1]}.`], [/^(.*) (\d)\. Lejyon$/, m => `${c(m[1])} Legion ${m[2]}`],
+  [/^(\d)\. Tuzağın saati \(UTC\)$/, m => `Trap ${m[1]} time (UTC)`], [/^(\d)\. Tuzağa görünecek mesaj$/, m => `Message shown to Trap ${m[1]}`], [/^(\d)\. Tuzağın saatini seçin\.$/, m => `Pick the time for Trap ${m[1]}.`], [/^(\d+)\. [Tt]uzak(.*)$/, m => `Trap ${m[1]}${m[2]}`], [/^(.*) (\d)\. Tuzak$/, m => `${c(m[1])} Trap ${m[2]}`],
+  [/^(\d)\. Lejyonun saati \(UTC\)$/, m => `Legion ${m[1]} time (UTC)`], [/^(\d)\. Lejyona görünecek mesaj$/, m => `Message shown to Legion ${m[1]}`], [/^(\d)\. Lejyonun saatini seçin\.$/, m => `Pick the time for Legion ${m[1]}.`], [/^(.*) (\d)\. Lejyon$/, m => `${c(m[1])} Legion ${m[2]}`],
   [/^(\d+) açık · (\d+) kişilik$/, m => `${m[1]} open · ${m[2]} places`],
   [/^(\d+) seçili · (\d+) kayıtlı$/, m => `${m[1]} selected · ${m[2]} saved`],
   [/^(\d+) kayıtlı oyuncu$/, m => `${m[1]} saved players`],
@@ -780,6 +780,7 @@ const P = [
   [/^(.*?) · (.*)$/, m => `${c(m[1])} · ${c(m[2])}`],
   [/^(.*) \(UTC (.*)\)$/, m => `${c(m[1])} (UTC ${m[2]})`]
 ];
+P.unshift(...(window.CEVIRI_DESEN?.(s => c(s)) || []));
 /* Tek satırlık bir yazıyı çevirir; bilmediğini olduğu gibi bırakır */
 function c(s) {
   const t = s.trim(); if (!t) return s;
@@ -789,10 +790,11 @@ function c(s) {
 }
 let dil = 'tr';
 const cevir = s => dil === 'tr' || !s ? s : String(s).split('\n').map(c).join('\n');
+const canliMetin = n => { try { return (window.CANLI || parent.CANLI)?.metin(n, n.__tr) ?? null; } catch { return null; } };   // kurucunun değiştirdiği yazılar
 function metin(n) {
   if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName) || n.parentNode?.classList?.contains('hammetin')) return;   // sohbet mesajları olduğu gibi kalır
   if (n.nodeValue !== n.__cv) n.__tr = n.nodeValue;   // yeni yazı geldi: aslını sakla
-  const y = cevir(n.__tr); n.__cv = y; if (n.nodeValue !== y) n.nodeValue = y;
+  const y = canliMetin(n) ?? cevir(n.__tr); n.__cv = y; if (n.nodeValue !== y) n.nodeValue = y;
 }
 function nitelik(e) {
   for (const a of ['placeholder', 'title', 'aria-label']) {

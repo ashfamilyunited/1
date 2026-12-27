@@ -24,7 +24,7 @@ function kutu({ad, bilgi, ornek, dugme, yer, resimli, is}) {
 /* ---------- etkinlik ---------- */
 const yerelYaz = z => { const d = new Date(z); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
 const ETK = `Whiteout Survival ittifak takvimine etkinlik ekleyen yardımcısın. YALNIZ {"cevap":"kısa Türkçe cümle","etkinlikler":[{"no":0,"ad":"...","yerel":"2026-12-31T21:00","utcMi":false,"tekrar":0,"aciklama":""}]} döndür.
-no: yeni etkinlikte 0; listede olan birini değiştiriyorsan onun numarası. ad: bilinen adlardan biri uyuyorsa aynen onu yaz. Aynı etkinlikten birden çok varsa (BT1/BT2, 1. ayı/2. ayı, tuzak 1/tuzak 2 gibi) her birini ayrı etkinlik yap ve adın sonuna numara koy: "Ayı Avı 1", "Ayı Avı 2". Dökümhane ve Kanyon'da lejyon saatleri ayrıysa "Dökümhane Savaşı 1. Lejyon", "Dökümhane Savaşı 2. Lejyon" diye yaz. yerel: istenen gün ve saat, kullanıcının saatinde. Kullanıcı UTC ya da oyun saati dediyse o saati yaz ve utcMi true yap.
+no: yeni etkinlikte 0; listede olan birini değiştiriyorsan onun numarası. ad: bilinen adlardan biri uyuyorsa aynen onu yaz. Aynı etkinlikten birden çok varsa (BT1/BT2, 1. ayı/2. ayı, tuzak 1/tuzak 2 gibi) her birini ayrı etkinlik yap ve adın sonuna numara koy: "Ayı Avı 1", "Ayı Avı 2". Dökümhane ve Kanyon'da lejyon saatleri ayrıysa "Dökümhane Savaşı 1. Lejyon", "Dökümhane Savaşı 2. Lejyon" diye yaz. yerel: istenen gün ve saat, UTC olarak (oyun saati); utcMi hep true. Kullanıcı açıkça başka bir saat dilimi söylediyse (ör. Türkiye saati = UTC+3) UTC'ye çevirip yaz.
 tekrar: kaç günde bir; tek seferse 0, her haftaysa 7; söylenmediyse boş bırak (null). "Cumartesi" gibi günlerde verilen şu andan sonraki ilk uygun günü seç. Gün ya da saat söylenmediyse etkinlik ekleme, cevapta sor. Silme isteği gelirse listeden elle silmesini söyle. ${VERI_NOT}`;
 async function etkinlikEkle(m) {
   const l = veri.etkinlikler, simdi = new Date(), v = await sor(ETK, JSON.stringify({istek: m, simdiYerel: yerelYaz(simdi), gun: simdi.toLocaleDateString('tr', {weekday: 'long'}), saatDilimi: Intl.DateTimeFormat().resolvedOptions().timeZone, bilinenAdlar: KATALOG.map(x => x[0]), liste: l.map((x, i) => ({no: i + 1, ad: x.ad, yerel: x.utc ? yerelYaz(x.utc) : '', tekrar: x.tekrar}))}));
@@ -74,7 +74,7 @@ async function sayfaHazirla(m) {
 /* ---------- ekrana yerleştirme ---------- */
 const asilCiz = ciz; ciz = () => {
   asilCiz(); if (!veri) return;
-  if (bolum === 'etkinlikler' && veri.etkinlikler) $('form').prepend(kutu({ad: '🤖 Yazarak ekle', bilgi: 'Etkinliği, günü ve saati yaz. Saat senin saatindir.', ornek: 'Örnek: BT1 bugün 21:00, BT2 yarın 15:00, ikisi de iki günde bir', dugme: 'Listeye ekle', yer: 'etk', is: etkinlikEkle}));
+  if (bolum === 'etkinlikler' && veri.etkinlikler) $('form').prepend(kutu({ad: '🤖 Yazarak ekle', bilgi: 'Etkinliği, günü ve saati yaz. Saatler UTC (oyun saati) sayılır.', ornek: 'Örnek: BT1 bugün 21:00, BT2 yarın 15:00, ikisi de iki günde bir', dugme: 'Listeye ekle', yer: 'etk', is: etkinlikEkle}));
   if (bolum === 'kodlar' && veri.kodlar) $('form').prepend(kutu({ad: '🤖 Karışık yazıdan kod bul', bilgi: 'Mesajı olduğu gibi yapıştır ya da ekran görüntüsünü seç. Yazı ve resim Google’a gönderilir.', ornek: 'Kodların geçtiği yazıyı buraya yapıştır', dugme: 'Kodları bul', yer: 'kod', resimli: true, is: kodAyikla}));
 };
 const asilSayfa = sayfaCiz; sayfaCiz = () => {

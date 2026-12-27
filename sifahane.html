@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şifahane</title><link rel="stylesheet" href="style.css?v=44"><script src="utc.js?v=44"></script><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
+<body class="hesap"><div class="iki"><div><div class="kart"><h3>Yaralılar</h3><label>Toplam yaralı asker<input id="y" type="number" min="0" inputmode="numeric" placeholder="örn. 60000"></label></div>
+<div class="kart"><h3>Oyunda gördüğün süre</h3><p class="soluk">Şifahanede bir miktar seç, yazan süreyi buraya geçir. Hız bonusların o sürenin içindedir.</p><label>Seçtiğin asker<input id="a" type="number" min="1" inputmode="numeric" placeholder="örn. 1000"></label><div class="ikili"><label>Saat<input id="s" type="number" min="0" inputmode="numeric"></label><label>Dakika<input id="d" type="number" min="0" inputmode="numeric"></label></div></div>
+<div class="kart"><h3>İttifak yardımı</h3><div class="ikili"><label>Kaç yardım geliyor?<input id="h" type="number" min="0" value="20" inputmode="numeric"></label><label>Bir yardım kaç dakika?<input id="k" type="number" min="0" value="2" step="0.5"></label></div></div></div>
+<aside class="sonuc"><div class="kart"><h3>Sonuç</h3><p id="r1" class="buyuk"></p><p id="r2"></p><p id="r3"></p></div><div class="kart"><p>Askerleri küçük partiler hâlinde iyileştirmek daha hızlıdır: her partide yardımlar baştan sayılır.</p></div></aside></div>
+<script>
+const sakla=hafizaAc('sifahane'),al=['y','a','s','d','h','k'];for(const i of al)if(kayit[i])$(i).value=kayit[i];
+const sure=m=>{const g=Math.floor(m/1440),h=Math.floor(m%1440/60),d=Math.ceil(m%60);return(g?g+' gün ':'')+(h?h+' sa ':'')+d+' dk'};
+function ciz(){for(const i of al)kayit[i]=$(i).value;sakla();const v=i=>+$(i).value||0,dk=v('s')*60+v('d'),bir=v('a')?dk/v('a'):0,yardim=v('h')*v('k');
+if(!bir||!v('y')){$('r1').textContent='Yaralı sayısını ve oyunda gördüğün süreyi yaz.';$('r2').textContent=$('r3').textContent='';return}
+const parti=Math.floor(yardim/bir);$('r1').textContent=parti?`Her seferinde ${sayi(Math.min(parti,v('y')))} asker seç`:'Yardım yazmadığın için parti hesaplanamadı';$('r2').textContent=parti?`Yardımlar gelince süre sıfırlanır. Toplam ${Math.ceil(v('y')/parti)} parti eder.`:'';$('r3').textContent=`Hepsini birden, yardımsız iyileştirmek: ${sure(bir*v('y'))}`}
+for(const i of al)$(i).oninput=ciz;ciz()</script>

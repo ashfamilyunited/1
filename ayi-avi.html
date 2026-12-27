@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ayı Avı</title><link rel="stylesheet" href="style.css?v=44"><script src="sayi.js?v=44"></script><script src="utc.js?v=44"></script><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
+<body class="hesap"><div class="iki"><div>
+<div class="kart"><h3>Ralli</h3><label>Eyaletin kahraman nesli<select id="nesil"></select></label>
+<label>Ne yapıyorsun?<select id="rol"><option value="lider">Ralli açıyorum</option><option value="uye">Ralliye katılıyorum</option></select></label>
+<label id="kapAlan"><span id="kapAd">Ralli kapasitesi (toplam asker)</span><input id="kap" type="number" min="0" inputmode="numeric" placeholder="örn. 1000000"></label>
+<label id="kendiAlan">Kendi yürüyüşün (asker)<input id="kendi" type="number" min="0" inputmode="numeric" placeholder="örn. 150000"></label></div>
+<div class="kart"><h3>Asker oranı</h3><div class="ikili"><label>Piyade %<input id="p" type="number" min="0" max="100"></label><label>Mızraklı %<input id="m" type="number" min="0" max="100"></label></div><label>Nişancı %<input id="n" type="number" min="0" max="100"></label><p><small>Nesli değiştirince önerilen oran yazılır, istersen elle değiştir.</small></p></div>
+<div class="kart"><h3>30 dakikada kaç ralli?</h3><div class="ikili"><label>Toplanma süresi (dk)<input id="top" type="number" min="1" value="5"></label><label>Ayıya yürüyüş (saniye)<input id="yur" type="number" min="0" value="20"></label></div></div>
+</div><aside class="sonuc"><div class="kart"><h3>Önerilen kahramanlar</h3><div id="kadro"></div></div><div class="kart"><h3>Götüreceğin asker</h3><p id="u"></p><table id="ihtiyac"></table></div><div class="kart"><h3>Süre</h3><p id="sure"></p><p id="katil"></p></div></aside></div>
+<script>
+const N=CV('ayi-avi',{1:[['Jeronimo','Molly','Zinman'],['Sergey','Molly','Bahiti'],10,30,60],2:[['Jeronimo','Philly','Alonso'],['Flint','Molly','Bahiti'],20,30,50],3:[['Natalia','Mia','Alonso'],['Flint','Mia','Bahiti'],10,20,70],4:[['Jeronimo','Reina','Alonso'],['Flint','Mia','Lynn'],10,30,60],5:[['Jeronimo','Reina','Gwen'],['Hector','Mia','Lynn'],10,30,60],6:[['Jeronimo','Reina','Wayne'],['Hector','Renee','Lynn'],10,30,60],7:[['Jeronimo','Mia','Bradley'],['Hector','Mia','Bradley'],10,10,80],8:[['Jeronimo','Mia','Bradley'],['Hector','Mia','Bradley'],10,10,80],9:[['Jeronimo','Mia','Bradley'],['Hector','Mia','Bradley'],10,10,80],10:[['Jeronimo','Mia','Blanchette'],null,10,10,80],11:[['Jeronimo','Mia','Rufus'],null,10,10,80]});
+const sakla=hafizaAc('ayi-avi'),al=['nesil','rol','kap','kendi','p','m','n','top','yur'];
+for(let i=1;i<=18;i++)$('nesil').append(new Option(i+'. nesil',i));
+const nb=()=>N[Math.min(11,+$('nesil').value)],oran=()=>{const x=nb();['p','m','n'].forEach((k,i)=>$(k).value=x[i+2])};
+for(const i of al)if(kayit[i]!=null)$(i).value=kayit[i];if(kayit.p==null)oran();
+function ciz(){for(const i of al)kayit[i]=$(i).value;sakla();const g=+$('nesil').value,x=nb(),l=$('rol').value==='lider',o=['p','m','n'].map(i=>+$(i).value||0),top=o[0]+o[1]+o[2];
+$('kapAlan').hidden=!l;const kd=$('kadro');kd.dataset.susleme='';kd.replaceChildren();
+if(l){kd.append(el('p',g>11?'11. nesilden sonrası için kaynaklarda ortak bir kadro yok. Bu kadroyu temel al, yeni nişancın daha güçlüyse onu koy.':'Güçlü kadro'),RESIMLER.kadro(x[0]));if(x[1])kd.append(el('p','Parasız kadro'),RESIMLER.kadro(x[1]))}
+else kd.append(el('p','En soldaki kahraman bunlardan biri olsun. Yalnızca onun ilk sefer yeteneği sayılır.'),RESIMLER.kadro(g>=3?['Mia','Jessie','Jasser','Jeronimo']:['Jessie','Jasser','Seo-yoon','Jeronimo']));
+$('u').textContent=top===100?'':'Oranların toplamı 100 olmalı (şu an '+top+').';const t=$('ihtiyac');t.replaceChildren();
+if(top===100){const b=t.insertRow(),kap=+$('kap').value||0,ken=+$('kendi').value||0;['Asker','Sen',...(l?['Bütün ralli']:[])].forEach(m=>b.append(el('th',m)));['Piyade','Mızraklı','Nişancı'].forEach((ad,i)=>{const r=t.insertRow(),c=r.insertCell();c.textContent=ad;r.insertCell().textContent=sayi(Math.floor(ken*o[i]/100));if(l)r.insertCell().textContent=sayi(Math.floor(kap*o[i]/100))});RESIMLER.susle(t);
+$('katil').textContent=l&&kap>ken&&ken?`Senden sonra ${sayi(kap-ken)} kişilik yer kalıyor. Seninle aynı büyüklükte ${Math.floor((kap-ken)/ken)} yürüyüş sığar.`:''}
+const tur=(+$('top').value||5)*60+(+$('yur').value||0)*2,say=Math.floor((1800-(+$('yur').value||0))/tur)||0;$('sure').textContent=`Bir ralli turu yaklaşık ${Math.floor(tur/60)} dk ${tur%60} sn. Askerin döner dönmez yenisini açarsan 30 dakikada en çok ${say} ralli çıkar.`}
+$('nesil').addEventListener('change',()=>{oran();ciz()});for(const i of al)$(i).addEventListener('input',ciz);ciz()</script>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hızlandırma</title><link rel="stylesheet" href="style.css?v=41"><script src="hesap.js?v=41"></script>
+<title>Hızlandırma</title><link rel="stylesheet" href="style.css?v=44"><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
 <body class="hesap"><div class="iki"><div><div class="kart"><h3>Elindeki hızlandırmalar (adet)</h3><div id="g"></div><label>Gereken süre (gün)<input id="hedef" type="number" min="0" inputmode="decimal"></label></div></div><aside class="sonuc"><div class="kart"><h3>Sonuç</h3><div class="ozetler"><div><span>Toplam</span><b id="t"></b></div><div><span>Eksik</span><b id="e"></b></div></div></div></aside></div>
 <script>const sakla=hafizaAc('hizlandirma'),B=[[1,'1 dakika'],[5,'5 dakika'],[60,'1 saat'],[180,'3 saat'],[480,'8 saat']];
 const yaz=m=>`${Math.floor(m/1440)} gün ${Math.floor(m%1440/60)} sa ${Math.round(m%60)} dk`;

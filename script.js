@@ -101,7 +101,7 @@ async function ciz() {
     ...(nap.tesisler?.some(x => x.sahip && x.sahip !== '-') && !TESIS.dolu(nap) ? [pencere(t('tesisler'), tesisler(nap.tesisler), metinListe(nap.tesisler))] : []),
     ...(nap.kurallar?.length ? [pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n'))] : []),
     TESIS.goster(nap, $('#ittifak').selectedOptions[0]?.text || secim));
-  sonTakvim = etkinlikler || [];
+  sonTakvim = etkinlikler || []; sonKodlar = kodlar || [];
   anaSayfa(etkinlikler, kodlar);
   say();
   planlariCiz();
@@ -109,11 +109,18 @@ async function ciz() {
   hazirRehber();
 }
 /* R4/R5 operasyon odasından yayınlanan planlar */
-let planSecili = '', planLejyon = 0, planAra = '', sonTakvim = [];
+let planSecili = '', planLejyon = 0, planAra = hafiza.al('profil', {}).ad || '', sonTakvim = [], sonKodlar = [], sonPlanlar = [];
 // iki lejyonun saati aynıysa yanıtlar karışmasın diye anahtar birkaç saniye kaydırılır
 const lejAnahtar = (p, i) => { const z = lejZaman(p, i); return i && p.lejyonlar.slice(0, i).some((_, j) => +new Date(lejZaman(p, j)) === +new Date(z)) ? new Date(+new Date(z) + i * 1000).toISOString() : z; };
 const lejZaman = (p, i) => p.lejyonlar[i]?.saat || p.saat, planSonu = p => Math.max(+new Date(p.saat) || 0, ...p.lejyonlar.map(l => +new Date(l.saat) || 0));   // her lejyonun saati ayrı olabilir
 const planSiradaki = p => { const dolu = p.lejyonlar.map((l, i) => [l, lejZaman(p, i)]).filter(([l]) => l.saat || l.yedek?.length || Object.values(l.binalar || {}).some(x => x.length)).map(x => x[1]).sort((a, b) => new Date(a) - new Date(b)); return dolu.find(z => +new Date(z) > Date.now()) || dolu.at(-1) || p.saat; };
+/* Tekrar eden etkinlikte son yayınlanan kadro kaybolmaz, sıradaki saate taşınır (en çok 120 gün) */
+function planTasi(p, secim) {
+  const ad = OLAYLAR[p.olay].ad, tk = p.itt === secim && sonTakvim.find(x => String(x.ad).startsWith(ad)), gun = tk ? +tk.tekrar : +KATALOG.find(x => x[0].startsWith(ad))?.[4];
+  if (!(gun > 0) || Date.now() - planSonu(p) > 120 * 864e5) return p;
+  const y = {...p, saat: siradakiTekrar(p.saat, gun), lejyonlar: p.lejyonlar.map(l => l.saat ? {...l, saat: siradakiTekrar(l.saat, gun)} : l)};
+  y.tasindi = y.saat !== p.saat; return y;
+}
 async function planlariCiz() {
   const secim = ittifak, kutu = $('#plan > div');
   if (!kutu) return;
@@ -125,8 +132,9 @@ async function planlariCiz() {
   if (secim !== ittifak) return;
   const etiket = id => [...$('#ittifak').options].find(o => o.value === id)?.text || id;
   // 12 saatten eski planlar kendiliğinden gizlenir
-  l = l.map(x => ({...x.icerik, itt: x.ittifak, anahtar: x.ittifak + '|' + x.icerik.olay}))
+  l = l.filter(x => OLAYLAR[x.icerik?.olay]).map(x => planTasi({...x.icerik, itt: x.ittifak, anahtar: x.ittifak + '|' + x.icerik.olay}, secim))
     .filter(p => OLAYLAR[p.olay] && planSonu(p) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
+  sonPlanlar = l; window.bugunCiz?.();
   const adi = p => `${etiket(p.itt)} · ${OLAYLAR[p.olay].ad}`;
   const ana = $('#anaPlan'), bizim = l.find(x => x.itt === secim) || l[0];
   ana.hidden = !l.length;
@@ -150,7 +158,7 @@ async function planlariCiz() {
   const ara = el('input');
   const lejyonCiz = () => {
     const lj = p.lejyonlar[planLejyon], lz = lejZaman(p, planLejyon), s = el('div', null, 'sayac'), ms = lj.talimat ?? p.talimat; s.dataset.z = +new Date(lz);
-    zaman.replaceChildren(el('b', adi(p) + (p.lejyonlar.length > 1 ? ` · ${planLejyon + 1}. ${DILIM(p.olay)}` : '')), el('span', new Date(lz).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'}) + ` (UTC ${new Date(lz).toISOString().slice(11, 16)})`), s, ...(ms ? [el('p', ms)] : []), takvimDugme({ad: OLAYLAR[p.olay].ad + (p.lejyonlar.length > 1 ? ` ${planLejyon + 1}. ${DILIM(p.olay)}` : ''), utc: lz, aciklama: ms || ''})); say(); kat.replaceChildren(katilimKutu(p, ara, planLejyon));
+    zaman.replaceChildren(el('b', adi(p) + (p.lejyonlar.length > 1 ? ` · ${planLejyon + 1}. ${DILIM(p.olay)}` : '')), el('span', new Date(lz).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'})), s, ...(p.tasindi ? [el('small', 'Son yayınlanan kadro. R4 değiştirince burada yenilenir.', 'tasindi')] : []), ...(ms ? [el('p', ms)] : []), takvimDugme({ad: OLAYLAR[p.olay].ad + (p.lejyonlar.length > 1 ? ` ${planLejyon + 1}. ${DILIM(p.olay)}` : ''), utc: lz, aciklama: ms || ''})); say(); kat.replaceChildren(katilimKutu(p, ara, planLejyon));
     lejSekme.replaceChildren(...p.lejyonlar.map((_, i) => { const b = el('button', `${i + 1}. ${DILIM(p.olay)}`, i === planLejyon ? 'secili' : ''); b.onclick = () => { planLejyon = i; lejyonCiz(); }; return b; }));
     haritaCiz(harita, p.bolgeler.filter(b => !lj.kapali?.includes(b.id)), id => lj.binalar[id] || [], p.arka);
     liste.replaceChildren(...p.bolgeler.filter(b => !b.gorev && lj.binalar[b.id]?.length).map(b => kart(b.ad, lj.binalar[b.id].join('\n'))), ...(lj.yedek.length ? [kart('Yedekler', lj.yedek.join('\n'))] : []));
@@ -238,14 +246,14 @@ async function kurallarCiz() {
   kutu.replaceChildren(...(l.length ? l.map(x => {
     const a = el('article', null, 'kart kurallar'), ol = el('ol');
     ol.append(...x.icerik.metin.split('\n').map(s => s.trim()).filter(Boolean).map(s => el('li', s)));
-    a.append(el('h3', etiket(x.ittifak)), ol); return a;
+    const kb = el('h3', etiket(x.ittifak)), ki = RESIMLER.yap('Kurallar'); if (ki) kb.prepend(ki); a.append(kb, ol); return a;
   }) : [el('p', 'Henüz kural yazılmadı.')]));
 }
 /* Açılır kutu: başlıkta resim, ad ve kısa bilgi; dokununca ayrıntı açılır */
 function acilir(ad, alt, resim, ...icerik) {
   const d = el('details', null, 'acilir'), s = el('summary'), y = el('span', null, 'ayazi');
   if (resim) {
-    const i = el('img'); i.src = 'https://raw.githubusercontent.com/chiefpansancolt/whiteout-survival-data/main/images/events/' + resim + '.png';
+    const i = el('img'); i.src = 'https://cdn.jsdelivr.net/gh/chiefpansancolt/whiteout-survival-data@7358aa30ab22aa389da0821150a3a1c944567870/images/events/' + resim + '.png';
     i.alt = ''; i.loading = 'lazy'; i.onerror = () => i.remove(); s.append(i);
   }
   y.append(el('b', ad), el('small', alt)); s.append(y); d.append(s, ...icerik); return d;
@@ -303,7 +311,7 @@ function etkinlikSatiri(x) {
   const z = new Date(x.utc), r = el('article', null, 'etkinlik');
   const tarih = el('div', null, 'tarih'); tarih.append(el('b', z.getDate()), el('span', z.toLocaleString(dil, {month: 'short'})));
   const orta = el('div', null, 'orta');
-  orta.append(el('b', x.ad), el('span', `${z.toLocaleTimeString(dil, {hour: '2-digit', minute: '2-digit'})} (UTC ${x.utc.slice(11, 16)})`));
+  orta.append(el('b', x.ad), el('span', `${z.toLocaleTimeString(dil, {hour: '2-digit', minute: '2-digit'})}`));
   const s = el('div', null, 'sayac'); s.dataset.z = +z;
   const d = el('button', t('kopyala'), 'ince'); d.onclick = () => kopyala(`${x.ad}: ${x.utc.slice(0, 16).replace('T', ' ')} UTC`);
   if (x.aciklama) orta.append(el('span', x.aciklama, 'talimat'));
@@ -311,7 +319,7 @@ function etkinlikSatiri(x) {
 }
 function kodBileti(x) {
   const r = el('article', null, 'bilet'), sol = el('div');
-  const kd = el('code', x.kod); kd.translate = false; sol.append(kd, el('span', x.aciklama));
+  const kd = el('code', x.kod); kd.translate = false; const kr = RESIMLER.yap('Hediye', 'kodresim'); if (kr) r.append(kr); sol.append(kd, el('span', x.aciklama));
   const d = el('button', t('kopyala')); d.onclick = () => kopyala(x.kod);
   const kul = hafiza.al('kullandim', []), b = el('button', '', 'ince kulla');   // hangi kodu girdiği yalnız bu cihazda durur
   const yaz = () => { const v = kul.includes(x.kod); r.classList.toggle('kullanildi', v); b.textContent = v ? '✓ Kullandım' : 'Kullandım'; b.setAttribute('aria-pressed', v); };
@@ -345,16 +353,16 @@ function kaleHaritasi(l) {
 }
 function yapiKutusu(x) {
   const bos = !x.sahip || x.sahip === '-', k = el('div', null, 'yapi' + (bos ? ' bos' : ''));
-  k.append(el('span', x.ad + (x.kilit ? ' 🔒' : '')), el('b', bos ? '?' : x.sahip)); return k;
+  const yr = RESIMLER.yap(x.ad.startsWith('Güneş') ? 'Güneş Kalesi' : '', 'yapiresim'); if (yr) k.append(yr); k.append(el('span', x.ad + (x.kilit ? ' 🔒' : '')), el('b', bos ? '?' : x.sahip)); return k;
 }
 function tesisler(l) { const k = el('div', null, 'tesisler'); k.append(...l.map(yapiKutusu)); return k; }
 function kurallar(l) { const u = el('ul'); u.append(...l.map(m => el('li', m))); return u; }
-const ETKINLIK_RESMI = {'Ayı Avı': 'bear-hunt', 'Dökümhane Savaşı': 'foundry-battle', 'Kanyon Çatışması': 'canyon-clash', 'Güneş Kalesi Savaşı': 'sunfire-castle', 'SvS Eyalet Gücü': 'svs-state-of-power', 'Çılgın Joe': 'crazy-joe', 'İttifak Şampiyonası': 'alliance-championship', 'İttifak Seferberliği': 'alliance-mobilization', 'İttifak Kapışması': 'alliance-showdown', 'Buz Alanı Kralı': 'king-of-icefield', 'Şefler Salonu': 'hall-of-chief', 'Silah Arkadaşları': 'brothers-in-arms', 'Kahramanlar Salonu': 'hall-of-heroes', 'Şans Çarkı': 'lucky-wheel', 'Subay Projesi': 'officer-project', 'Yakındaki Canavarlar': 'defeat-nearby-beasts', 'Balık Turnuvası': 'fishing-tournament'};
+const ETKINLIK_RESMI = {'Kale ve Hisar Savaşı': 'sunfire-castle', 'Buz Ateşi Madeni': 'frostfire-mine', 'Tundra Silah Ligi': 'tundra-arms-league', 'Tundra Ticaret Yolu': 'tundra-trade-route', 'Paralı Asker İtibarı': 'mercenary-prestige', 'Buz Ejderi Zorbası': 'frostdragon-tyrant', 'Eyalet Transferi': 'state-transfer-event', 'SvS Kale Savaşı': 'svs-state-of-power', 'Ayı Avı': 'bear-hunt', 'Dökümhane Savaşı': 'foundry-battle', 'Kanyon Çatışması': 'canyon-clash', 'Güneş Kalesi Savaşı': 'sunfire-castle', 'SvS Eyalet Gücü': 'svs-state-of-power', 'Çılgın Joe': 'crazy-joe', 'İttifak Şampiyonası': 'alliance-championship', 'İttifak Seferberliği': 'alliance-mobilization', 'İttifak Kapışması': 'alliance-showdown', 'Buz Alanı Kralı': 'king-of-icefield', 'Şefler Salonu': 'hall-of-chief', 'Silah Arkadaşları': 'brothers-in-arms', 'Kahramanlar Salonu': 'hall-of-heroes', 'Şans Çarkı': 'lucky-wheel', 'Subay Projesi': 'officer-project', 'Yakındaki Canavarlar': 'defeat-nearby-beasts', 'Balık Turnuvası': 'fishing-tournament'};
 function etkinlikResmi(ad) {
   const i = el('img'); i.alt = ''; i.loading = 'lazy';
   i.src = RESIM + 'events/' + (ETKINLIK_RESMI[ad] || ETKINLIK_RESMI[Object.keys(ETKINLIK_RESMI).find(k => ad.startsWith(k))] || 'tundra-games') + '.png'; i.onerror = () => i.remove(); return i;
 }
-const saatYaz = z => z.toLocaleTimeString(dil, {hour: '2-digit', minute: '2-digit'});
+const saatYaz = z => z.toISOString().slice(11, 16);
 function baslik(metin, adres, adresMetni) {
   const h = el('h2', metin);
   if (adres) { const a = el('a', adresMetni || t('tumu')); a.href = adres; h.append(a); }
@@ -538,6 +546,15 @@ const SIMGE = {
   bina: 'M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h2M14 10h2', kisi: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-6 16-6 16 0',
   kupa: 'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8', hesap: 'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2'};
 const ARAC = {
+  'ayi-avi.html': ['Ayı Avı', 'Etkinlik', 'hesap', 'Kadro, oran ve ralli sayısı'],
+  'sans-carki.html': ['Şans Çarkı', 'Etkinlik', 'hesap', 'Çarkı dene, elması hesapla'],
+  'mia-kureleri.html': ['Mia’nın küreleri', 'Etkinlik', 'hesap', 'Kaç jeton gider?'],
+  'ayaz-servet.html': ['Ayaz Servet', 'Etkinlik', 'hesap', 'Görünümü alma şansın'],
+  'sekilli-yazi.html': ['Şekilli yazı', 'Diğer', 'hesap', 'Nick ve duyuru süsle'],
+  'svs-planlayici.html': ['SvS planlayıcısı', 'Etkinlik', 'hesap', 'Hangi malzeme hangi gün'],
+  'ralli-zamani.html': ['Ralli zamanlama', 'Etkinlik', 'hesap', 'Aynı anda varış'],
+  'sifahane.html': ['Şifahane', 'Şehir ve asker', 'hesap', 'Parti parti iyileştirme'],
+  'transfer.html': ['Eyalet transferi', 'Diğer', 'hesap', 'Yaklaşık bilet ve kontrol listesi'],
   'arastirma.html': ['Araştırma', 'Şehir ve asker', 'hesap', 'Kaynak, süre ve güç'],
   'evcil-hayvan.html': ['Evcil hayvan', 'Kahraman', 'hesap', 'Yem ve malzeme'],
   'uzman.html': ['Uzman yetenekleri', 'Kahraman', 'hesap', 'Kitap ve tecrübe'],
@@ -558,8 +575,9 @@ const ARAC = {
   'binalar.html': ['Bina yükseltme', 'Şehir ve asker', 'bina', 'Seviye aralığı için maliyet'],
   'etkinlik-puanı.html': ['Etkinlik puanı', 'Etkinlik', 'kupa', 'SvS, KOI ve diğerleri'],
   'kahramanlar.html': ['Kahramanlar', 'Kahraman', 'kisi', 'Yetenek, karşılaştırma, yıldız hesabı']};
-const RESIM = 'https://raw.githubusercontent.com/chiefpansancolt/whiteout-survival-data/main/images/';
-const KART_RESMI = {'sef-ekipmani.html': 'chief-gear/Coat-Legendary.png', 'sef-tilsimi.html': 'chief-charm/Infantry-12.png', 'asker.html': 'troops/infantry/infantry-t10.png',
+const RESIM = 'https://cdn.jsdelivr.net/gh/chiefpansancolt/whiteout-survival-data@7358aa30ab22aa389da0821150a3a1c944567870/images/';
+const KART_RESMI = {'sans-carki.html': 'events/lucky-wheel.png', 'mia-kureleri.html': 'events/mia-fortune.png', 'ayaz-servet.html': 'events/frosty-fortune-skin-event.png', 'sekilli-yazi.html': 'events/hall-of-heroes.png', 'arastirma.html': 'buildings/ResearchCenter.png', 'evcil-hayvan.html': 'pets/CaveLion/CaveLion.png', 'uzman.html': 'experts/Romulus/Romulus.png', 'kahraman-ekipmani.html': 'items/essence-stones.png', 'hizlandirma.html': 'items/speedups/speedup-general-1h.png', 'asker-dizilisi.html': 'troops/lancer/lancer-t10.png', 'malzeme-cevirici.html': 'items/design-plans.png', 'vip.html': 'items/gems.png', 'hayat-agaci.html': 'events/vision-of-dawn.png', 'toplama-suresi.html': 'items/meat.png', 'kaynak-paketi.html': 'items/wood.png', 'paket-karsilastirma.html': 'events/shining-city-pack.png', 'bolge-planlayici.html': 'alliance-tech/alliance-building-durability-i.png', 'hazir-mesajlar.html': 'events/trusted-chief.png', 'ayi-avi.html': 'events/bear-hunt.png', 'svs-planlayici.html': 'events/svs-state-of-power.png', 'ralli-zamani.html': 'events/hero-rally.png', 'sifahane.html': 'buildings/Infirmary.png', 'transfer.html': 'events/state-transfer-event.png',
+  'sef-ekipmani.html': 'chief-gear/Coat-Legendary.png', 'sef-tilsimi.html': 'chief-charm/Infantry-12.png', 'asker.html': 'troops/infantry/infantry-t10.png',
   'binalar.html': 'buildings/Furnace.png', 'etkinlik-puanı.html': 'events/svs-state-of-power.png', 'kahramanlar.html': 'heroes/Smith/Smith.png'};
 function kartResmi(ad, ikon) {
   if (!KART_RESMI[ad]) return simge(ikon);
@@ -586,20 +604,20 @@ function aracKartlari() {
 }
 async function araclar() {
   let liste = Object.keys(ARAC);
-  const c = hafiza.al('araclar4'), g = ayar.github || {};
+  const c = hafiza.al('araclar5'), g = ayar.github || {};
   if (c && Date.now() - c.z < 6e5) liste = c.liste;
   else if (g.kullanici && g.depo) try {
     const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.kullanici)}/${encodeURIComponent(g.depo)}/contents`);
     if (!r.ok) throw Error(r.status);
     liste = (await r.json()).map(f => f.name).filter(n => n.endsWith('.html') && !['index.html', '404.html', 'yonetim.html', 'operasyon.html', 'ornek-hesaplayici.html'].includes(n) && !n.includes('('));
-    hafiza.yaz('araclar4', {z: Date.now(), liste});
+    hafiza.yaz('araclar5', {z: Date.now(), liste});
   } catch { liste = c?.liste || liste; }
   aracListe = liste;
   const gizli = (ayar.duzen?.menuGizli || []).includes('araclar');
   const karo = () => { const d = el('div', null, 'arac-izgara karolar'); d.append(...aracKartlari().flatMap(k => [...k.querySelectorAll('a.arac')])); return d; };
   $('#araclar div').replaceChildren(karo());
   const karolar = karo();
-  $('#anaAraclar').replaceChildren(...(gizli ? [] : [baslik(t('hesaplar'), '#araclar'), karolar]));
+  $('#anaAraclar').replaceChildren(...(gizli ? [] : [baslik(t('hesaplar'), '#araclar'), karolar])); window.canliAraclar?.();
   if (!gizli) {
     const alt = el('div', null, 'altmenu');
     alt.append(...[...liste].sort((a, b) => KATEGORI.indexOf(aracBilgi(a)[1]) - KATEGORI.indexOf(aracBilgi(b)[1])).map(ad => {
@@ -688,8 +706,12 @@ function aramaKur() {
   const hepsi = () => [
     ...[...document.querySelectorAll('#menu > a[href^="#"]')].filter(a => !a.hidden).map(a => [a.querySelector('span').textContent, 'Sayfa', a.getAttribute('href')]),
     ...aracListe.map(ad => [aracBilgi(ad)[0], 'Hesaplayıcı', '#h/' + encodeURIComponent(ad.slice(0, -5))]),
-    ...KATALOG.map(x => [x[0], 'Etkinlik', '#etkinlik', x[0]])];
-  const git = ([ad, , adres, etkinlik]) => {
+    ...KATALOG.map(x => [x[0], 'Etkinlik', '#etkinlik', x[0]]),
+    ...RESIMLER.kahramanlar.map(x => [x, 'Kahraman', '#h/kahramanlar', '', x])];
+  // başlıkta yoksa rehberlerin içinde de arar
+  const icinde = q => q.length < 3 ? [] : [...document.querySelectorAll('.byazisayfa')].filter(x => kucuk(x.textContent).includes(q)).map(x => [x.querySelector('h2').textContent.trim(), 'Rehber', '#' + x.id]);
+  const git = ([ad, , adres, etkinlik, kahraman]) => {
+    if (kahraman) try { sessionStorage.setItem('kahramanAra', kahraman); } catch {}
     sonuc.hidden = true; kutu.value = ''; kutu.blur(); location.hash = adres;
     if (etkinlik) setTimeout(() => {
       const d = [...document.querySelectorAll('#katalog details')].find(x => x.querySelector('b').textContent === etkinlik);
@@ -699,9 +721,9 @@ function aramaKur() {
   let bulunan = [];
   kutu.oninput = () => {
     const q = kucuk(kutu.value.trim());
-    bulunan = q ? hepsi().filter(x => kucuk(x[0]).includes(q)).slice(0, 7) : [];
+    const l = q ? [...hepsi().filter(x => kucuk(x[0]).includes(q)), ...icinde(q)] : []; bulunan = l.filter((x, i) => l.findIndex(y => y[2] === x[2] && y[0] === x[0]) === i).slice(0, 9);
     sonuc.hidden = !q;
-    sonuc.replaceChildren(...(bulunan.length ? bulunan.map(x => { const b = el('button', x[0]); b.append(el('small', x[1])); b.onclick = () => git(x); return b; }) : [el('p', 'Sonuç yok')]));
+    sonuc.replaceChildren(...(bulunan.length ? bulunan.map(x => { const b = el('button'), r = RESIMLER.yap(x[0], 'araresim'); if (r) b.append(r); b.append(x[0], el('small', x[1])); b.onclick = () => git(x); return b; }) : [el('p', 'Sonuç yok')]));
   };
   kutu.onkeydown = e => { if (e.key === 'Enter' && bulunan[0]) git(bulunan[0]); if (e.key === 'Escape') { sonuc.hidden = true; } };
   addEventListener('click', e => { if (!e.target.closest('.ara')) sonuc.hidden = true; });

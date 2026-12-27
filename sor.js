@@ -24,7 +24,7 @@ async function bilgiAl() {
   const yay = async q => { try { const r = await fetch(`${SB}/rest/v1/yayinlar?${q}`, {headers: {apikey: SB_KEY}, cache: 'no-store'}); return r.ok ? await r.json() : null; } catch { return null; } };
   const itt = ittifak, [e, k, n, r, y] = await Promise.all([oku(`veri/${itt}/etkinlikler.json`), oku('veri/kodlar.json'), oku('veri/eyalet-nap.json'), oku('veri/rehberler.json'), yay('select=ittifak,id,icerik')]);
   const b = {itt, takvim: (e?.etkinlikler || []).map(ileriTarih).filter(x => gecerli(x) && +new Date(x.utc) > Date.now() - 36e5).sort((a, b) => new Date(a.utc) - new Date(b.utc)), kodlar: (k?.kodlar || []).filter(gecerli), nap: n, rehber: r?.rehberler || [], cevrimdisi: !y,
-    kurallar: (y || []).find(x => x.ittifak === itt && x.id === 'kurallar')?.icerik?.metin || '', planlar: (y || []).filter(x => OLAYLAR[x.icerik?.olay] && planSonu(x.icerik) > Date.now() - 432e5).sort((a, b) => new Date(a.icerik.saat) - new Date(b.icerik.saat))};
+    kurallar: (y || []).find(x => x.ittifak === itt && x.id === 'kurallar')?.icerik?.metin || '', planlar: (y || []).filter(x => OLAYLAR[x.icerik?.olay]).map(x => ({...x, icerik: planTasi({...x.icerik, itt: x.ittifak || itt}, itt)})).filter(x => planSonu(x.icerik) > Date.now() - 432e5).sort((a, b) => new Date(a.icerik.saat) - new Date(b.icerik.saat))};
   b.yazilar = siteYazilari(b, y || []); bilgi = b; bilgiAni = Date.now(); return b;
 }
 /* Sonradan eklenen her yazı da cevap olur: rehberler, kendi sayfalarınız ve Siteyi düzenle'den eklenen yazı kutuları */
@@ -94,11 +94,11 @@ async function cevapla(soru) {
   }
   if (!e) {   // takvime elle yazılmış, hazır listede olmayan etkinlik
     const x = b.takvim.find(x => { const k = duz(x.ad).split(' ').filter(w => w.length > 2); return !etkBul(duz(x.ad)) && k.length && s.split(' ').filter(w => w.length > 4 || !BOS_KELIME.has(w)).some(q => q.length > 3 && !/^(etkinlik|savas|ittifak|zaman|saat|gunu)/.test(q) && k.some(w => w.length > 3 && ayniKok(w, q))); });
-    if (x) return {m: [`📅 ${x.ad}`, `${zaman(x.utc)} (${kalan(x.utc)})`, L('Saat senin bulunduğun yere göre.', 'Shown in your local time.'), ...(x.aciklama ? [x.aciklama] : [])], bag: [[L('Takvim', 'Calendar'), '#etkinlik']]};
+    if (x) return {m: [`📅 ${x.ad}`, `${zaman(x.utc)} (${kalan(x.utc)})`, L('Saatler UTC, yani oyun saati.', 'Times are in UTC (game time).'), ...(x.aciklama ? [x.aciklama] : [])], bag: [[L('Takvim', 'Calendar'), '#etkinlik']]};
   }
   if (e && !(nasil && !neZaman)) {
     const l = b.takvim.filter(x => etkBul(duz(x.ad)) === e), kat = KATALOG.find(x => x[0] === e[0]);
-    if (l.length) return {m: [`📅 ${c(l[0].ad)}`, `${zaman(l[0].utc)} (${kalan(l[0].utc)})`, ...(l[0].aciklama ? [l[0].aciklama] : []), ...l.slice(1, 4).flatMap(x => [`📅 ${c(x.ad)}`, `${zaman(x.utc)} (${kalan(x.utc)})`]), L('Saat senin bulunduğun yere göre.', 'Shown in your local time.')], bag: [[L('Takvim', 'Calendar'), '#etkinlik']], sec: [L(`${e[0]} nasıl yapılır?`, `How does ${c(e[0])} work?`)]};
+    if (l.length) return {m: [`📅 ${c(l[0].ad)}`, `${zaman(l[0].utc)} (${kalan(l[0].utc)})`, ...(l[0].aciklama ? [l[0].aciklama] : []), ...l.slice(1, 4).flatMap(x => [`📅 ${c(x.ad)}`, `${zaman(x.utc)} (${kalan(x.utc)})`]), L('Saatler UTC, yani oyun saati.', 'Times are in UTC (game time).')], bag: [[L('Takvim', 'Calendar'), '#etkinlik']], sec: [L(`${e[0]} nasıl yapılır?`, `How does ${c(e[0])} work?`)]};
     return {m: [L(`${e[0]} için takvime henüz tarih girilmemiş.`, `No date has been entered yet for ${c(e[0])}.`), ...(kat ? [L('Genelde: ', 'Usually: ') + c(kat[2]) + L('. Süresi: ', '. Duration: ') + c(kat[3])] : []), L('Kesin saati R4’üne sorabilirsin.', 'Ask your R4 for the exact time.')], sec: [L(`${e[0]} nasıl yapılır?`, `How does ${c(e[0])} work?`)]};
   }
   if (e) {
@@ -116,14 +116,14 @@ async function cevapla(soru) {
     return {m: [...(l.length ? ['🛡 ' + L('Şu anki sahipler:', 'Current owners:'), ...l] : [L('Kale ve tesis sahipleri henüz yazılmamış.', 'Castle and facility owners have not been entered yet.')]), ...(n?.kurallar?.length ? [L('Eyalet kuralları:', 'State rules:'), ...n.kurallar.map((x, i) => `${i + 1}. ${x}`)] : [])], bag: [[L('Tesisler ve kale', 'State NAP'), '#nap']]};
   }
   if (var_(s, 'kural', 'yasak', 'ceza', 'rule')) { const l = b.kurallar.split('\n').map(x => x.trim()).filter(Boolean); return l.length ? {m: [`📜 ${etiket(ittifak)} ${L('kuralları:', 'rules:')}`, ...l.slice(0, 15).map((x, i) => `${i + 1}. ${x}`)], bag: [[L('Bütün kurallar', 'All rules'), '#kurallar']]} : {m: [L('Bu ittifak için kural henüz yazılmamış. R4’üne sorabilirsin.', 'No rules have been written for this alliance yet. You can ask your R4.')]}; }
-  if (var_(s, 'sunucu saat', 'oyun saat', 'utc', 'server time', 'game time') || (tam(s, 'saat', 'time') && tam(s, 'simdi', 'su', 'now', 'kac', 'what') && !var_(s, 'etkinlik', 'event'))) return {m: [L('🕐 Oyun saati (UTC): ', '🕐 Game time (UTC): ') + new Date().toISOString().slice(11, 16), L('Senin saatin: ', 'Your time: ') + new Date().toLocaleTimeString(D(), {hour: '2-digit', minute: '2-digit'})]};
+  if (var_(s, 'sunucu saat', 'oyun saat', 'utc', 'server time', 'game time') || (tam(s, 'saat', 'time') && tam(s, 'simdi', 'su', 'now', 'kac', 'what') && !var_(s, 'etkinlik', 'event'))) return {m: [L('🕐 Oyun saati (UTC): ', '🕐 Game time (UTC): ') + new Date().toISOString().slice(11, 16)]};
   const reh = b.yazilar.find(x => duz(x.baslik).length > 3 && (var_(s, duz(x.baslik)) || (s.length > 3 && duz(x.baslik) === s)));   // başlığı aynen sorulduysa
   if (reh) return yaziCevap(reh);
   const HL = hesaplar(), hb = q => HL.find(x => x[1].length && var_(q, ...x[1])), hesapMi = var_(s, 'hesap', 'calcul', 'maliyet', 'kac malzeme', 'ne kadar lazim', 'cost', 'yukselt', 'upgrade'), h = hb(s) || (hesapMi && hb(duzelt(s, HL.flatMap(x => x[1]).flatMap(x => x.split(' ')).filter(x => x.length > 4))));
   if (h || hesapMi) { const l = h ? [h] : HL; return {m: [h ? L('Bunun için bir hesaplayıcımız var. Seviyeni seç, gerekenleri göstersin:', 'We have a calculator for that. Pick your level and it shows what you need:') : L('Sitedeki hesaplayıcılar:', 'Calculators on this site:')], bag: l.map(x => [c(aracBilgi(x[0])[0]), '#h/' + encodeURIComponent(x[0].slice(0, -5))])}; }
   if (var_(s, 'etkinlik', 'siradaki', 'takvim', 'bugun', 'yarin', 'bu hafta', 'program', 'event', 'next', 'calendar', 'today', 'tomorrow', 'this week', 'schedule')) {
     const gs = duzelt(s, ['bugun', 'yarin', 'tomorrow', 'today']), gun = z => new Date(z).toDateString(), g = var_(gs, 'bugun', 'today') ? 0 : var_(gs, 'yarin', 'tomorrow') ? 1 : null, l = g == null ? b.takvim.slice(0, 5) : b.takvim.filter(x => gun(x.utc) === gun(Date.now() + g * 864e5));
-    if (l.length) return {m: ['📅 ' + (g === 0 ? L('Bugün:', 'Today:') : g === 1 ? L('Yarın:', 'Tomorrow:') : L('Sıradaki etkinlikler:', 'Coming up:')), ...l.flatMap(x => [`${c(x.ad)}: ${zaman(x.utc)} (${kalan(x.utc)})`]), L('Saatler senin bulunduğun yere göre.', 'Times are in your local time zone.')], bag: [[L('Takvim', 'Calendar'), '#etkinlik']]};
+    if (l.length) return {m: ['📅 ' + (g === 0 ? L('Bugün:', 'Today:') : g === 1 ? L('Yarın:', 'Tomorrow:') : L('Sıradaki etkinlikler:', 'Coming up:')), ...l.flatMap(x => [`${c(x.ad)}: ${zaman(x.utc)} (${kalan(x.utc)})`]), L('Saatler UTC, yani oyun saati.', 'Times are in UTC (game time).')], bag: [[L('Takvim', 'Calendar'), '#etkinlik']]};
     return {m: [b.takvim.length ? L('O gün için kayıtlı etkinlik yok.', 'Nothing is scheduled for that day.') : L('Takvime henüz tarih girilmemiş. R4’üne sorabilirsin.', 'No dates have been entered yet. You can ask your R4.')], bag: [[L('Takvim', 'Calendar'), '#etkinlik']]};
   }
   if (var_(s, 'discord')) return ayar.discord?.startsWith('https://') ? {m: [L('Discord bağlantımız:', 'Our Discord:')], bag: [['Discord', ayar.discord]]} : {m: [L('Sitede Discord bağlantısı yok. R4’üne sorabilirsin.', 'There is no Discord link on the site. You can ask your R4.')]};

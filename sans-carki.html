@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şans Çarkı</title><link rel="stylesheet" href="style.css?v=44"><script src="sayi.js?v=44"></script><script src="utc.js?v=44"></script><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
+<style></style><body class="hesap"><div class="iki"><div>
+<div class="kart"><h3>Çarkı dene</h3><p>Gerçek elmas harcanmaz. Sonuçlar bilinen şanslara göre rastgele çıkar.</p><div class="ikili"><button id="c1" class="ana">1 kez çevir</button><button id="c10" class="ana">10 kez çevir</button></div><div class="ikili" style="margin-top:8px"><button id="c120" class="ince">120 kez çevir</button><button id="sil" class="ince">Sıfırla</button></div></div>
+<div class="kart"><h3>Ortalama hesap</h3><label>Kaç kez çevireceksin?<input id="n" type="number" min="0" max="450" inputmode="numeric"></label><label>Elindeki çark bileti (bedava olanlar dahil)<input id="b" type="number" min="0" inputmode="numeric"></label><table id="ort"></table></div></div>
+<aside class="sonuc"><div class="kart"><h3>Sonuç</h3><p id="top" class="buyuk"></p><p id="yaz"></p><table id="ihtiyac" data-ozelresim></table></div><div class="kart"><h3>Şanslar</h3><table id="san"></table><p class="soluk">Oranlar oyuncu kaynaklarından. 1 çevirme 1.500, 10 çevirme 13.500 elmas. Günde en çok 150 çevirme.</p></div></aside></div>
+<script>
+const OD=CV('cark',[['Kahraman parçası',5,4.37],['Kahraman parçası',1,32.81],['Gizemli paket',1,13.12],['1 saatlik genel hızlandırma',1,20.51],['Kahraman XP (10.000)',1,18.27],['Demir (10.000’lik)',20,2.73],['Kömür (10.000’lik)',80,2.73],['Odun (10.000’lik)',400,2.73],['Et (10.000’lik)',400,2.73]]),ES=CV('cark-esik',[[5,5],[15,10],[35,20],[70,30],[120,50]]);
+const RS=['items/mythic-general-hero-shard','items/mythic-general-hero-shard','','items/speedups/speedup-general-1h','items/hero-xp','items/iron','items/coal','items/wood','items/meat'];
+const sakla=hafizaAc('sans-carki'),TOP=OD.reduce((a,o)=>a+o[2],0);let S={n:0,s:OD.map(()=>0)};
+const esik=n=>ES.filter(e=>n>=e[0]).reduce((a,e)=>a+e[1],0),elmas=n=>Math.floor(n/10)*13500+n%10*1500,hucre=(i,m)=>{const c=el('td');c.className='malzeme';c.append(...(RS[i]?[resim(RS[i]+'.png')]:[]),el('span',m));return c};
+function cevir(k){for(;k--;){let r=Math.random()*TOP,i=0;while(i<OD.length-1&&(r-=OD[i][2])>=0)i++;S.s[i]++;S.n++}ciz()}
+function ciz(){const p=S.s.reduce((a,x,i)=>a+(i<2?x*OD[i][1]:0),0),e=esik(S.n);$('top').textContent=sayi(p+e)+' kahraman parçası';$('yaz').textContent=S.n?`${S.n} çevirme, ${sayi(elmas(S.n))} elmas. ${p} çarktan, ${e} eşik ödülünden.`:'Çarkı çevir, sonuç burada birikir.';
+const t=$('ihtiyac');t.replaceChildren();S.s.forEach((x,i)=>{if(!x)return;const r=t.insertRow();r.append(hucre(i,OD[i][0]));r.insertCell().textContent=sayi(x*OD[i][1])})}
+function ort(){kayit.n=$('n').value;kayit.b=$('b').value;sakla();const n=+$('n').value||0,o=OD.slice(0,2).reduce((a,x)=>a+x[1]*x[2]/TOP,0)*n,e=esik(n),t=$('ort');t.replaceChildren();for(const [a,b] of [['Çarktan ortalama parça',sayi(o)],['Eşik ödülünden parça',sayi(e)],['Toplam ortalama',sayi(o+e)],['Gereken elmas',sayi(elmas(Math.max(0,n-(+$('b').value||0))))]]){const r=t.insertRow();r.insertCell().textContent=a;r.insertCell().textContent=b}}
+$('n').value=kayit.n||120;$('b').value=kayit.b||'';$('n').oninput=$('b').oninput=ort;$('c1').onclick=()=>cevir(1);$('c10').onclick=()=>cevir(10);$('c120').onclick=()=>cevir(120);$('sil').onclick=()=>{S={n:0,s:OD.map(()=>0)};ciz()};
+{const t=$('san'),b=t.insertRow();['Ödül','Miktar','Şans'].forEach(m=>b.append(el('th',m)));OD.forEach((o,i)=>{const r=t.insertRow();r.append(hucre(i,o[0]));r.insertCell().textContent=sayi(o[1]);r.insertCell().textContent='%'+String(o[2]).replace('.',',')})}
+ciz();ort();
+new ResizeObserver(()=>parent.postMessage({tur:'boy',boy:document.body.offsetHeight+20},location.origin)).observe(document.body);</script></body></html>

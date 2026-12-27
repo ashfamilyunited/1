@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<script src="utc.js?v=44"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Yönetim</title>
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=44">
 <style>
 main{max-width:640px;margin:0 auto;padding:14px 14px 110px}
 input,select,textarea{min-height:46px;width:100%;box-sizing:border-box;background:var(--zemin);color:var(--yazi);border:1px solid var(--cizgi);border-radius:10px;padding:9px 11px;font:inherit}
@@ -92,13 +93,13 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 </section>
 
 <section id="b-yardim" hidden>
- <div class="alt"><button id="yedek">Yedeği indir</button><button id="kontrol">Sistem kontrolü</button><button id="temizle">Önbelleği temizle</button></div>
+ <div class="alt"><button id="yedek">Yedeği indir</button><button id="yedekYukle" hidden>Yedekten geri yükle</button><input type="file" id="yedekDosya" accept=".json,application/json" hidden><button id="kontrol">Sistem kontrolü</button><button id="temizle">Önbelleği temizle</button></div>
  <p id="rapor"></p>
  <div class="kart">
   <p><b>Değiştirmek:</b> düğmeye dokunun, düzeltin, <b>Kaydet</b> deyin.</p>
   <p><b>Yanlış kaydettiyseniz:</b> aynı bölümde <b>Son kaydı geri al</b> deyin. Son 5 kayıt saklanır.</p>
   <p><b>Kaydetmeden çıkarsanız</b> hiçbir şey değişmez.</p>
-  <p><b>Planlar, yoklama ve kurallar</b> Operasyon odasındadır.</p>
+  <p><b>Planlar, oyuncular ve kurallar</b> Operasyon odasındadır.</p>
   <p><b>Kurucu şifresi:</b> supabase.com içinde projeniz, Authentication, Users.</p>
   <p><b>Site açılmıyorsa:</b> supabase.com'da projenin duraklamış olup olmadığına bakın.</p>
  </div>
@@ -108,16 +109,18 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <p id="durum" role="status"></p>
 </main>
 <datalist id="olaylar"></datalist>
-<script src="harita.js?v=41"></script>
+<script src="resimler.js?v=44"></script>
+<script src="harita.js?v=44"></script>
 <script>
 document.getElementById('olaylar').append(...KATALOG.map(x => new Option(x[0])));
 if (self !== top) document.getElementById('don').hidden = true;
 const $ = id => document.getElementById(id);
-const AD = {tekrar:'Kaç günde bir tekrarlansın? (boş: tek sefer, 7: haftalık)',rehberler:'Rehberler',baslik:'Başlık',sira:'Rotasyon sırası (yukarıdan aşağıya)',logo:'Logo adresi (yükleme kutusu doldurur)',ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (bilgisayarınızın saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
+const AD = {tekrar:'Kaç günde bir tekrarlansın? (boş: tek sefer, 7: haftalık)',rehberler:'Rehberler',baslik:'Başlık',sira:'Rotasyon sırası (yukarıdan aşağıya)',logo:'Logo adresi (yükleme kutusu doldurur)',ittifaklar:'İttifaklar',id:'Kısa kod (harf/rakam, sonradan değiştirmeyin)',etiket:'Etiket',isim:'Tam ad',etkinlikler:'Etkinlikler',kodlar:'Kodlar',kod:'Kod',aciklama:'Açıklama',son_tarih:'Son gün',ad:'Ad',utc:'Gün ve saat (UTC, oyun saati)',gruplar:'Gruplar',oyuncular:'Oyuncular',guc:'Güç',kurallar:'Kurallar',tesisler:'Tesisler',kale:'Kale ve taretler',sahip:'Sahibi (ittifak)',kilit:'Kilitli',state:'Eyalet numarası',discord:'Discord linki',duyuru:'Acil duyuru',aktif:'Göster',metin:'Metin'};
 const BOS = {rehberler:{baslik:'',metin:''},sira:'',ittifaklar:{id:'',etiket:'',isim:''},etkinlikler:{ad:'',utc:'',tekrar:'',aciklama:''},kodlar:{kod:'',aciklama:'',son_tarih:''},oyuncular:{ad:'',guc:''},gruplar:{ad:'',oyuncular:[]},kurallar:'',tesisler:{ad:'',sahip:'',kilit:false},kale:{ad:'',sahip:'',kilit:false}};
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
-let veri, dosya, itt = '', oturum = null, bolum = '', kirli = false, mesajZaman, napIttifak = [];
-const rest = (yol, ayar = {}) => fetch(SB + yol, {cache: 'no-store', ...ayar, headers: {apikey: SB_KEY, 'Content-Type': 'application/json', ...(oturum && {Authorization: 'Bearer ' + oturum.token}), ...ayar.headers}});
+let veri, veriTaban, dosya, itt = '', oturum = null, bolum = '', kirli = false, mesajZaman, napIttifak = [];
+const istek = (yol, ayar) => fetch(SB + yol, {cache: 'no-store', ...ayar, headers: {apikey: SB_KEY, 'Content-Type': 'application/json', ...(oturum && {Authorization: 'Bearer ' + oturum.token}), ...ayar.headers}});
+const rest = async (yol, ayar = {}) => { const r = await istek(yol, ayar), o = oturum; return r.status === 401 && o && await OTURUM.yenile(o, SB, SB_KEY) ? istek(yol, ayar) : r; };
 const yap = (t, m, c) => { const e = document.createElement(t); if (m != null) e.textContent = m; if (c) e.className = c; return e; };
 const kopya = v => JSON.parse(JSON.stringify(v));
 function mesaj(m, kalsin) { $('durum').textContent = m; clearTimeout(mesajZaman); if (!kalsin) mesajZaman = setTimeout(() => $('durum').textContent = '', 4000); }
@@ -146,13 +149,14 @@ async function ilkHali(k) {             // veritabanında kayıt yokken sitedeki
   const f = await fetch(k.ad + '.json?v=' + Date.now());
   return f.ok ? f.json() : null;
 }
-async function yazGuvenli(k, icerik) {
+async function yazGuvenli(k, icerik, taban) {
   const eski = await sunucudan(k) ?? await ilkHali(k);
+  if (taban && eski) icerik = birlestir(taban, icerik, eski);   // bu arada başkası kaydettiyse onunki de kalır
   if (eski != null) {
     const g = gecmisYeri(k), liste = (await sunucudan(g))?.liste || [];
     await sunucuya('operasyon', {...anahtar(g), icerik: {liste: [...liste, eski].slice(-5)}});
   }
-  await sunucuya(k.tablo, {...anahtar(k), icerik});
+  await sunucuya(k.tablo, {...anahtar(k), icerik}); return icerik;
 }
 async function geriAl() {
   const k = kaynak();
@@ -185,6 +189,7 @@ const VERI = {
   rehberler: 'Her rehber sitede ayrı bir pencere olur.',
   'eyalet-nap': 'Sahipleri seçin ya da adil rotasyonu uygulayın.',
   ittifaklar: 'Kısa kodu sonradan değiştirmeyin.'};
+const YONRESIM = {"sayfalar": "items/adventure-coin", "gorunum": "events/shining-city-pack", "duyuru": "events/trusted-chief", "etkinlikler": "events/bear-hunt", "kodlar": "items/gems", "rehberler": "items/book-of-knowledge", "eyalet-nap": "events/sunfire-castle", "ittifaklar": "events/alliance-showdown", "ziyaret": "events/hall-of-heroes", "yardim": "buildings/Storehouse"};
 const SABIT_KURUCU = ['ayarlar', 'ittifaklar', 'rehberler'];
 function kaynak() {
   if (bolum === 'sayfalar') return {tablo: 'yayinlar', sahip: '_site', ad: 'sayfalar'};
@@ -197,13 +202,16 @@ function evGoster() {
   $('geri').hidden = $('cubuk').hidden = true; $('ev').hidden = false;
   $('ev').replaceChildren(...BOLUMLER.filter(b => kurucu() || !b[4]).map(([id, simge, ad, ne]) => {
     const d = yap('button'); d.type = 'button'; d.dataset.bolum = id;
-    d.append(yap('i', simge), yap('span', ad), yap('small', ne)); d.onclick = () => ac(id); return d;
+    const re = yap('img', null, 'yonresim'); re.alt = ''; re.src = OYUN_RESIM + YONRESIM[id] + '.png'; re.onerror = () => re.replaceWith(yap('i', simge)); d.append(re, yap('span', ad), yap('small', ne)); d.onclick = () => ac(id); return d;
   }));
   if (kurucu()) {   // ana sayfada sürükleyerek düzenleme (duzen.js)
     const d = yap('button', null, 'ana'); d.type = 'button'; d.id = 'siteDuzenle'; d.style.gridColumn = '1/-1';
     d.append(yap('i', '✥'), yap('span', 'Siteyi düzenle'), yap('small', 'Kutuları sürükle, boyutunu ve rengini değiştir')); d.lastChild.style.color = 'inherit';
     d.onclick = () => parent !== self && parent.duzenAc ? parent.duzenAc({token: oturum.token}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
-    $('ev').prepend(d);
+    const c = yap('button', null, 'ana'); c.type = 'button'; c.id = 'canliDuzenle'; c.style.gridColumn = '1/-1';
+    c.append(yap('i', '✏️'), yap('span', 'Canlı düzenle'), yap('small', 'Yazıya, rehbere, tabloya ya da hesap sayısına dokun, değiştir')); c.lastChild.style.color = 'inherit';
+    c.onclick = () => parent !== self && parent.canliAc ? parent.canliAc({...oturum}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
+    $('ev').prepend(c, d);
   }
 }
 async function ac(id) {
@@ -218,7 +226,7 @@ async function ac(id) {
   const bu = bolum;
   try {
     if (VERI[id]) await veriYukle();
-    else if (id === 'sayfalar') { const j = await sunucudan(kaynak()); if (bu !== bolum) return; veri = j || {sayfalar: []}; acikSayfa = null; sayfaCiz(); }
+    else if (id === 'sayfalar') { const j = await sunucudan(kaynak()); if (bu !== bolum) return; veri = j || {sayfalar: []}; veriTaban = kopya(veri); acikSayfa = null; sayfaCiz(); }
     else { const a = await ayarlariOku(); if (bu !== bolum) return; veri = a; id === 'gorunum' ? duzenYukle() : duyuruCiz(); }
     $('kaydet').disabled = false;
   } catch (e) { mesaj(e.message, true); }
@@ -388,7 +396,7 @@ async function veriYukle() {
   if (j.tesisler) { j.sira ||= []; napIttifak = (await ittifakListesi()).map(x => x.etiket); }
   if (d !== bolum || k.sahip !== kaynak().sahip) return;
   j.etkinlikler?.forEach(x => { x.tekrar ??= ''; x.aciklama ??= ''; });
-  veri = j; yeniSatir = null; $('form').replaceChildren(); ciz(); sifreCiz();
+  veri = j; veriTaban = kopya(j); yeniSatir = null; $('form').replaceChildren(); ciz(); sifreCiz();
 }
 $('itt').onchange = async () => {
   if (kirli && !confirm('Kaydetmeden diğer ittifaka geçilsin mi?')) return $('itt').value = itt;
@@ -542,7 +550,8 @@ async function kaydet() {
       if (d && !d.startsWith('https://')) throw Error('Discord bağlantısı https:// ile başlamalı.');
       icerik = await ayarlariOku(); Object.assign(icerik, {ad: $('siteAd').value.trim(), state: $('siteState').value.trim(), discord: d, duyuru: {aktif: $('duyuruAktif').checked, metin: $('duyuruMetin').value.trim()}, karsilama: {aktif: $('karsiAktif').checked, metin: $('karsiMetin').value.trim(), sure: Math.min(60, Math.max(3, Math.round(+$('karsiSure').value) || 8))}});
     }
-    await yazGuvenli(k, icerik);
+    const son = await yazGuvenli(k, icerik, icerik === veri ? veriTaban : null);
+    if (icerik === veri) { veriTaban = kopya(son); if (VERI[bolum] && !ayniMi(son, veri)) { veri = son; ciz(); } }
     kirli = false; mesaj('✓ Kaydedildi. Sitede görünüyor.');
     if (bolum === 'ittifaklar') ittifaklar();
   } catch (e) { mesaj(e.message); }
@@ -568,6 +577,8 @@ async function yedekIndir() {
     const hepsi = {tarih: new Date().toISOString()};
     hepsi.veriler = await (await rest('/rest/v1/veriler?select=ittifak,dosya,icerik')).json();
     hepsi.yayinlar = await (await rest('/rest/v1/yayinlar?select=ittifak,id,icerik')).json();
+    hepsi.operasyon = await (await rest('/rest/v1/operasyon?select=ittifak,id,icerik&id=not.like.yedek-*')).json();   // oyuncular ve planlar
+    if (![hepsi.veriler, hepsi.yayinlar, hepsi.operasyon].every(Array.isArray)) throw 0;
     const a = yap('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(hepsi, null, 1)], {type: 'application/json'}));
     a.download = 'site-yedek-' + hepsi.tarih.slice(0, 10) + '.json'; a.click(); mesaj('✓ Yedek indirildi.');
   } catch { mesaj('Yedek alınamadı.'); }
@@ -581,33 +592,48 @@ async function ittifaklar() {
   if (!l.some(x => x.id === itt)) itt = l[0]?.id || 'TUR';
   $('itt').value = itt;
 }
-function oturumBitti() { oturum = null; $('giris').hidden = false; $('cubuk').hidden = true; scrollTo(0, 0); }
+function oturumBitti() { oturum = null; OTURUM.sil(); $('giris').hidden = false; $('cubuk').hidden = true; scrollTo(0, 0); }
 $('giris').onsubmit = async e => {
   e.preventDefault(); mesaj('Giriş yapılıyor...', true);
   try {
     oturum = null;
     const r = await rest('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify({email: $('eposta').value.trim() || r4Posta($('girisItt').value), password: $('sifre').value})});
     if (!r.ok) throw Error('Giriş bilgileri yanlış.');
-    oturum = {token: (await r.json()).access_token};
+    const v = await r.json(); oturum = {token: v.access_token, yenile: v.refresh_token};
     const y = (await (await rest('/rest/v1/yetkiler?select=rol,ittifak')).json())[0];
     if (!y) throw Error('Bu hesabın yetkisi yok.');
-    Object.assign(oturum, y);
+    Object.assign(oturum, y, {ad: (() => { try { return localStorage.getItem('op_ad') || ''; } catch { return ''; } })()}); OTURUM.yaz(oturum);
   } catch (h) { oturum = null; return mesaj(h.message); }
-  $('sifre').value = ''; $('giris').hidden = true; $('cikis').hidden = false; mesaj('');
+  $('sifre').value = ''; await girildi();
+};
+async function girildi() {
+  $('giris').hidden = true; $('cikis').hidden = false; mesaj('');
   $('kim').textContent = kurucu() ? 'Kurucu girişi' : 'R4/R5 girişi: ' + oturum.ittifak;
   if (bolum && veri) { $('cubuk').hidden = false; return mesaj('Giriş yapıldı. Kaydet diyebilirsiniz.'); }   // süre dolduysa eldekini koru
-  await ittifaklar(); evGoster();
-};
+  $('yedekYukle').hidden = !kurucu(); await ittifaklar(); evGoster();
+}
 $('kaydet').onclick = kaydet;
 $('geriAl').onclick = geriAl;
 $('yedek').onclick = yedekIndir;
+$('yedekYukle').onclick = () => $('yedekDosya').click();
+$('yedekDosya').onchange = async () => {
+  const f = $('yedekDosya').files[0]; $('yedekDosya').value = ''; if (!f) return;
+  let y; try { y = JSON.parse(await f.text()); if (!Array.isArray(y.veriler) || !Array.isArray(y.yayinlar)) throw 0; } catch { return mesaj('Bu dosya bir site yedeği değil.'); }
+  const l = [...y.veriler.map(x => ['veriler', x]), ...y.yayinlar.map(x => ['yayinlar', x]), ...(y.operasyon || []).map(x => ['operasyon', x])];
+  if (!confirm(`${String(y.tarih).slice(0, 10)} yedeğindeki ${l.length} kayıt geri yüklensin mi? Aynı kayıtların şimdiki hâli değişir. Önce bugünkü yedek indirilir.`)) return;
+  await yedekIndir(); let n = 0;
+  for (const [t, x] of l) { mesaj(`Geri yükleniyor ${++n} / ${l.length}`, true); try { await sunucuya(t, x); } catch (e) { return mesaj(`${n - 1} kayıt yüklendi, sonra durdu: ${e.message}`, true); } }
+  mesaj(`✓ ${n} kayıt geri yüklendi.`, true);
+};
 $('kontrol').onclick = sistemKontrol;
 $('temizle').onclick = onbellekTemizle;
 ittifakListesi().then(l => secenekler('girisItt', l));
-$('cikis').onclick = () => location.reload();
+$('cikis').onclick = () => { OTURUM.sil(); kirli = false; location.reload(); };
+/* Bu sekmede daha önce girildiyse şifre yeniden sorulmaz */
+(async () => { oturum = OTURUM.al(); if (!oturum) return; const r = await rest('/rest/v1/yetkiler?select=rol,ittifak').catch(() => null), y = r?.ok && (await r.json())[0]; if (!y) { oturum = null; OTURUM.sil(); return; } Object.assign(oturum, y); await girildi(); })();
 try { localStorage.removeItem('portal_anahtar'); } catch {}
 </script>
-<script src="yz.js?v=41"></script>
-<script src="yonetim-yz.js?v=41"></script>
+<script src="yz.js?v=44"></script>
+<script src="yonetim-yz.js?v=44"></script>
 </body>
 </html>

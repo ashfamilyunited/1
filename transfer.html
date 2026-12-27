@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eyalet transferi</title><link rel="stylesheet" href="style.css?v=44"><script src="sayi.js?v=44"></script><script src="utc.js?v=44"></script><script src="resimler.js?v=44"></script><script src="hesap.js?v=44"></script>
+<body class="hesap"><div class="iki"><div><div class="kart"><h3>Transfer puanın</h3><label>Puan (milyon)<input id="p" type="number" min="0" step="0.1" inputmode="decimal" placeholder="örn. 60"></label><label>Elindeki transfer bileti<input id="e" type="number" min="0" inputmode="numeric"></label><p class="soluk">Puana ocak, şef ekipmanı, tılsım, kahraman, kahraman ekipmanı, evcil hayvan ve uzman gücü girer. Asker gücü girmez.</p></div>
+<div class="kart"><h3>Gitmeden önce</h3><div id="c"></div></div></div><aside class="sonuc"><div class="kart"><h3>Yaklaşık bilet</h3><p id="r" class="buyuk"></p><p id="x"></p><p><small>Tahmindir. Kesin sayıyı oyundaki transfer ekranı gösterir.</small></p></div></aside></div>
+<script>
+const sakla=hafizaAc('transfer'),T=CV('transfer',[[0,1],[46,8],[60,11],[80,14.5],[110,17.5],[130,20]]),C=['Son transferimin üzerinden 25 günden fazla geçti','Hedef eyalette 4’ten az karakterim var','İttifaktan çıktım','Başkan ya da transfer yöneticisi değilim','Savaşta değilim, yürüyüşlerim döndü','Gücüm hedef eyaletin sınırının altında','Kahraman nesli ve ocak dönemi hedefle aynı','Korumasız kaynaklarımı harcadım','Yeni ittifakım beni bekliyor'];
+kayit.c||={};$('p').value=kayit.p||'';$('e').value=kayit.e||'';C.forEach((m,i)=>{const l=el('label',null,'tik'),b=el('input');b.type='checkbox';b.checked=!!kayit.c[i];b.onchange=()=>{kayit.c[i]=b.checked;sakla()};l.append(b,el('span',m));$('c').append(l)});
+function ciz(){kayit.p=$('p').value;kayit.e=$('e').value;sakla();const p=+$('p').value;if(!p){$('r').textContent='Puanını yaz.';$('x').textContent='';return}
+let n=null;if(p<130){const i=T.findIndex(x=>x[0]>p),[a,b]=[T[i-1],T[i]];n=Math.round(a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0]))}$('r').textContent=n?`Yaklaşık ${n} bilet`:'20 biletten fazla (en çok 50)';const f=(n||20)-(+$('e').value||0);$('x').textContent=f>0?`En az ${f} bilet daha gerekebilir.`:n?'Biletin yetiyor gibi görünüyor.':''}
+$('p').oninput=$('e').oninput=ciz;ciz()</script>
