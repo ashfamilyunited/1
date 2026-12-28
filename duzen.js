@@ -24,6 +24,8 @@ const SAYFALAR = {
   kod: {...UST, icerik: parca('Kod listesi', ':scope>.izgara', 5), dugmeler: parca('Kod düğmeleri', ':scope>#kodBag', 15)},
   nap: {...UST, kale: parca('Kale', ':scope>.izgara>:nth-child(1)', 5), tesisler: parca('Tesisler', ':scope>.izgara>:nth-child(2)', 15), kurallar: parca('Eyalet kuralları', ':scope>.izgara>:nth-child(3)', 25)},
   kurallar: {...UST, icerik: parca('Kurallar', ':scope>div:not([data-tkutu])', 5)},
+  uyeler: {...UST, ben: parca('Katılım kutusu', ':scope>#ub-ben', 5), suz: parca('Rütbe düğmeleri', ':scope>#ub-suz', 15), ara: parca('Üye arama', ':scope>#ub-ara', 25), ...Object.fromEntries(['R5', 'R4', 'R3', 'R2', 'R1'].map((r, i) => [r.toLowerCase(), [r + ' üyeleri', ':scope>#ub-' + r.toLowerCase(), 'h3', '', 0, 35 + i * 10, 24, 10, 1]])), bos: parca('Boş liste yazısı', ':scope>#ub-bos', 85)},
+  katil: {...UST, ust: parca('Üst tanıtım', ':scope>#kb-ust', 5), neden: ['Neden biz', ':scope>#kb-neden', 'h3', '', 0, 15, 12, 10, 1], sart: ['Beklentilerimiz', ':scope>#kb-sart', 'h3', '', 12, 15, 12, 10, 1], itt: ['İttifak kartları', ':scope>#kb-itt', 'h2', '', 0, 25, 24, 10, 1], adim: ['Nasıl gelinir', ':scope>#kb-adim', 'h3', '', 0, 35, 24, 10, 1]},
   araclar: {...UST, icerik: parca('Hesaplayıcılar', ':scope>div:not([data-tkutu])', 5)}};
 const OZEL = {...BAS, icerik: parca('Sayfanın içeriği', ':scope>.ozelic', 3)};   // Yönetim > Sayfalar'dan eklenenler
 const sayfaMi = id => !!SAYFALAR[id] || /^s-\w+$/.test(id), hazirlar = (id, s) => id === 'ana' ? ANA_HAZIR : SAYFALAR[id] || (s?.ek ? BAS : OZEL);
@@ -113,8 +115,10 @@ function kutuTemizle(t, HZ) {
   return s;
 }
 const hazirYer = HZ => ({kutular: {}, pc: Object.fromEntries(Object.entries(HZ).map(([id, h]) => [id, {x: h[4], y: h[5], w: h[6], h: h[7]}]))});
+/* Kayıtlı sırada olmayan yeni düğmenin yeri: Üyeler ve Katıl ana sayfanın altına, eklenen sayfalar hesaplayıcıların üstüne, gerisi sona */
+const menuYeri = (sira, id) => { const y = id === 'katil' && sira.includes('uyeler') ? sira.indexOf('uyeler') + 1 : id === 'uyeler' || id === 'katil' ? sira.indexOf('ana') + 1 : id.startsWith('s-') && sira.includes('araclar') ? sira.indexOf('araclar') : sira.length; sira.splice(y, 0, id); };
 const MENU_SABIT = ['oda', 'yonetim', 'r4'];   // giriş kapıları gizlenemez: yönetim dışında kalınmasın
-const menuKimlik = id => /^(r4|oda|yonetim|ana|plan|etkinlik|rehber|kod|nap|kurallar|araclar|b-ittifak|b-eyalet|s-\w+|m-\w+)$/.test(id);
+const menuKimlik = id => /^(r4|oda|yonetim|ana|plan|etkinlik|rehber|kod|nap|kurallar|araclar|uyeler|katil|b-ittifak|b-eyalet|s-\w+|m-\w+)$/.test(id);
 function renkTemizle(r) { if (!RENK_MOD.includes(r?.mod) || r.mod === 'uyum') return null; const o = {mod: r.mod}; for (const a of ['zemin', 'zemin2', 'yazi', 'cizgi', 'vurgu']) if (renkMi(r[a])) o[a] = r[a]; return o; }
 function menuTemizle(m) {
   const o = {sira: [...new Set((Array.isArray(m.sira) ? m.sira : []).filter(x => typeof x === 'string' && menuKimlik(x) && x !== 'oda' && x !== 'yonetim'))], oge: {}};
@@ -286,7 +290,7 @@ function sayfaRenk(belge) {
   for (const q of ['header', '#menu', '.kisayollar']) { const e = document.querySelector(q); if (!e) continue; boya(e, s.menu ? {mod: 'ozel', zemin: s.menu} : null); e.classList.remove('t-renkli'); e.style.border = ''; }
 }
 /* ---------- sol menü ---------- */
-const menu = document.querySelector('#menu'), MENU_AD = {plan: 'Etkinlik planı', kurallar: 'Kurallar', oda: 'Operasyon odası', yonetim: 'Yönetim'};
+const menu = document.querySelector('#menu'), MENU_AD = {plan: 'Etkinlik planı', kurallar: 'Kurallar', oda: 'Operasyon odası', yonetim: 'Yönetim', uyeler: '👥 Üyeler', katil: '❄️ Eyaletimize katıl'};
 const menuEl = id => id === 'r4' ? menu.querySelector('.r4grup') : id === 'yonetim' ? menu.querySelector('.r4grup a[href="yonetim.html"]') : id === 'oda' ? menu.querySelector('.r4grup a[href="#oda"]')
   : id.startsWith('b-') ? menu.querySelector(`:scope>b[data-i18n="g_${id.slice(2)}"]`) : id.startsWith('m-') ? menu.querySelector(`:scope>[data-m="${id}"]`) : menu.querySelector(`:scope>a[href="#${id}"]`);
 const menuNo = e => e.classList.contains('r4grup') ? 'r4' : e.dataset.m || (e.tagName === 'B' ? 'b-' + (e.dataset.i18n || '').slice(2) : e.tagName === 'A' ? (e.getAttribute('href') || '').slice(1) : '');
@@ -305,7 +309,7 @@ function menuUygula() {
     if (!k.baslik) { const dis = /^https:\/\//.test(k.url || ''); e.href = dis ? k.url : k.hedef || '#ana'; e.target = dis ? '_blank' : ''; e.rel = dis ? 'noopener' : ''; }
     const y = menuYazi(e), ad = k.ad || (k.baslik ? 'Başlık' : 'Yeni düğme'); if (y.textContent !== ad) y.textContent = ad;
   }
-  for (const id of [...menu.children].map(menuNo).filter(menuKimlik)) if (!sira.includes(id)) { const i = sira.indexOf('araclar'); sira.splice(id.startsWith('s-') && i >= 0 ? i : sira.length, 0, id); }   // sonradan eklenen sayfa kaybolmasın
+  for (const id of [...menu.children].map(menuNo).filter(menuKimlik)) if (!sira.includes(id)) menuYeri(sira, id);   // sonradan eklenen sayfa kaybolmasın
   const simdi = [...menu.children].map(menuNo).filter(menuKimlik), istenen = sira.filter(menuEl);
   if (simdi.join() !== istenen.join()) istenen.forEach(id => koy(menuEl(id)));
   for (const id of new Set([...istenen, 'oda', 'yonetim'])) {
@@ -473,7 +477,7 @@ function tus(e) {
 const menuIlkHal = () => ({sira: [...menu.children].map(menuNo).filter(menuKimlik), oge: Object.fromEntries([...menu.children].filter(e => menuKimlik(menuNo(e)) && e.hidden).map(e => [menuNo(e), {g: 1}]))});
 const menum = () => {
   const m = taslak.menu ||= menuIlkHal();
-  for (const id of [...menu.children].map(menuNo).filter(menuKimlik)) if (!m.sira.includes(id)) { const i = m.sira.indexOf('araclar'); m.sira.splice(id.startsWith('s-') && i >= 0 ? i : m.sira.length, 0, id); }   // sonradan eklenen sayfa da taşınabilsin
+  for (const id of [...menu.children].map(menuNo).filter(menuKimlik)) if (!m.sira.includes(id)) menuYeri(m.sira, id);   // sonradan eklenen sayfa da taşınabilsin
   return m;
 };
 const mogesi = id => menum().oge[id] ||= {};
@@ -481,7 +485,7 @@ const madi = id => id === 'r4' ? 'R4/R5 kutusu' : (menuEl(id) && menuYazi(menuEl
 function msec(id) { secili = ''; msecili = id; panelTuru = 'moge'; kaplamaCiz(); menuKapCiz(); panelCiz(); }
 function menuKapCiz() {
   if (!mkaplama) return;
-  const g = menu.getBoundingClientRect(), eski = new Map([...mkaplama.children].map(c => [c.dataset.id, c])), sira = taslak.menu?.sira || [...menu.children].map(menuNo).filter(menuKimlik), hepsi = sira.flatMap(id => id === 'r4' ? ['r4', 'oda', 'yonetim'] : [id]);
+  const g = menu.getBoundingClientRect(), eski = new Map([...mkaplama.children].map(c => [c.dataset.id, c])), sira = taslak.menu ? menum().sira : [...menu.children].map(menuNo).filter(menuKimlik), hepsi = sira.flatMap(id => id === 'r4' ? ['r4', 'oda', 'yonetim'] : [id]);
   for (const id of [...hepsi, '_en']) {
     const e = id === '_en' ? null : menuEl(id); let c = eski.get(id); eski.delete(id);
     if (id !== '_en' && (!e || !e.offsetHeight)) { c?.remove(); continue; }

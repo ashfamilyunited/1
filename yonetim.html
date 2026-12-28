@@ -211,7 +211,10 @@ function evGoster() {
     const c = yap('button', null, 'ana'); c.type = 'button'; c.id = 'canliDuzenle'; c.style.gridColumn = '1/-1';
     c.append(yap('i', '✏️'), yap('span', 'Canlı düzenle'), yap('small', 'Yazıya, rehbere, tabloya ya da hesap sayısına dokun, değiştir')); c.lastChild.style.color = 'inherit';
     c.onclick = () => parent !== self && parent.canliAc ? parent.canliAc({...oturum}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
-    $('ev').prepend(c, d);
+    const s = yap('button', null, 'ana'); s.type = 'button'; s.id = 'ekDuzenle'; s.style.gridColumn = '1/-1';
+    s.append(yap('i', '🪟'), yap('span', 'Sekmeler ve pencereler'), yap('small', 'Üst sekmeler, giriş penceresi, karşılama yazısı')); s.lastChild.style.color = 'inherit';
+    s.onclick = () => parent !== self && parent.ekDuzenAc ? parent.ekDuzenAc({...oturum}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
+    $('ev').prepend(c, d, s);
   }
 }
 async function ac(id) {
