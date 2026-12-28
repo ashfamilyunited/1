@@ -189,6 +189,7 @@ pre.metin{max-height:none;line-height:1.7;font-size:.9rem;overflow-wrap:anywhere
 #napKale{grid-template-columns:1fr 1fr;display:grid;gap:8px}#napKale input:not([type=checkbox]){width:100%;min-width:0}
 .tyayin{position:sticky;bottom:0;z-index:5;background:var(--zemin);padding:8px 0;margin:8px 0 0;display:grid;grid-template-columns:2fr 1fr;gap:6px}.tyayin button{margin:0}
 </style>
+<link rel="stylesheet" href="uyelik.css?v=45">
 <script>
 try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mor: ['#b79cff', '#d5c6ff'], kirmizi: ['#ff7a72', '#ffaea8'], altin: ['#e6c15a', '#f2da92']}[JSON.parse(localStorage.getItem('portal_renk'))];
   if (r) { document.documentElement.style.setProperty('--ates', r[0]); document.documentElement.style.setProperty('--acik', r[1]); } } catch {}
@@ -197,10 +198,11 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <body>
 <div class="ust">
  <div><a href="index.html" id="siteDon">← Site</a><b>Operasyon odası</b><span id="kayitDurum" role="status"></span><select id="itt" translate="no" aria-label="İttifak" hidden></select><button id="cikis" class="ikinci" hidden>Çıkış</button></div>
- <div class="bolumler" id="bolumler" hidden><button data-b="savas">📋 Etkinlik planı</button><button data-b="nap">🛡 Tesisler ve kale</button><button data-b="kural">📜 Kurallar</button><button data-b="sohbet">💬 Sohbet</button><button data-b="hepsi" id="hepsiSekme" hidden>🤝 İttifaklar</button></div>
+ <div class="bolumler" id="bolumler" hidden><button data-b="savas">📋 Etkinlik planı</button><button data-b="uye">👥 Üyeler</button><button data-b="nap">🛡 Tesisler ve kale</button><button data-b="kural">📜 Kurallar</button><button data-b="sohbet">💬 Sohbet</button><button data-b="katil">❄️ Eyalete katıl</button><button data-b="hepsi" id="hepsiSekme" hidden>🤝 İttifaklar</button></div>
  <div id="etkBaslik" hidden><button class="ikinci" id="etkGeri">← Etkinlikler</button><img id="etkResim" alt=""><b id="etkAdi"></b></div>
 </div>
 <main>
+ <div id="selam" hidden></div>
  <form class="kart giris" id="giris">
   <h3>R4 / R5 girişi</h3>
   <label class="alan">İttifak<select id="girisItt" translate="no"></select></label>
@@ -220,6 +222,9 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
    <p class="ipucu">Oyuncu listesi, planlar ve kurallar tek bir yazı dosyası olarak iner.</p>
    <div class="dugmeler"><button type="button" class="ikinci" id="yedekAl">Yedeği indir</button></div></div>
  </section>
+
+ <section id="uyeBolum" hidden></section>
+ <section id="katilBolum" hidden></section>
 
  <section id="sohbetBolum" hidden>
   <div class="odalar" id="odalar"><button type="button" data-oda="itt">İttifakımız</button><button type="button" data-oda="ortak">Ortak sohbet</button></div>
@@ -318,7 +323,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <div class="cubuk" id="cubuk" hidden><button class="ikinci" id="geri" disabled>Geri al</button><button id="oto">Oyuncuları dağıt</button><button id="yayinla">Yayınla</button></div>
 <dialog id="binaPencere"><div class="bpUst"><div><b id="bpAd"></b><span id="bpSayi"></span></div><div class="bsSayi" id="bpAyar"></div><button class="ana" id="bpKapat">Tamam</button></div><p id="bpBilgi"></p><h4>Bu binada</h4><div class="cipler" id="bpIcinde"></div><h4>Eklemek için dokun</h4><input type="search" id="bpAra" placeholder="İsim ara" aria-label="İsim ara"><div class="cipler" id="bpBos"></div></dialog>
 <div id="mesaj" hidden role="status"></div>
-<script src="ceviri-ek.js?v=44"></script><script src="ceviri.js?v=44"></script>
+<script src="ceviri-ek.js?v=44"></script><script src="ceviri-uye.js?v=45"></script><script src="ceviri.js?v=44"></script>
 <script src="yz.js?v=44"></script>
 <script src="resimler.js?v=44"></script><script src="harita.js?v=44"></script><script src="tesis.js?v=44"></script>
 <script>
@@ -369,10 +374,10 @@ function oturumBitti() {
 }
 async function ac() {
   const ayniItt = oturum.rol === 'kurucu' ? (itt || $('girisItt').value || 'TUR') : oturum.ittifak;
-  if (itt === ayniItt) { $('giris').hidden = true; goster(adim); return gonder(); }  // oturum yenileme: eldekini koru
+  if (itt === ayniItt) { $('giris').hidden = true; goster(adim); window.odaAcildi?.(); return gonder(); }  // oturum yenileme: eldekini koru
   await yukle(ayniItt);
   $('giris').hidden = true; $('cikis').hidden = false; $('itt').hidden = $('hepsiSekme').hidden = oturum.rol !== 'kurucu'; $('bolumler').classList.toggle('besli', oturum.rol === 'kurucu'); $('itt').value = itt;
-  goster('secim');
+  goster('secim'); window.odaAcildi?.();
 }
 $('itt').onchange = async () => { const b = bolum; await gonder(); try { await yukle($('itt').value); if (b === 'savas') goster(adim); else await bolumAc(b); } catch (h) { $('itt').value = itt; mesaj(h.message); } };
 
@@ -387,7 +392,7 @@ async function yukle(yeniItt) {
   yoklamalar = l.find(x => x.id === 'yoklama')?.icerik.kayitlar || [];
   planlar = Object.fromEntries(l.filter(x => x.id.startsWith('plan-')).map(x => [x.id.slice(5), x.icerik]));
   tabanlar.clear(); for (const x of l) if (x.id === 'oyuncular' || x.id.startsWith('plan-')) tabanlar.set(itt + '|' + x.id, kopya(x.icerik));
-  window.gunlukYedek?.();
+  window.gunlukYedek?.(); window.odaAcildi?.();
 }
 function plan() {
   const o = OLAYLAR[olayId];
@@ -450,8 +455,8 @@ function goster(a) {
   $('bolumler').hidden = a !== 'secim';   // etkinlik açıkken ekran sade kalsın
   if (!a) { bolum = 'savas'; $('hepsiBolum').hidden = $('napBolum').hidden = $('kuralBolum').hidden = $('sohbetBolum').hidden = true; }
   $('secim').hidden = a !== 'secim'; $('etkinlik').hidden = $('etkBaslik').hidden = $('cubuk').hidden = a !== 'etk';
-  if (!a) return;
-  adim = a; bolum = 'savas'; $('hepsiBolum').hidden = $('napBolum').hidden = $('kuralBolum').hidden = $('sohbetBolum').hidden = true;
+  if (!a) return window.odaCikti?.();
+  window.odaBolum?.(''); adim = a; bolum = 'savas'; $('hepsiBolum').hidden = $('napBolum').hidden = $('kuralBolum').hidden = $('sohbetBolum').hidden = true;
   for (const b of $('bolumler').children) b.classList.toggle('secili', b.dataset.b === 'savas');
   sohbetYokla();
   if (a === 'secim') secimCiz();
@@ -559,14 +564,14 @@ async function bolumAc(b) {
   $('bolumler').hidden = false; bolum = b; for (const x of $('bolumler').children) x.classList.toggle('secili', x.dataset.b === b);
   for (const id of ['secim', 'etkinlik', 'etkBaslik', 'cubuk']) $(id).hidden = true;
   $('napBolum').hidden = b !== 'nap'; $('kuralBolum').hidden = b !== 'kural'; $('sohbetBolum').hidden = b !== 'sohbet'; $('hepsiBolum').hidden = b !== 'hepsi';
-  scrollTo(0, 0);
-  try { await (b === 'sohbet' ? sohbetAc() : b === 'nap' ? napAc() : b === 'hepsi' ? hepsiAc() : kuralAc()); } catch (h) { mesaj(h.message); }
+  window.odaBolum?.(b); scrollTo(0, 0);
+  try { await (b === 'uye' || b === 'katil' ? odaBolumAc(b) : b === 'sohbet' ? sohbetAc() : b === 'nap' ? napAc() : b === 'hepsi' ? hepsiAc() : kuralAc()); } catch (h) { mesaj(h.message); }
 }
 /* ---------- kurucu: bütün ittifakların etkinlikleri ve sohbet odaları ---------- */
 async function hepsiAc() {
   const oku = async y => { const r = await rest('/rest/v1/' + y); if (r.status === 401) { oturumBitti(); throw Error('Oturum süresi doldu.'); } if (!r.ok) throw Error('Veriler okunamadı (' + r.status + ').'); return r.json(); };
   $('hepsiListe').replaceChildren(yeni('p', 'Yükleniyor...'));
-  const [oy, yay, tak, son] = await Promise.all([oku('operasyon?select=ittifak,icerik&id=eq.oyuncular'), oku('yayinlar?select=ittifak,id,icerik'), oku('veriler?select=ittifak,icerik&dosya=eq.etkinlikler'),
+  const [oy, yay, tak, son] = await Promise.all([oku('operasyon?select=ittifak,icerik&id=eq.oyuncular'), oku('yayinlar?select=ittifak,id,icerik&id=neq.katil'), oku('veriler?select=ittifak,icerik&dosya=eq.etkinlikler'),
     Promise.all(ittListe.map(x => sohbetOku(x.id, 1).then(l => l[0], () => null)))]);
   if (bolum !== 'hepsi') return;
   const tarih = z => new Date(z).toLocaleString(yerel(), {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
@@ -1493,5 +1498,7 @@ if (self !== top) $('siteDon').hidden = true;   // site içinde açıldıysa
 </script>
 <script src="yardimci.js?v=44"></script>
 <script src="r4ek.js?v=44"></script>
+<script src="uye-ortak.js?v=45"></script>
+<script src="oda-ek.js?v=45"></script>
 </body>
 </html>

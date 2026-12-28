@@ -126,7 +126,7 @@ async function planlariCiz() {
   if (!kutu) return;
   let l = [];
   try {   // bütün ittifakların yayınları birlikte okunur
-    const r = await fetch(`${SB}/rest/v1/yayinlar?select=ittifak,id,icerik`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
+    const r = await fetch(`${SB}/rest/v1/yayinlar?select=ittifak,id,icerik&id=neq.katil`, {headers: {apikey: SB_KEY}, cache: 'no-store'});
     if (r.ok) l = await r.json();
   } catch (e) { console.warn(e); }
   if (secim !== ittifak) return;
