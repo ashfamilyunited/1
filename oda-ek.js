@@ -13,11 +13,11 @@ const kim = () => oturum.ad || (kurucuMu() ? 'Kurucu' : 'R4');
 let uyeler = [], uyeSahip = '', kurulu = true, sonSilinen = null;
 const bekler = () => uyeler.filter(x => x.durum === 'bekliyor'), onayli = () => uyeler.filter(x => x.durum === 'onayli');
 async function uyeOku(sahip = itt) {
-  try { const l = await sorgu(`uyeler?select=*&ittifak=eq.${encodeURIComponent(sahip)}&order=id.asc&limit=1000`); if (sahip !== itt) return false; uyeler = l; uyeSahip = sahip; kurulu = true; }
+  try { const l = await sorgu(`uyeler?select=*&ittifak=eq.${encodeURIComponent(sahip)}&order=id.asc&limit=1000`); if (sahip !== itt) return false; uyeler = l.map(x => ({...x, rutbe: U.rutbe(x.rutbe)})); uyeSahip = sahip; kurulu = true; }
   catch (h) { if (h.kod !== 404) throw h; kurulu = false; uyeler = []; uyeSahip = sahip; }
   rozet(); return true;
 }
-function rozet() { const b = document.querySelector('[data-b=uye]'), n = bekler().length; b.textContent = CEVIRI.cevir('👥 Üyeler') + (n ? ` (${n})` : ''); b.classList.toggle('yeni', n > 0); }
+function rozet() { const b = document.querySelector('[data-b=uye]'), n = bekler().length; $$('uyeRozet').textContent = n || ''; b.classList.toggle('yeni', n > 0); }
 /* Onaylanan isim etkinliklerdeki "Tüm oyuncular" listesine de girer */
 function listeyeAl(l) {
   for (const {ad, eski} of l) {
@@ -26,11 +26,14 @@ function listeyeAl(l) {
   }
   oyuncuDegisti();
 }
+/* Onaylarken rütbe seçilir: hazır gelen R1, isim değiştirende eski rütbesi */
+const secimler = new Map(), secimi = x => secimler.get(x.id) || uyeler.find(y => y.durum === 'onayli' && x.eski_ad && y.ad === x.eski_ad)?.rutbe || 'R1';
 async function onayla(l) {
+  if (l.some(x => secimi(x) === 'R5') && !confirm(`${l.filter(x => secimi(x) === 'R5').map(x => x.ad).join(', ')} R5 olarak eklensin mi? Emin misin?`)) return uyeCiz();
   const sahip = itt, tamam = []; let hata;
-  for (const x of l) try { tamam.push(await sorgu('rpc/uye_onayla', {method: 'POST', body: JSON.stringify({p_id: x.id, p_kim: kim()})})); } catch (h) { hata = h; break; }
+  for (const x of l) try { tamam.push(await sorgu('rpc/uye_onayla', {method: 'POST', body: JSON.stringify({p_id: x.id, p_kim: kim(), p_rutbe: secimi(x)})})); } catch (h) { hata = h; break; }
   if (sahip !== itt) return;
-  if (tamam.length) { listeyeAl(tamam.map(x => ({ad: x.ad, eski: x.eski_ad}))); gunlukEkle(`${etiketi(sahip)}: ${tamam.map(x => x.eski_ad ? `${x.eski_ad} → ${x.ad}` : x.ad).slice(0, 8).join(', ')}${tamam.length > 8 ? ` ve ${tamam.length - 8} kişi` : ''} üye listesine alındı`); }
+  if (tamam.length) { listeyeAl(tamam.map(x => ({ad: x.ad, eski: x.eski_ad}))); gunlukEkle(`${etiketi(sahip)}: ${tamam.map(x => x.eski_ad ? `${x.eski_ad} → ${x.ad}` : `${x.ad} (${x.rutbe})`).slice(0, 8).join(', ')}${tamam.length > 8 ? ` ve ${tamam.length - 8} kişi` : ''} üye listesine alındı`); }
   await uyeOku(); uyeCiz(); selam(bekler().length ? 'yenile' : 'bitti'); mesaj(hata ? hata.message : `✓ ${tamam.length} üye onaylandı.`);
 }
 const degistir = (x, v) => sorgu(`uyeler?id=eq.${x.id}`, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(v)});
@@ -56,10 +59,20 @@ async function elleEkle(ad, rutbe) {
   listeyeAl([{ad}]); gunlukEkle(`${etiketi(itt)}: ${ad} (${rutbe}) üye listesine eklendi`); await uyeOku(); uyeCiz(); mesaj('✓ Eklendi.'); return true;
 }
 async function kayitlilardan() {
-  const var_ = new Set(uyeler.map(x => U.ozu(x.ad))), l = []; for (const o of oyuncular) { const a = o.ad.trim().slice(0, 30); if (a.length > 1 && !var_.has(U.ozu(a))) { var_.add(U.ozu(a)); l.push({ad: a, rutbe: 'Üye'}); } }
+  const var_ = new Set(uyeler.map(x => U.ozu(x.ad))), l = []; for (const o of oyuncular) { const a = o.ad.trim().slice(0, 30); if (a.length > 1 && !var_.has(U.ozu(a))) { var_.add(U.ozu(a)); l.push({ad: a, rutbe: 'R1'}); } }
   if (!l.length) return mesaj('Kayıtlı oyuncuların hepsi zaten üye listesinde.');
   if (!confirm(`${l.length} kayıtlı oyuncu üye listesine eklensin mi? İsimleri sitede herkes görür.`)) return;
   await ekleSunucu(l); gunlukEkle(`${etiketi(itt)}: ${l.length} kayıtlı oyuncu üye listesine eklendi`); await uyeOku(); uyeCiz(); mesaj(`✓ ${l.length} üye eklendi.`);
+}
+/* Birkaç kişiye birden rütbe */
+const isaretli = new Set(); let toplu = false, suzgec = '';
+async function topluVer(r) {
+  const l = onayli().filter(x => isaretli.has(x.id) && x.rutbe !== r); if (!isaretli.size) return mesaj('Önce en az bir kişi işaretle.'); if (!l.length) return mesaj('Seçilenler zaten ' + r + '.');
+  if ((r === 'R5' || l.some(x => x.rutbe === 'R5')) && !confirm(`${l.length} kişinin rütbesi ${r} olsun mu? İçinde R5 var, emin misin?`)) return;
+  const eski = l.map(x => [x, x.rutbe]), sahip = itt; await sorgu(`uyeler?id=in.(${l.map(x => x.id).join(',')})`, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({rutbe: r})});
+  gunlukEkle(`${etiketi(sahip)}: ${l.slice(0, 8).map(x => x.ad).join(', ')}${l.length > 8 ? ` ve ${l.length - 8} kişi` : ''} → ${r}`);
+  geriAlinan = {yazi: `${l.length} kişi → ${r}`, sahip, f: async () => { for (const e of new Set(eski.map(x => x[1]))) await sorgu(`uyeler?id=in.(${eski.filter(x => x[1] === e).map(x => x[0].id).join(',')})`, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({rutbe: e})}); gunlukEkle(`${etiketi(sahip)}: toplu rütbe geri alındı`); }};
+  isaretli.clear(); await uyeOku(); uyeCiz(); mesaj(`✓ ${l.length} kişi ${r} oldu.`);
 }
 let uyeAra = '';
 function uyeCiz() {
@@ -68,13 +81,15 @@ function uyeCiz() {
   const b = bekler(), o = onayli(), red = uyeler.filter(x => x.durum === 'red'), par = [];
   if (geriAlinan?.sahip === itt) { const g = geriAlinan; par.push(kutu('uyegeri', ham(yeni('b', g.yazi)), dg('Geri al', dene(async () => { geriAlinan = null; await g.f(); await uyeOku(); uyeCiz(); mesaj('✓ Geri alındı.'); })))); }
   const bas = kutu('kbas', yeni('h3', 'Yeni katılanlar'), b.length > 1 && dg(`Hepsini onayla (${b.length})`, dene(async e => { e.target.disabled = true; await onayla(b); }), 'ana'));
-  par.push(kutu('kart', bas, ...(b.length ? b.map(x => { const y = yeni('span', null, 'uad'); y.append(ham(yeni('b', x.ad)), yeni('small', x.eski_ad ? 'İsim değişikliği, eski adı:' : gecen(x.zaman))); if (x.eski_ad) y.append(ham(yeni('small', x.eski_ad))); return kutu('uyesatir', y, dg('Onayla', dene(async e => { e.target.disabled = true; await onayla([x]); }), 'ana'), dg('Reddet', dene(async () => { await degistir(x, {durum: 'red'}); await uyeOku(); uyeCiz(); selam('yenile'); }), 'tehlike')); }) : [yeni('p', 'Onay bekleyen yok. Siteye ilk giren üyeler adını yazınca burada görünür.', 'ipucu')])));
+  par.push(kutu('kart', bas, ...(b.length ? b.map(x => { const y = yeni('span', null, 'uad'); y.append(ham(yeni('b', x.ad)), yeni('small', x.eski_ad ? 'İsim değişikliği, eski adı:' : gecen(x.zaman))); if (x.eski_ad) y.append(ham(yeni('small', x.eski_ad))); const sec = rutbeSec(secimi(x)); sec.setAttribute('aria-label', x.ad + ' rütbesi'); sec.onchange = () => secimler.set(x.id, sec.value); return kutu('uyesatir yeniuye', y, sec, dg('Onayla', dene(async e => { e.target.disabled = true; await onayla([x]); }), 'ana'), dg('Reddet', dene(async () => { await degistir(x, {durum: 'red'}); await uyeOku(); uyeCiz(); selam('yenile'); }), 'tehlike')); }) : [yeni('p', 'Onay bekleyen yok. Siteye ilk giren üyeler adını yazınca burada görünür.', 'ipucu')])));
   const f = yeni('form', null, 'uyeekle'), ad = yeni('input'), r = rutbeSec('R4'); ad.maxLength = 30; ad.placeholder = 'Oyuncunun adı'; ad.setAttribute('aria-label', 'Oyuncunun adı'); f.append(ad, r, yeni('button', 'Ekle', 'ana')); f.onsubmit = dene(async e => { e.preventDefault(); if (await elleEkle(ad.value, r.value)) { const y = $$('uyeBolum').querySelector('.uyeekle input'); y?.focus(); } });
   const ara = yeni('input'), liste = yeni('div'); ara.type = 'search'; ara.placeholder = 'Üye ara'; ara.setAttribute('aria-label', 'Üye ara'); ara.value = uyeAra; ara.className = 'uyeara'; ara.hidden = o.length < 9;
-  const ciz = () => liste.replaceChildren(...U.RUTBE.flatMap(rt => { const l = o.filter(x => x.rutbe === rt && U.ozu(x.ad).includes(U.ozu(uyeAra))).sort((x, y) => x.ad.localeCompare(y.ad, 'tr')); if (!l.length && (rt === 'R3' || rt === 'Üye' || uyeAra)) return []; const h = yeni('h4', null, 'uyebas'); h.append(yeni('span', U.SIMGE[rt] + ' '), yeni('span', rt === 'Üye' ? 'Üyeler' : rt), ham(yeni('em', l.length))); return [h, ...(l.length ? l.map(x => { const s = rutbeSec(x.rutbe); s.setAttribute('aria-label', x.ad + ' rütbesi'); s.onchange = dene(() => rutbeVer(x, s.value)); const c = dg('✕', dene(() => sil(x)), 'tehlike'); c.setAttribute('aria-label', x.ad + ' çıkar'); return kutu('uyesatir', ham(yeni('b', x.ad, 'uad')), s, c); }) : [yeni('p', rt === 'R5' ? 'R5 henüz yazılmadı.' : 'R4 henüz yazılmadı.', 'ipucu')])]; })); ara.oninput = () => { uyeAra = ara.value; ciz(); }; ciz();
-  par.push(kutu('kart', yeni('h3', 'Kadromuz'), yeni('p', 'Burada ne yazarsa sitedeki Üyeler sayfasında o görünür. Rütbeyi buradan verirsin.', 'ipucu'), f, ara, liste, kutu('dugmeler', oyuncular.length > 0 && dg('Kayıtlı oyunculardan al', dene(kayitlilardan)))));
+  const suz = kutu('uyesuz', ...['', ...U.RUTBE].map(r => { const b = dg(r || 'Hepsi', () => { suzgec = r; uyeCiz(); }, (suzgec === r ? 'secili ' : '') + r.toLowerCase()); b.setAttribute('aria-pressed', suzgec === r); b.append(ham(yeni('em', r ? o.filter(x => x.rutbe === r).length : o.length))); return b; }));
+  const ts = rutbeSec('R3'), ty = yeni('b'), tyaz = () => ty.textContent = isaretli.size + ' kişi seçili', tk = toplu && kutu('uyetoplu', ty, ts, dg('Rütbeyi ver', dene(() => topluVer(ts.value)), 'ana'), dg('Görünenleri seç', () => { liste.querySelectorAll('input[type=checkbox]').forEach(c => isaretli.add(+c.dataset.id)); ciz(); tyaz(); })); tyaz();
+  const ciz = () => liste.replaceChildren(...U.RUTBE.filter(rt => !suzgec || suzgec === rt).flatMap(rt => { const l = o.filter(x => x.rutbe === rt && U.ozu(x.ad).includes(U.ozu(uyeAra))).sort((x, y) => x.ad.localeCompare(y.ad, 'tr')); if (!l.length && !suzgec && (rt < 'R4' || uyeAra)) return []; const h = yeni('h4', null, 'uyebas'); h.append(yeni('span', U.SIMGE[rt] + ' '), yeni('span', rt), ham(yeni('em', l.length))); return [h, ...(l.length ? l.map(x => { const s = rutbeSec(x.rutbe); s.setAttribute('aria-label', x.ad + ' rütbesi'); s.onchange = dene(() => rutbeVer(x, s.value)); const c = dg('✕', dene(() => sil(x)), 'tehlike'); c.setAttribute('aria-label', x.ad + ' çıkar'); let t = null; if (toplu) { t = yeni('input'); t.type = 'checkbox'; t.dataset.id = x.id; t.checked = isaretli.has(x.id); t.setAttribute('aria-label', x.ad + ' seç'); t.onchange = () => { t.checked ? isaretli.add(x.id) : isaretli.delete(x.id); tyaz(); }; } return kutu('uyesatir', t, ham(yeni('b', x.ad, 'uad')), s, c); }) : [yeni('p', uyeAra ? 'Bu isimde üye yok.' : rt === 'R5' ? 'R5 henüz yazılmadı.' : rt === 'R4' ? 'R4 henüz yazılmadı.' : 'Bu rütbede üye yok.', 'ipucu')])]; })); ara.oninput = () => { uyeAra = ara.value; ciz(); }; ciz();
+  par.push(kutu('kart', yeni('h3', 'Kadromuz'), yeni('p', 'Burada ne yazarsa sitedeki Üyeler sayfasında o görünür. Rütbeyi buradan verirsin.', 'ipucu'), f, suz, ara, tk, liste, kutu('dugmeler', o.length > 0 && dg(toplu ? '✓ Seçimi bitir' : 'Birkaç kişiye birden rütbe ver', () => { toplu = !toplu; isaretli.clear(); uyeCiz(); }), oyuncular.length > 0 && dg('Kayıtlı oyunculardan al', dene(kayitlilardan)))));
   if (red.length) { const d = yeni('details', null, 'kart'); d.append(yeni('summary', `Reddedilenler (${red.length})`), ...red.map(x => kutu('uyesatir', ham(yeni('b', x.ad, 'uad')), dg('Yeniden beklet', dene(async () => { await degistir(x, {durum: 'bekliyor'}); await uyeOku(); uyeCiz(); }))))); par.push(d); }
-  if (kurucuMu()) par.push(sozKarti()); k.replaceChildren(...par);
+  if (kurucuMu()) par.push(sozKarti()); for (const e of par) e.dataset.ek ||= e.matches('.uyegeri') ? 'geri' : {'Yeni katılanlar': 'yeni', Kadromuz: 'kadro', 'Karşılama sözleri': 'sozler'}[e.querySelector('h3,summary').textContent] || 'red'; k.replaceChildren(...par);
 }
 const rutbeSec = v => { const s = yeni('select'); s.append(...U.RUTBE.map(r => new Option(CEVIRI.cevir(r), r))); s.value = v; s.setAttribute('aria-label', 'Rütbe'); return s; };
 const gecen = z => { const s = Math.floor((Date.now() - new Date(z)) / 36e5); return s < 1 ? 'Az önce' : s < 24 ? `${s} saat önce` : `${Math.floor(s / 24)} gün önce`; };
@@ -140,7 +155,7 @@ async function katilAc() {
   const [l, tak] = await Promise.all([sorgu('yayinlar?select=ittifak,icerik&id=eq.katil'), sorgu('veriler?select=ittifak,icerik&dosya=eq.etkinlikler')]); if (sahip !== itt) return;
   takvimler = tak; const genel = U.katilDoldur(l.find(x => x.ittifak === '_site')?.icerik), par = [];
   par.push(kartDuzen(sahip, kopya(l.find(x => x.ittifak === sahip)?.icerik || {alim: true, etkinlik: []})));
-  if (kurucuMu()) par.push(genelDuzen(genel));
+  par[0].dataset.ek = 'kartim'; if (kurucuMu()) { par.push(genelDuzen(genel)); par[1].dataset.ek = 'genel'; }
   const diger = yeni('div', null, 'ikartlar'); diger.append(...ittListe.filter(x => x.id !== sahip).map(x => {
     const v = l.find(y => y.ittifak === x.id)?.icerik; let alt;
     if (kurucuMu()) { const g = (genel.gizli || []).includes(x.id); alt = kutu('dugmeler', dg('Düzenle', dene(async () => { await gonder(); await yukle(x.id); $('itt').value = itt; await bolumAc('katil'); })), dg(g ? 'Sitede göster' : 'Siteden gizle', dene(async () => { const y = {...genel, gizli: g ? genel.gizli.filter(i => i !== x.id) : [...(genel.gizli || []), x.id]}; await yayinla('_site', y); katilAc(); }))); }
@@ -148,7 +163,7 @@ async function katilAc() {
     if (!U.doluMu(v)) { const b = yeni('article', null, 'kart ikart'); b.append(kutu('ikust', ham(yeni('b', x.etiket.slice(0, 6), 'ikrozet'))), yeni('p', 'Bu ittifak kartını henüz doldurmadı.', 'ipucu'), alt); return b; }
     return U.kart(x.etiket, v, takvimler.find(t => t.ittifak === x.id)?.icerik?.etkinlikler, {alt});
   }));
-  if (diger.childElementCount) par.push(yeni('h3', 'Diğer ittifaklar', 'baslikk'), diger); k.replaceChildren(...par);
+  if (diger.childElementCount) { const h = yeni('h3', 'Diğer ittifaklar', 'baslikk'); h.dataset.ek = 'digerbaslik'; diger.dataset.ek = 'diger'; par.push(h, diger); } k.replaceChildren(...par);
 }
 function kartDuzen(sahip, v) {
   const d = yeni('div', null, 'kart'), on = yeni('div', null, 'konizle'), tak = takvimler.find(t => t.ittifak === sahip)?.icerik?.etkinlikler || [], etiket = etiketi(sahip); v.etkinlik ||= [];
@@ -173,9 +188,9 @@ window.odaBolumAc = async b => { if (b === 'uye') { await uyeOku(); uyeCiz(); } 
 let sonItt = '', giris = '';
 window.odaAcildi = async () => {   // girişte, oturum geri gelince ve ittifak değişince
   if (!oturum) return; const anahtar = oturum.rol + itt; if (sonItt === anahtar) return goster_(); sonItt = anahtar;
-  const ilk = giris !== oturum.ad; giris = oturum.ad; geriAlinan = null; const v = await selamVeri(ilk); if (!v) return; durum = v; selam('giris'); if (bolum === 'uye') uyeCiz();
+  const ilk = giris !== oturum.ad; giris = oturum.ad; geriAlinan = null; isaretli.clear(); secimler.clear(); $$('odaDuzenle').hidden = !kurucuMu(); const v = await selamVeri(ilk); if (!v) return; durum = v; selam('giris'); if (bolum === 'uye') uyeCiz();
 };
-window.odaCikti = () => { sonItt = ''; durum = null; $$('selam').hidden = true; };
+window.odaCikti = () => { $$('odaDuzenle').hidden = true; sonItt = ''; durum = null; $$('selam').hidden = true; };
 setInterval(async () => { if (!oturum || !durum || document.hidden || !$('giris').hidden || !kurulu) return; const n = bekler().length; try { if (!await uyeOku()) return; } catch { return; } if (bekler().length !== n) { selam('yenile'); if (bolum === 'uye' && !$$('uyeBolum').contains(document.activeElement)) uyeCiz(); } }, 90000);
 if (oturum && itt) odaAcildi();
 })();

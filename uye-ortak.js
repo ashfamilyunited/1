@@ -332,5 +332,5 @@ function kart(etiket, k, takvim = [], ek = {}) {
   if (ek.alt) a.append(ek.alt);
   const z = gunOnce(k.z); if (z) a.append(e('small', z, 'ikz')); return a;
 }
-window.UYE = {SOZ, satirlar, iz, sec, al, yaz, ozu, KATIL, katilDoldur, kart, doluMu, resimMi, RUTBE: ['R5', 'R4', 'R3', 'Üye'], SIMGE: {R5: '👑', R4: '⭐', R3: '🛡️', 'Üye': '❄️'}};
+window.UYE = {SOZ, satirlar, iz, sec, al, yaz, ozu, KATIL, katilDoldur, kart, doluMu, resimMi, RUTBE: ['R5', 'R4', 'R3', 'R2', 'R1'], rutbe: r => /^R[1-5]$/.test(r) ? r : 'R1', SIMGE: {R5: '👑', R4: '⭐', R3: '🛡️', R2: '⚔️', R1: '❄️'}};
 })();

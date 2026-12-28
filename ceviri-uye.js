@@ -46,6 +46,12 @@ Listeye katıl|Join the list
 Bu ittifakın listesi henüz boş. İlk sen katıl.|This list is still empty. Be the first to join.
 Üye ara|Search members
 Bu isimde üye yok.|No member with this name.
+Bu rütbede üye yok.|No member with this rank.
+Birkaç kişiye birden rütbe ver|Set rank for several people
+✓ Seçimi bitir|✓ Finish selecting
+Rütbeyi ver|Set rank
+Görünenleri seç|Select all shown
+Önce en az bir kişi işaretle.|Tick at least one person first.
 İttifak lideri|Alliance leader
 Yeni oyuncu alıyoruz|Open to new players
 Şu an yeni oyuncu almıyoruz|Not taking new players right now
@@ -149,7 +155,7 @@ const eski = window.CEVIRI_DESEN;
 window.CEVIRI_DESEN = c => [
   [/^(\d+) eyaletine gel$/, m => `Come to state ${m[1]}`],
   [/^Üye alıyoruz · (\d+) yer$/, m => `Recruiting · ${m[1]} spots`], [/^Son güncelleme: (\d+) gün önce$/, m => `Updated ${m[1]} days ago`], [/^Hepsini onayla \((\d+)\)$/, m => `Approve all (${m[1]})`],
-  [/^(\d+) üye onay bekliyor$/, m => `${m[1]} waiting for approval`], [/^(\d+) saat önce$/, m => `${m[1]} hours ago`], [/^(\d+) gün önce$/, m => `${m[1]} days ago`], [/^Reddedilenler \((\d+)\)$/, m => `Rejected (${m[1]})`],
+  [/^(\d+) kişi seçili$/, m => `${m[1]} selected`], [/^(\d+) üye onay bekliyor$/, m => `${m[1]} waiting for approval`], [/^(\d+) saat önce$/, m => `${m[1]} hours ago`], [/^(\d+) gün önce$/, m => `${m[1]} days ago`], [/^Reddedilenler \((\d+)\)$/, m => `Rejected (${m[1]})`],
   [/^✓ (\d+) üye onaylandı\.$/, m => `✓ ${m[1]} approved.`], [/^✓ (\d+) üye eklendi\.$/, m => `✓ ${m[1]} added.`],
   [/^(\d+) günde bir(?:, (\d\d:\d\d UTC))?$/, m => `Every ${m[1]} days${m[2] ? ', ' + m[2] : ''}`], [/^(Her gün|Her hafta|2 haftada bir|4 haftada bir), (\d\d:\d\d UTC)$/, m => `${c(m[1])}, ${m[2]}`],
   [/^(\d+) gün (\d+) saat sonra$/, m => `in ${m[1]} d ${m[2]} h`], [/^(\d+) saat (\d+) dakika sonra$/, m => `in ${m[1]} h ${m[2]} min`], [/^(\d+) dakika sonra$/, m => `in ${m[1]} min`],
