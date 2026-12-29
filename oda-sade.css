@@ -1,0 +1,34 @@
+/* Operasyon odası: sade görünüm. Bu dosya ile oda-sade.js kaldırılırsa oda eski hâline döner. */
+#bolumler button{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+#bolumler:not([hidden]),#bolumler.besli:not([hidden]){display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)!important}
+#bolumler i{font-style:normal}#bolumler #uyeRozet:not(:empty){margin:0}
+main>section>.baslikk{margin:18px 0 4px}main>section>.baslikk:first-child{margin-top:4px}
+/* karşılama: tek küçük kutu, yalnız ilk sayfada */
+#selam{padding:14px 16px;border-color:var(--cizgi);background:var(--kart)}#selam .selamust h2{font-size:1.25rem}#selam .selamsoz{margin-top:4px;font:500 1rem/1.4 Barlow,sans-serif}#selam .selamalt{margin-top:0;font-weight:500;font-size:.95rem}#selam .selamx{display:none}
+#selam .selamis::before{content:none}#selam .selamis button{min-height:46px}
+/* etkinlik kartları */
+.etkKartlar button{padding:12px}.etkKartlar img{width:52px;height:52px}.etkKartlar button>div{min-width:0}.etkKartlar .hal{display:inline-block;margin-top:3px;font-size:.85rem;font-weight:600;color:var(--soluk)}.etkKartlar .hal.taslak{color:var(--acik)}.etkKartlar .hal.yayin{color:#4fd08a}
+#secim>details.kart{margin:0 0 10px}
+/* üyeler */
+.uyekat{border-top:1px solid var(--cizgi)}.uyekat>summary{display:flex!important;align-items:center;gap:8px;min-height:52px!important;list-style:none;color:var(--rr)}.uyekat>summary::-webkit-details-marker{display:none}.uyekat>summary::after{content:'▾';margin-inline-start:auto;color:var(--soluk)}.uyekat[open]>summary::after{content:'▴'}.uyekat>summary em{font:500 .95rem Barlow,sans-serif;color:var(--soluk)}
+.uyekat>div{padding-bottom:10px}#uyeBolum .uyekat .ipucu{margin:0}
+@media(min-width:900px){.uyekat>div{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}}
+/* ek bilgiler */
+.sadeek{margin:14px 0 0;border:1px solid var(--cizgi);border-radius:12px;padding:0 14px}.sadeek>summary{display:flex;align-items:center;min-height:50px!important;cursor:pointer;font:600 1rem Barlow,sans-serif!important}.sadeek>summary{list-style:none}.sadeek>summary::-webkit-details-marker{display:none}.sadeek>summary::after{content:'▾';margin-inline-start:auto;color:var(--soluk)}.sadeek[open]>summary::after{content:'▴'}.sadeek[open]{padding-bottom:14px}.sadeek .kart{padding:14px 0 0;margin:0;background:none;border:0;border-top:1px solid var(--cizgi);border-radius:0}
+/* etkinlik ekranı: 1 oyuncular, 2 binalar, 3 saat ve mesaj */
+#etkinlik .kbas .adim{display:inline-grid;flex:none!important;place-items:center;width:26px;height:26px;margin:0;border-radius:50%;background:var(--ates);color:#1d0f02;font:700 .95rem Barlow,sans-serif}#etkinlik .kbas{align-items:center}
+#etkinlik .sadeek{margin:0 0 14px}#etkinlik .yan>.sadeek.kart{padding:0 18px;margin:0}#etkinlik .yan>.sadeek[open]{padding-bottom:16px}
+@media(min-width:960px){.duzen{grid-template-columns:350px minmax(0,1fr)}.duzen>.yan{order:-1}}
+@media(max-width:959px){.duzen>.yan{display:contents}.duzen>.yan>*{order:3}.duzen>.yan>.ilkadim{order:1}.duzen>#binaKart{order:2}}
+/* telefon: bölümler altta, uygulama gibi */
+@media(max-width:799px){
+ .etkKartlar{grid-template-columns:1fr 1fr;gap:8px}.etkKartlar button{flex-direction:column;align-items:flex-start;gap:6px;height:100%}.etkKartlar img{width:44px;height:44px}.etkKartlar b{font-size:1.1rem;line-height:1.2}
+ #selam .selamis{display:grid;gap:8px}
+ #bolumler i{font-size:1.25rem;line-height:1}#bolumler button{position:relative;flex-direction:column;gap:3px;min-height:54px;padding:5px 1px;border:0;background:none;border-radius:10px;color:var(--soluk);font-size:.74rem;font-weight:600}
+ #bolumler button.secili{background:color-mix(in srgb,var(--ates) 18%,transparent);color:var(--acik)}
+ #bolumler #uyeRozet:not(:empty){position:absolute;top:2px;left:calc(50% + 6px);padding:0 6px;font-size:.72rem}#bolumler button.yeni[data-b=sohbet]::after{content:'';position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:#f87171}
+ #bolumler:not([hidden]){gap:2px!important}
+ body:not(.gomulu) #bolumler:not([hidden]){position:fixed;z-index:6;left:0;right:0;bottom:0;max-width:none;margin:0;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--cizgi)}
+ body:not(.gomulu):has(#bolumler:not([hidden])) main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ body:not(.gomulu) .tyayin{bottom:calc(64px + env(safe-area-inset-bottom))}
+}

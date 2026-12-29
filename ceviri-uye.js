@@ -1,5 +1,17 @@
 /* Üyelik, karşılama ve "Eyaletimize katıl" için İngilizce sözlük. Satır biçimi: Türkçe|İngilizce */
 window.CEVIRI_EK = (window.CEVIRI_EK || '') + `
+Yedek kayıtlar|Backups
+Sohbet|Chat
+Katılım|Join card
+İttifaklar|Alliances
+Birine dokun, oyuncuları dağıt, yayınla.|Tap one, assign the players, publish.
+Henüz hazırlanmadı|Not prepared yet
+Kayıtlar ve takip|Records and tracking
+Bina aç ya da kapat|Turn buildings on or off
+Onay bekleyen yok.|No one is waiting for approval.
+Adın yanındaki listeden rütbe ver. Sitede hemen görünür.|Set the rank from the list next to the name. It shows on the site right away.
+Ek bilgiler (istersen)|More details (optional)
+Diğer ittifakların kartları|Other alliances' cards
 🏠 Ana sayfa|🏠 Home
 👥 Üyeler|👥 Members
 ❄️ Eyaletimize katıl|❄️ Join our state
@@ -156,6 +168,7 @@ window.CEVIRI_DESEN = c => [
   [/^(\d+) eyaletine gel$/, m => `Come to state ${m[1]}`],
   [/^Üye alıyoruz · (\d+) yer$/, m => `Recruiting · ${m[1]} spots`], [/^Son güncelleme: (\d+) gün önce$/, m => `Updated ${m[1]} days ago`], [/^Hepsini onayla \((\d+)\)$/, m => `Approve all (${m[1]})`],
   [/^(\d+) kişi seçili$/, m => `${m[1]} selected`], [/^(\d+) üye onay bekliyor$/, m => `${m[1]} waiting for approval`], [/^(\d+) saat önce$/, m => `${m[1]} hours ago`], [/^(\d+) gün önce$/, m => `${m[1]} days ago`], [/^Reddedilenler \((\d+)\)$/, m => `Rejected (${m[1]})`],
+  [/^(\d+) oyuncu, yayınlanmadı$/, m => `${m[1]} players, not published`],
   [/^✓ (\d+) üye onaylandı\.$/, m => `✓ ${m[1]} approved.`], [/^✓ (\d+) üye eklendi\.$/, m => `✓ ${m[1]} added.`],
   [/^(\d+) günde bir(?:, (\d\d:\d\d UTC))?$/, m => `Every ${m[1]} days${m[2] ? ', ' + m[2] : ''}`], [/^(Her gün|Her hafta|2 haftada bir|4 haftada bir), (\d\d:\d\d UTC)$/, m => `${c(m[1])}, ${m[2]}`],
   [/^(\d+) gün (\d+) saat sonra$/, m => `in ${m[1]} d ${m[2]} h`], [/^(\d+) saat (\d+) dakika sonra$/, m => `in ${m[1]} h ${m[2]} min`], [/^(\d+) dakika sonra$/, m => `in ${m[1]} min`],

@@ -190,6 +190,7 @@ pre.metin{max-height:none;line-height:1.7;font-size:.9rem;overflow-wrap:anywhere
 .tyayin{position:sticky;bottom:0;z-index:5;background:var(--zemin);padding:8px 0;margin:8px 0 0;display:grid;grid-template-columns:2fr 1fr;gap:6px}.tyayin button{margin:0}
 </style>
 <link rel="stylesheet" href="uyelik.css?v=47">
+<link rel="stylesheet" href="oda-sade.css?v=1">
 <script>
 try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mor: ['#b79cff', '#d5c6ff'], kirmizi: ['#ff7a72', '#ffaea8'], altin: ['#e6c15a', '#f2da92']}[JSON.parse(localStorage.getItem('portal_renk'))];
   if (r) { document.documentElement.style.setProperty('--ates', r[0]); document.documentElement.style.setProperty('--acik', r[1]); } } catch {}
@@ -198,7 +199,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <body>
 <div class="ust">
  <div><a href="index.html" id="siteDon">← Site</a><b>Operasyon odası</b><span id="kayitDurum" role="status"></span><select id="itt" translate="no" aria-label="İttifak" hidden></select><button id="odaDuzenle" class="ikinci" hidden>✏️ Düzenle</button><button id="cikis" class="ikinci" hidden>Çıkış</button></div>
- <div class="bolumler" id="bolumler" hidden><button data-b="savas">📋 Etkinlik planı</button><button data-b="uye">👥 Üyeler<em id="uyeRozet" translate="no"></em></button><button data-b="nap">🛡 Tesisler ve kale</button><button data-b="kural">📜 Kurallar</button><button data-b="sohbet">💬 Sohbet</button><button data-b="katil">❄️ Eyalete katıl</button><button data-b="hepsi" id="hepsiSekme" hidden>🤝 İttifaklar</button></div>
+ <div class="bolumler" id="bolumler" hidden><button data-b="savas"><i>📋</i><span>Etkinlik</span></button><button data-b="uye"><i>👥</i><span>Üyeler</span><em id="uyeRozet" translate="no"></em></button><button data-b="nap"><i>🛡</i><span>Tesisler</span></button><button data-b="kural"><i>📜</i><span>Kurallar</span></button><button data-b="sohbet"><i>💬</i><span>Sohbet</span></button><button data-b="katil"><i>❄️</i><span>Katılım</span></button><button data-b="hepsi" id="hepsiSekme" hidden><i>🤝</i><span>İttifaklar</span></button></div>
  <div id="etkBaslik" hidden><button class="ikinci" id="etkGeri">← Etkinlikler</button><img id="etkResim" alt=""><b id="etkAdi"></b></div>
 </div>
 <main>
@@ -250,7 +251,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
  </section>
 
  <section id="secim" hidden>
-  <h3 class="baslikk">İttifak etkinlikleri</h3><p class="ipucu">Her etkinliğin planı hazır. Birine dokun, düzenle ve yayınla.</p>
+  <h3 class="baslikk">Etkinlikler</h3><p class="ipucu">Birine dokun, oyuncuları dağıt, yayınla.</p>
   <div class="etkKartlar" id="etkKartlar"></div>
   <details id="takip" class="kart"><summary>📈 Katılım ve güç takibi</summary><div id="takipListe"></div></details>
  </section>
@@ -323,7 +324,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <div class="cubuk" id="cubuk" hidden><button class="ikinci" id="geri" disabled>Geri al</button><button id="oto">Oyuncuları dağıt</button><button id="yayinla">Yayınla</button></div>
 <dialog id="binaPencere"><div class="bpUst"><div><b id="bpAd"></b><span id="bpSayi"></span></div><div class="bsSayi" id="bpAyar"></div><button class="ana" id="bpKapat">Tamam</button></div><p id="bpBilgi"></p><h4>Bu binada</h4><div class="cipler" id="bpIcinde"></div><h4>Eklemek için dokun</h4><input type="search" id="bpAra" placeholder="İsim ara" aria-label="İsim ara"><div class="cipler" id="bpBos"></div></dialog>
 <div id="mesaj" hidden role="status"></div>
-<script src="ceviri-ek.js?v=44"></script><script src="ceviri-uye.js?v=47"></script><script src="ceviri.js?v=48"></script>
+<script src="ceviri-ek.js?v=44"></script><script src="ceviri-uye.js?v=48"></script><script src="ceviri.js?v=48"></script>
 <script src="yz.js?v=44"></script>
 <script src="resimler.js?v=44"></script><script src="harita.js?v=44"></script><script src="tesis.js?v=44"></script>
 <script>
@@ -776,9 +777,9 @@ function secimCiz() {
     const b = yeni('button'), r = yeni('img'), m = yeni('div'), p = planlar[id];
     b.type = 'button'; b.dataset.olay = id; r.alt = ''; r.src = resimYolu(v); r.onerror = () => r.remove();
     const n = p ? p.lejyonlar.reduce((n, l) => n + Object.keys(l.atama).length + l.yedek.length, 0) : 0;
-    m.append(yeni('b', v.ad), yeni('span', `${(p?.bolgeler || v.bolgeler).length} ${v.takimli ? 'takım' : 'bina'} · ${n ? n + ' oyuncu yerleşti' : 'oyuncu yerleşmedi'}`));
-    if (p?.saat) m.append(yeni('span', new Date(p.saat).toLocaleString(yerel(), {dateStyle: 'medium', timeStyle: 'short'})));
-    if (p?.yayinda) m.append(yeni('em', 'Sitede yayında'));
+    m.append(yeni('b', v.ad));
+    if (p?.saat && +new Date(p.saat) > Date.now() - 432e5) m.append(yeni('span', new Date(p.saat).toLocaleString(yerel(), {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})));
+    m.append(yeni('span', p?.yayinda ? 'Sitede yayında' : n ? n + ' oyuncu, yayınlanmadı' : 'Henüz hazırlanmadı', 'hal ' + (p?.yayinda ? 'yayin' : n ? 'taslak' : '')));
     b.append(r, m); b.onclick = () => etkinlikAc(id);
     return b;
   }));
@@ -1499,7 +1500,8 @@ if (self !== top) $('siteDon').hidden = true;   // site içinde açıldıysa
 <script src="yardimci.js?v=44"></script>
 <script src="r4ek.js?v=44"></script>
 <script src="uye-ortak.js?v=47"></script>
-<script src="oda-ek.js?v=47"></script>
+<script src="oda-ek.js?v=48"></script>
+<script src="oda-sade.js?v=1"></script>
 <script src="ekduzen.js?v=47"></script>
 <script src="yerlesim.js?v=2"></script>
 <script>document.querySelector("#odaDuzenle").onclick = () => YERLESIM.ac(oturum);</script>
