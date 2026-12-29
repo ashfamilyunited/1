@@ -183,7 +183,7 @@ const Y=window.YERLESIM={BELGE,DENEME,KIMLIK,kayit:null,taslak:null,acik:new Map
 
 /* ---- düzenlenebilen yerler: sayfada ne varsa kendiliğinden bulunur, isim listesi yoktur ---- */
 const basligi=e=>{const h=e.matches('h1,h2,h3,p,a,button,b')?e:e.querySelector('h1,h2,h3,summary,b,button,label')||e;let m='';const w=document.createTreeWalker(h,4);let n;while(!m&&(n=w.nextNode()))m=n.nodeValue.trim().replace(/^[^\p{L}\p{N}[]+/u,'');return m||''};
-const AD={'.logo':'Logo','.r4grup':'Yönetim girişleri','.vitrin':'Sıradaki etkinlik (büyük)','#anaYaklasan':'Yaklaşanlar','#anaPlan':'Yayındaki plan','#anaAraclar':'Hesaplayıcılar','#anaIttifak':'İttifak kısayolları','#anaHafta':'Bu hafta','#anaKod':'Hediye kodları','.ara':'Arama kutusu','#ittifak':'İttifak seçimi','#dil':'Dil seçimi','#menuBtn':'Menü düğmesi','.sayfaalt':'Açıklama','#menuAlt':'Tema ve uygulama','.altmenu':'Hesaplayıcı listesi','#selam':'Karşılama','#harita':'Savaş alanı'};
+const AD={'.logo':'Logo','.r4grup':'Yönetim girişleri','.vitrin':'Sıradaki etkinlik (büyük)','#anaYaklasan':'Yaklaşanlar','#anaPlan':'Yayındaki plan','#anaAraclar':'Hesaplayıcılar','#anaIttifak':'İttifak kısayolları','#anaHafta':'Bu hafta','#anaKod':'Hediye kodları','.ara':'Arama kutusu','#ittifak':'İttifak seçimi','#dil':'Dil seçimi','#menuBtn':'Menü düğmesi','.sayfaalt':'Açıklama','#menuAlt':'Tema ve uygulama','.altmenu':'Hesaplayıcı listesi','#selam':'Karşılama','#harita':'Savaş alanı','#kayitDurum':'Kayıt durumu'};
 Y.ad=e=>{for(const s in AD)if(e.matches(s))return AD[s];return (basligi(e)||e.getAttribute('aria-label')||e.id||'Parça').slice(0,40)};
 const nitelik=['data-tkutu','data-m','data-ek','data-b','data-bolum','data-olay','data-p','data-oda','data-s'];
 Y.anahtar=(e)=>{if(e.id)return '#'+e.id;for(const n of nitelik)if(e.hasAttribute(n))return `[${n}=${e.getAttribute(n)}]`;const h=e.tagName==='A'&&e.getAttribute('href');if(h)return 'a:'+h;if(e.dataset.i18n)return 'i:'+e.dataset.i18n;if(e.tagName==='B'&&e.firstChild)return 'b:'+(e.firstChild.__tr||e.textContent).trim();return e.tagName.toLowerCase()+([...e.classList].filter(c=>!/^(t-|ek-|secili|acik|tuval|gizli|kapali)/.test(c))[0]?'.'+[...e.classList].filter(c=>!/^(t-|ek-|secili|acik|tuval|gizli|kapali)/.test(c))[0]:'')};
@@ -292,7 +292,7 @@ Y.cek().then(v=>{const f=JSON.stringify(v)!==JSON.stringify(Y.kayit);Y.kayit=v;t
 
 /* ---- düzenleyiciyi aç: ayrı dosyadır, üyelere hiç yüklenmez ---- */
 Y.ac=o=>{if($('#yerDuzen')||!o||!o.token||(o.rol&&o.rol!=='kurucu'))return;Y.oturum=o;const p=$('#yonetimPencere');if(p&&p.open){const f=p.onclose;p.onclose=null;p.close();setTimeout(()=>p.onclose=f,300)}
- const f=document.createElement('iframe');f.id='yerDuzen';f.title='Düzenleyici';f.src='duzenleyici.htm?v=1';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#f4f6f9';document.body.append(f);document.documentElement.style.overflow='hidden'};
+ const f=document.createElement('iframe');f.id='yerDuzen';f.title='Düzenleyici';f.src='duzenleyici.htm?v=2';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#f4f6f9';document.body.append(f);document.documentElement.style.overflow='hidden'};
 Y.kapat=()=>{$('#yerDuzen')?.remove();document.documentElement.style.overflow='';Y.taslak=null;Y.uygula()};
 if(/yduzenle/.test(location.hash)){history.replaceState(null,'',location.pathname+location.search);let n=0;const z=setInterval(()=>{const o=oturum();if(o&&o.rol==='kurucu'){clearInterval(z);Y.ac(o)}else if(++n>600)clearInterval(z)},500)}
 })();
