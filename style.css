@@ -474,3 +474,4 @@ small.ikisaat{display:block!important;color:var(--soluk);font-size:.78rem;font-w
 small.saatipucu{display:block;margin-top:4px;color:var(--acik);font-size:.85rem}small.saatipucu[hidden]{display:none}
 .gunluk u{text-align:end}.gunluk small.ikisaat{white-space:normal;font-size:.72rem}.gunluk u{display:block}
 @media(min-width:700px){.anagrid .gunluk u{text-align:inherit}}
+@media(min-width:1151px){#anaYaklasan .satirlar{max-height:420px;overflow-y:auto}}

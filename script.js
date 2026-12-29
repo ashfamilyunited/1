@@ -110,8 +110,7 @@ async function ciz() {
 }
 /* R4/R5 operasyon odasından yayınlanan planlar */
 let planSecili = '', planLejyon = 0, planAra = hafiza.al('profil', {}).ad || '', sonTakvim = [], sonKodlar = [], sonPlanlar = [];
-// iki lejyonun saati aynıysa yanıtlar karışmasın diye anahtar birkaç saniye kaydırılır
-const lejAnahtar = (p, i) => { const z = lejZaman(p, i); return i && p.lejyonlar.slice(0, i).some((_, j) => +new Date(lejZaman(p, j)) === +new Date(z)) ? new Date(+new Date(z) + i * 1000).toISOString() : z; };
+const ORNEK_MESAJ = 'Ralli liderleri ralli açar, herkes kendi grubunun rallisine katılır.';   // Ayı Avı'nın hazır mesajı sitede gösterilmez, R4'ün kendi yazdığı gösterilir
 const lejZaman = (p, i) => p.lejyonlar[i]?.saat || p.saat, planSonu = p => Math.max(+new Date(p.saat) || 0, ...p.lejyonlar.map(l => +new Date(l.saat) || 0));   // her lejyonun saati ayrı olabilir
 const planSiradaki = p => { const dolu = p.lejyonlar.map((l, i) => [l, lejZaman(p, i)]).filter(([l]) => l.saat || l.yedek?.length || Object.values(l.binalar || {}).some(x => x.length)).map(x => x[1]).sort((a, b) => new Date(a) - new Date(b)); return dolu.find(z => +new Date(z) > Date.now()) || dolu.at(-1) || p.saat; };
 /* Tekrar eden etkinlikte son yayınlanan kadro kaybolmaz, sıradaki saate taşınır (en çok 120 gün) */
@@ -136,9 +135,7 @@ async function planlariCiz() {
     .filter(p => OLAYLAR[p.olay] && planSonu(p) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
   sonPlanlar = l; window.bugunCiz?.();
   const adi = p => `${etiket(p.itt)} · ${OLAYLAR[p.olay].ad}`;
-  const ana = $('#anaPlan'), kendi = l.filter(x => x.itt === secim), bizim = kendi[0] || l[0];
-  ana.hidden = !kendi.length;   // ana sayfada yalnızca seçili ittifakın planı
-  if (kendi.length) ana.replaceChildren(el('small', `Yayında olan plan: ${kendi.length}`), el('b', adi(bizim)), SAAT.koy(el('span'), planSiradaki(bizim), {day: 'numeric', month: 'long', weekday: 'long'}), el('span', 'Görevini gör →'));
+  const bizim = l.find(x => x.itt === secim) || l[0];
   const rehber = el('div');
   rehber.append(el('h3', 'Bina bilgileri'), ...['dokumhane', 'kanyon'].map(id => { const d = el('details', null, 'kart'); d.append(el('summary', OLAYLAR[id].ad + ': binalar ve bonuslar'), binaRehberi(OLAYLAR[id])); return d; }));
   if (!l.length) {
@@ -154,11 +151,11 @@ async function planlariCiz() {
   const sekmeler = el('div', null, 'sekmeler'), lejSekme = el('div', null, 'sekmeler'), harita = el('div'), liste = el('div', null, 'gorevler'), benim = el('p', null, 'benim');
   sekmeler.append(...l.map(x => { const b = el('button', adi(x), x.anahtar === planSecili ? 'secili' : ''); b.onclick = () => { planSecili = x.anahtar; planLejyon = 0; planlariCiz(); }; return b; }));
   lejSekme.hidden = p.lejyonlar.length < 2;
-  const zaman = el('article', null, 'kart planzaman'), kat = el('div');
+  const zaman = el('article', null, 'kart planzaman');
   const ara = el('input');
   const lejyonCiz = () => {
-    const lj = p.lejyonlar[planLejyon], lz = lejZaman(p, planLejyon), s = el('div', null, 'sayac'), ms = lj.talimat ?? p.talimat; s.dataset.z = +new Date(lz);
-    zaman.replaceChildren(el('b', adi(p) + (p.lejyonlar.length > 1 ? ` · ${planLejyon + 1}. ${DILIM(p.olay)}` : '')), SAAT.koy(el('span'), lz, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), s, ...(p.tasindi ? [el('small', 'Son yayınlanan kadro. R4 değiştirince burada yenilenir.', 'tasindi')] : []), ...(ms ? [el('p', ms)] : []), takvimDugme({ad: OLAYLAR[p.olay].ad + (p.lejyonlar.length > 1 ? ` ${planLejyon + 1}. ${DILIM(p.olay)}` : ''), utc: lz, aciklama: ms || ''})); say(); kat.replaceChildren(katilimKutu(p, ara, planLejyon));
+    const lj = p.lejyonlar[planLejyon], lz = lejZaman(p, planLejyon), s = el('div', null, 'sayac'), ms = [lj.talimat ?? p.talimat].filter(m => m !== ORNEK_MESAJ)[0]; s.dataset.z = +new Date(lz);
+    zaman.replaceChildren(el('b', adi(p) + (p.lejyonlar.length > 1 ? ` · ${planLejyon + 1}. ${DILIM(p.olay)}` : '')), SAAT.koy(el('span'), lz, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), s, ...(p.tasindi ? [el('small', 'Son yayınlanan kadro. R4 değiştirince burada yenilenir.', 'tasindi')] : []), ...(ms ? [el('p', ms)] : []), takvimDugme({ad: OLAYLAR[p.olay].ad + (p.lejyonlar.length > 1 ? ` ${planLejyon + 1}. ${DILIM(p.olay)}` : ''), utc: lz, aciklama: ms || ''})); say();
     lejSekme.replaceChildren(...p.lejyonlar.map((_, i) => { const b = el('button', `${i + 1}. ${DILIM(p.olay)}`, i === planLejyon ? 'secili' : ''); b.onclick = () => { planLejyon = i; lejyonCiz(); }; return b; }));
     haritaCiz(harita, p.bolgeler.filter(b => !lj.kapali?.includes(b.id)), id => lj.binalar[id] || [], p.arka);
     liste.replaceChildren(...p.bolgeler.filter(b => !b.gorev && lj.binalar[b.id]?.length).map(b => kart(b.ad, lj.binalar[b.id].join('\n'))), ...(lj.yedek.length ? [kart('Yedekler', lj.yedek.join('\n'))] : []));
@@ -178,7 +175,7 @@ async function planlariCiz() {
   ara.oninput = bul;
   lejyonCiz(); bul();
   if (l.every(x => x.itt === secim)) sekmeler.hidden = true;
-  kutu.replaceChildren(planOzeti(l, secim), sekmeler, lejSekme, zaman, ara, benim, kat, harita, liste, rehber);
+  kutu.replaceChildren(planOzeti(l, secim), sekmeler, lejSekme, zaman, ara, benim, harita, liste, rehber);
   say();
 }
 /* Bütün etkinlikler ve lejyonların saatleri; kadrosu yayınlanmamış olan da görünür */
@@ -205,32 +202,6 @@ function takvimDugme(x) {
     const a = el('a'); a.href = URL.createObjectURL(new Blob([m], {type: 'text/calendar'})); a.download = 'etkinlik.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
   };
   d.append(el('summary', '📅 Takvimime ekle'), g, i); return d;
-}
-/* Üyeler oyundaki adıyla "geliyorum / gelemiyorum" bildirir; her lejyon ayrı. Tablo kurulmadıysa hiç görünmez. */
-function katilimKutu(p, ara, lj = 0) {
-  const anahtar = lejAnahtar(p, lj);
-  const k = el('div', null, 'katilim'), say = el('p', null, 'ksay'), not = el('p', null, 'knot'), dugmeler = el('div');
-  const yol = SB + '/rest/v1/katilim', sart = `ittifak=eq.${encodeURIComponent(p.itt)}&olay=eq.${p.olay}&saat=eq.${encodeURIComponent(anahtar)}`;
-  k.hidden = true; not.setAttribute('role', 'status');
-  const oku = async () => {
-    const r = await fetch(`${yol}?select=ad,durum&${sart}&order=id.asc`, {headers: {apikey: SB_KEY}, cache: 'no-store'}).catch(() => null);
-    if (!r?.ok) return;
-    const l = [...new Map((await r.json()).map(x => [x.ad.toLocaleLowerCase('tr'), x.durum])).values()];
-    say.textContent = (p.lejyonlar.length > 1 ? `${lj + 1}. ${DILIM(p.olay)}: ` : '') + `${l.filter(x => x === 'geliyor').length} geliyor · ${l.filter(x => x === 'yok').length} gelemiyor`;
-    k.hidden = false;
-  };
-  dugmeler.append(...[['geliyor', 'Geliyorum'], ['yok', 'Gelemiyorum']].map(([durum, yazi]) => {
-    const b = el('button', yazi, durum === 'yok' ? 'ikinci' : ''); b.type = 'button';
-    b.onclick = async () => {
-      const ad = ara.value.trim();
-      if (ad.length < 2 || ad.length > 30) { not.textContent = 'Önce yukarıdaki kutuya oyundaki adını yaz.'; return ara.focus(); }
-      const r = await fetch(yol, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal'}, body: JSON.stringify({ittifak: p.itt, olay: p.olay, saat: anahtar, ad, durum})}).catch(() => null);
-      not.textContent = r?.ok ? `✓ ${ad}: ${yazi}` : 'Gönderilemedi, tekrar dene.';
-      if (r?.ok) oku();
-    };
-    return b;
-  }));
-  k.append(dugmeler, say, not); oku(); return k;
 }
 /* İttifak kuralları: operasyon odasında yazılır, burada okunur */
 async function kurallarCiz() {
@@ -401,10 +372,10 @@ function anaSayfa(etkinlikler = [], kodlar = []) {
   const k = $('#saatKopya'); k.hidden = !ilk; $('#takvimGit').hidden = !!ilk;
   k.onclick = () => kopyala(`${ilk.ad}: ${ilk.utc.slice(0, 16).replace('T', ' ')} UTC`);
   const gizli = ayar.duzen?.panelGizli || [];
-  // Yaklaşanlar: sıradakinden sonraki üç etkinlik
+  // Yaklaşanlar: takvimdeki bütün etkinlikler, en yakından uzağa
   const yak = $('#anaYaklasan'); yak.hidden = gizli.includes('etkinlik');
   const liste = el('ul', null, 'satirlar');
-  liste.append(...gelecek.slice(1, 4).map(x => {
+  liste.append(...gelecek.map(x => {
     const li = el('li'), d = el('div'), z = new Date(x.utc), sayac = el('u', null, 'sayac');
     d.append(el('b', x.ad), SAAT.koy(el('span'), x.utc, {weekday: 'long'}));
     sayac.dataset.z = +z; li.append(etkinlikResmi(x.ad), d, sayac); return li;

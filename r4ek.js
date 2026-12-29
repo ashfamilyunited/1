@@ -31,7 +31,7 @@ async function geri(y) {
 }
 async function zorla() { for (const [k, x] of [...bekleyen]) if (x.itt === itt) { const ic = x.id === 'oyuncular' ? {liste: oyuncular} : planlar[x.id.slice(5)]; await koy('operasyon', x.id, ic); tabanlar.set(k, kopya(ic)); bekleyen.delete(k); } $('kayitDurum').textContent = '✓ Kaydedildi'; }
 /* ---------- kural taslağı ---------- */
-const TASLAK = ['Ayı Avı, Dökümhane ve Kanyon saatlerini siteden takip et.', 'Etkinliğe gelemeyeceksen sitedeki planda "Gelemiyorum" de.', 'Planda verilen görev yerine git; yer değiştireceksen önce R4’e sor.', 'Her gün ittifak yardımı yap ve bağış ver.', 'İttifak arkadaşına ve dost ittifaklara saldırma.', 'SvS günü oyunda olmayacaksan kalkan aç.', 'Uzun süre giremeyeceksen R4’e haber ver.', 'Sohbette saygılı ol.'];
+const TASLAK = ['Ayı Avı, Dökümhane ve Kanyon saatlerini siteden takip et.', 'Etkinliğe gelemeyeceksen R4’e önceden haber ver.', 'Planda verilen görev yerine git; yer değiştireceksen önce R4’e sor.', 'Her gün ittifak yardımı yap ve bağış ver.', 'İttifak arkadaşına ve dost ittifaklara saldırma.', 'SvS günü oyunda olmayacaksan kalkan aç.', 'Uzun süre giremeyeceksen R4’e haber ver.', 'Sohbette saygılı ol.'];
 $('kuralKaydet').before(dg('Örnek taslak ekle', () => { const k = $('kuralMetin'); if (k.value.trim() && !confirm('Taslak, yazdıklarının altına eklensin mi?')) return; k.value = [k.value.trim(), ...TASLAK].filter(Boolean).join('\n'); mesaj('Taslak eklendi. Düzenleyip Kaydet deyince yayınlanır.'); }, 'ikinci'));
 /* ---------- bakanlık sırası ---------- */
 const GOREV = [['yardimci', 'Başkan Yardımcısı'], ['egitim', 'Eğitim Bakanı'], ['saglik', 'Sağlık Bakanı'], ['strateji', 'Strateji Bakanı'], ['savunma', 'Savunma Bakanı'], ['icisleri', 'İçişleri Bakanı']];
