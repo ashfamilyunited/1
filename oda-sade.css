@@ -32,3 +32,6 @@ main>section>.baslikk{margin:18px 0 4px}main>section>.baslikk:first-child{margin
  body:not(.gomulu):has(#bolumler:not([hidden])) main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  body:not(.gomulu) .tyayin{bottom:calc(64px + env(safe-area-inset-bottom))}
 }
+/* Ayı Avı ve Çılgın Joe: harita, bina ve oyuncu dağıtımı yok; yalnız saat ve mesaj */
+.sadeOlay #binaKart,.sadeOlay .yan>.ilkadim,.sadeOlay #kopyaKutu,.sadeOlay .yan>.sadeek,.sadeOlay #digerKutu,.sadeOlay #zamanKart .adim,#cubuk.sadeOlay #oto,#cubuk.sadeOlay #geri{display:none!important}
+#etkinlik.sadeOlay .duzen{display:block;max-width:560px}

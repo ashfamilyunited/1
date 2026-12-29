@@ -14,7 +14,7 @@ const kucuk = m => String(m || '').replace('★', '').trim().toLocaleLowerCase('
 /* Adım hangi planda, hangi görevde? */
 function gorevlerim(ad) {
   const q = kucuk(ad), l = []; if (q.length < 2) return l;
-  for (const p of sonPlanlar) if (p.itt === ittifak) p.lejyonlar.forEach((lj, i) => {
+  for (const p of sonPlanlar) if (p.itt === ittifak && !SADE_OLAY.includes(p.olay)) p.lejyonlar.forEach((lj, i) => {
     const z = lejZaman(p, i), no = p.lejyonlar.length > 1 ? ` · ${i + 1}. ${DILIM(p.olay)}` : '', yaz = (yer, lider) => l.push({ad: OLAYLAR[p.olay].ad, ek: no, yer, lider, z});
     for (const b of p.bolgeler) (lj.binalar?.[b.id] || []).forEach(a => { if (kucuk(a) === q) yaz(b.ad, a.startsWith('★')); });
     (lj.yedek || []).forEach(a => { if (kucuk(a) === q) yaz('Yedek'); });

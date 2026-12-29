@@ -190,7 +190,7 @@ pre.metin{max-height:none;line-height:1.7;font-size:.9rem;overflow-wrap:anywhere
 .tyayin{position:sticky;bottom:0;z-index:5;background:var(--zemin);padding:8px 0;margin:8px 0 0;display:grid;grid-template-columns:2fr 1fr;gap:6px}.tyayin button{margin:0}
 </style>
 <link rel="stylesheet" href="uyelik.css?v=47">
-<link rel="stylesheet" href="oda-sade.css?v=1">
+<link rel="stylesheet" href="oda-sade.css?v=2">
 <script>
 try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mor: ['#b79cff', '#d5c6ff'], kirmizi: ['#ff7a72', '#ffaea8'], altin: ['#e6c15a', '#f2da92']}[JSON.parse(localStorage.getItem('portal_renk'))];
   if (r) { document.documentElement.style.setProperty('--ates', r[0]); document.documentElement.style.setProperty('--acik', r[1]); } } catch {}
@@ -411,6 +411,7 @@ function plan() {
 /* Her lejyonun saati ve mesajı ayrıdır. p.saat en erken lejyonun saatidir: sıralama ve katılım yanıtları onu kullanır */
 const cokLej = () => plan().lejyonlar.length > 1, lejSaat = (i = lej) => { const p = plan(); return cokLej() ? p.lejyonlar[i].saat : p.saat; }, lejMesaj = (i = lej) => { const p = plan(); return cokLej() ? p.lejyonlar[i].talimat : p.talimat; };
 function saatVer(v, i = lej) { const p = plan(); if (!cokLej()) p.saat = v; else { p.lejyonlar[i].saat = v; p.saat = p.lejyonlar.map(l => l.saat).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0] || ''; } }
+const SADE_OLAY = ['ayi', 'joe'];   // binası olmayan etkinlikler: yalnız saat ve mesaj (script.js'teki ile aynı)
 const lejDolu = l => Object.keys(l.atama).length + l.yedek.length > 0;
 function degisti(id) {
   bekleyen.set(itt + '|' + id, {itt, id}); $('kayitDurum').textContent = 'Kaydediliyor...';
@@ -1197,10 +1198,11 @@ const hatirla = () => { gecmis.push({olayId, hal: kopya(plan().lejyonlar)}); if 
 function planCiz() {
   const p = plan(), o = OLAYLAR[olayId], l = lejyon(), takim = !!o.takimli;
   const acik = p.bolgeler.filter(b => !kapaliMi(l, b.id));
+  const sadeO = SADE_OLAY.includes(olayId); $('etkinlik').classList.toggle('sadeOlay', sadeO); $('cubuk').classList.toggle('sadeOlay', sadeO);
   $('lejyonSekme').hidden = p.lejyonlar.length < 2;
   $('lejyonSekme').replaceChildren(...p.lejyonlar.map((x, i) => {
     const b = yeni('button', `${i + 1}. ${DILIM(olayId)}`, i === lej ? 'secili' : ''); b.type = 'button'; b.setAttribute('aria-pressed', i === lej);
-    b.append(yeni('small', String(kadro(x).length))); b.onclick = () => { lej = i; planCiz(); paylasCiz(); yanitOku(); }; return b;
+    if (!sadeO) b.append(yeni('small', String(kadro(x).length))); b.onclick = () => { lej = i; planCiz(); paylasCiz(); yanitOku(); }; return b;
   }));
   $('secBaslik').textContent = takim ? 'Takımlar' : 'Binalar';
   const yerlesen = Object.keys(l.atama).length;
@@ -1224,7 +1226,7 @@ function planCiz() {
   $('tekNot').hidden = !yerlesen || !bos.length;
   $('artanlar').replaceChildren(...[yed.length && 'Yedekler: ' + yed.map(id => bul(id).ad).join(', '), yerlesen && bos.length && 'Bekleyenler: ' + bos.map(id => bul(id).ad).join(', ')].filter(Boolean).map(x => yeni('span', x)));
   $('oto').textContent = yerlesen ? 'Yeniden dağıt' : 'Oyuncuları dağıt';
-  $('oto').className = yerlesen ? 'ikinci' : 'ana'; $('yayinla').className = yerlesen ? 'ana' : 'ikinci';
+  $('oto').className = yerlesen ? 'ikinci' : 'ana'; $('yayinla').className = yerlesen || sadeO ? 'ana' : 'ikinci';
   $('rehber').replaceChildren(binaRehberi(o));
   if ($('binaPencere').open) binaPenceresiCiz();
   $('geri').disabled = !gecmis.some(g => g.olayId === olayId);
@@ -1410,7 +1412,7 @@ function yayinIcerigi(hepsi) {
   const p = plan();
   return {olay: olayId, saat: p.saat, talimat: p.talimat, arka: p.arka,
     bolgeler: p.bolgeler.filter(b => p.lejyonlar.some(l => !kapaliMi(l, b.id))).map(({id, ad, x, y, tur, gorev}) => ({id, ad, x, y, tur, gorev})),
-    lejyonlar: p.lejyonlar.filter((l, i) => hepsi || !i || !TEKLI(olayId) || l.saat).map(l => ({...(cokLej() && {saat: l.saat, talimat: l.talimat}), kapali: l.kapali || [], binalar: Object.fromEntries(p.bolgeler.map(b => [b.id, adlar(l, b.id)])), yedek: l.yedek.filter(bul).map(id => bul(id).ad)}))};
+    lejyonlar: p.lejyonlar.filter((l, i) => !hepsi && SADE_OLAY.includes(olayId) && cokLej() ? l.saat : hepsi || !i || !TEKLI(olayId) || l.saat).map(l => ({...(cokLej() && {saat: l.saat, talimat: l.talimat}), kapali: l.kapali || [], binalar: Object.fromEntries(p.bolgeler.map(b => [b.id, adlar(l, b.id)])), yedek: l.yedek.filter(bul).map(id => bul(id).ad)}))};
 }
 function sohbetMetni() {   // ekrandaki lejyon, tek parça: bina, lider, oyuncular
   const p = plan(), y = yayinIcerigi(true), l = y.lejyonlar[lej] || y.lejyonlar[0];
