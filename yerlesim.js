@@ -183,7 +183,7 @@ const Y=window.YERLESIM={BELGE,DENEME,KIMLIK,kayit:null,taslak:null,acik:new Map
 
 /* ---- düzenlenebilen yerler: sayfada ne varsa kendiliğinden bulunur, isim listesi yoktur ---- */
 const basligi=e=>{const h=e.matches('h1,h2,h3,p,a,button,b')?e:e.querySelector('h1,h2,h3,summary,b,button,label')||e;let m='';const w=document.createTreeWalker(h,4);let n;while(!m&&(n=w.nextNode()))m=n.nodeValue.trim().replace(/^[^\p{L}\p{N}[]+/u,'');return m||''};
-const AD={'.logo':'Logo','#menu .aile':'İttifak ailesi','#aileUst':'İttifak ailesi (telefon)','.r4grup':'Yönetim girişleri','.vitrin':'Sıradaki etkinlik (büyük)','#anaYaklasan':'Yaklaşanlar','#anaPlan':'Yayındaki plan','#anaAraclar':'Hesaplayıcılar','#anaIttifak':'İttifak kısayolları','#anaHafta':'Bu hafta','#anaKod':'Hediye kodları','.saatsec':'Saat seçimi','.ara':'Arama kutusu','#ittifak':'İttifak seçimi','#dil':'Dil seçimi','#menuBtn':'Menü düğmesi','.sayfaalt':'Açıklama','#menuAlt':'Tema ve uygulama','.altmenu':'Hesaplayıcı listesi','#selam':'Karşılama','#harita':'Savaş alanı','#kayitDurum':'Kayıt durumu'};
+const AD={'.logo':'Logo','#menu .aile':'İttifak ailesi','#aileUst':'İttifak ailesi (telefon)','.r4grup':'Yönetim girişleri','.vitrin':'Sıradaki etkinlik (büyük)','#anaBenim':'Senin için (üyeye özel)','#anaYaklasan':'Yaklaşanlar','#anaPlan':'Yayındaki plan','#anaAraclar':'Hesaplayıcılar','#anaIttifak':'İttifak kısayolları','#anaHafta':'Bu hafta','#anaKod':'Hediye kodları','.saatsec':'Saat seçimi','.ara':'Arama kutusu','#ittifak':'İttifak seçimi','#dil':'Dil seçimi','#menuBtn':'Menü düğmesi','.sayfaalt':'Açıklama','#menuAlt':'Tema ve uygulama','.altmenu':'Hesaplayıcı listesi','#selam':'Karşılama','#bugunIs':'Bugün yapılacaklar','#harita':'Savaş alanı','#kayitDurum':'Kayıt durumu'};
 Y.ad=e=>{for(const s in AD)if(e.matches(s))return AD[s];return (basligi(e)||e.getAttribute('aria-label')||e.id||'Parça').slice(0,40)};
 const nitelik=['data-tkutu','data-m','data-ek','data-b','data-bolum','data-olay','data-p','data-oda','data-s'];
 Y.anahtar=(e)=>{if(e.id)return '#'+e.id;for(const n of nitelik)if(e.hasAttribute(n))return `[${n}=${e.getAttribute(n)}]`;const h=e.tagName==='A'&&e.getAttribute('href');if(h)return 'a:'+h;if(e.dataset.i18n)return 'i:'+e.dataset.i18n;if(e.tagName==='B'&&e.firstChild)return 'b:'+(e.firstChild.__tr||e.textContent).trim();return e.tagName.toLowerCase()+([...e.classList].filter(c=>!/^(t-|ek-|secili|acik|tuval|gizli|kapali)/.test(c))[0]?'.'+[...e.classList].filter(c=>!/^(t-|ek-|secili|acik|tuval|gizli|kapali)/.test(c))[0]:'')};
@@ -283,11 +283,13 @@ Y.hesaplar=()=>{try{for(const a of aracListe)A.araclar['h:'+a]||A.hesapArac('h:'
 /* ---- deneme adresi: karışmasın diye işaret ---- */
 if(DENEME){const m=el('meta');m.name='robots';m.content='noindex';document.head.append(m);if(self===top&&!ONIZLE){const d=el('div',0,'DENEME SAYFASI');d.style.cssText='position:fixed;left:50%;bottom:0;translate:-50%;z-index:60;padding:2px 14px;background:#ffb547;color:#1d0f02;font:700 12px system-ui;border-radius:8px 8px 0 0;pointer-events:none';document.body.append(d)}}
 /* ---- açılış ---- */
-const DEPO='portal_'+KIMLIK;try{Y.kayit=JSON.parse(localStorage.getItem(DEPO))}catch{}
+/* sonradan eklenen kutunun ilk yeri: düzende yoksa ve kaldırılmadıysa en üste gelir */
+const ilkYer=v=>{const s=v&&v.site&&v.site.sayfa&&v.site.sayfa.ana;if(s&&s.agac&&!(s.cikar||[]).includes('#anaBenim')&&!JSON.stringify(s.agac).includes('"#anaBenim"'))s.agac.unshift({type:'gercek',d:{p:'#anaBenim',w:12}});return v};
+const DEPO='portal_'+KIMLIK;try{Y.kayit=ilkYer(JSON.parse(localStorage.getItem(DEPO)))}catch{}
 if(ONIZLE){const oku=()=>{try{const o=JSON.parse(localStorage.getItem('yer_onizle_'+BELGE));Y.taslak=o.v;Y.onizle=o}catch{}};oku();addEventListener('storage',e=>{if(e.key==='yer_onizle_'+BELGE){oku();Y.uygula()}});document.documentElement.dataset.yonizle='1'}
 const bas=()=>Y.uygula();document.readyState==='complete'?bas():(bas(),addEventListener('load',bas));
 let son='';setInterval(()=>{const c=Y.baglam(),im=[c.dil,c.rol,c.itt].join();let t=0;try{t=sonTakvim}catch{}if(im!==son||t!==Y._t){son=im;Y._t=t;Y.uygula()}},1000);
-Y.cek=async()=>{const r=await fetch(`${SB}/rest/v1/yayinlar?select=icerik&ittifak=eq._site&id=eq.${KIMLIK}`,{headers:{apikey:window.SB_KEY||SB_KEY},cache:'no-store'});if(!r.ok)throw Error('Okunamadı ('+r.status+')');return (await r.json())[0]?.icerik||null};
+Y.cek=async()=>{const r=await fetch(`${SB}/rest/v1/yayinlar?select=icerik&ittifak=eq._site&id=eq.${KIMLIK}`,{headers:{apikey:window.SB_KEY||SB_KEY},cache:'no-store'});if(!r.ok)throw Error('Okunamadı ('+r.status+')');return ilkYer((await r.json())[0]?.icerik||null)};
 Y.cek().then(v=>{const f=JSON.stringify(v)!==JSON.stringify(Y.kayit);Y.kayit=v;try{localStorage.setItem(DEPO,JSON.stringify(v))}catch{}if(f)Y.uygula()}).catch(()=>{});
 
 /* ---- düzenleyiciyi aç: ayrı dosyadır, üyelere hiç yüklenmez ---- */

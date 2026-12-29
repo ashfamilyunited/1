@@ -12,6 +12,7 @@ const katil = (itt, ad, eski) => fetch(SB + '/rest/v1/rpc/uye_katil', {method: '
 function hatirla(itt, s, ad) {
   const eski = ben(); hafiza.yaz('uye', {itt, ad: s.ad || ad, durum: s.durum});
   const p = hafiza.al('profil', {}); if (!p.ad || p.ad === eski?.ad) { hafiza.yaz('profil', {...p, ad: s.ad || ad}); planAra = s.ad || ad; }
+  window.benimCiz?.();
   if (ittifak !== itt) { $('#ittifak').value = itt; $('#ittifak').dispatchEvent(new Event('change', {bubbles: true})); }
 }
 const HATA = {gecersiz: 'Bu isim uygun değil. 2 ile 30 harf arasında yaz.', dolu: 'Şu an çok istek var. Biraz sonra tekrar dene.', yavas: 'Şu an çok istek var. Biraz sonra tekrar dene.', red: 'Bu isim listeye alınmadı. Yanlışlık varsa oyunda R4’üne yaz.'};
@@ -48,13 +49,14 @@ function selamla(rutbe, yeni, ornek) {
   const alt = (m, c) => { const s = el('small', m); if (c === false) ham(s); g.append(s); };
   if (rutbe === 'R5') { const s = el('small'); s.append(ham(el('span', it)), ' ', el('span', 'lideri burada.')); g.append(s); } else alt(rutbe === 'R4' ? it + ' R4' : it, false);
   if (yeni === 'bekliyor') alt('Kaydın alındı. R4 onaylayınca listede görünürsün.');
-  if (sira) { const f = Math.max(1, Math.round((new Date(sira.utc) - Date.now()) / 6e4)), s = el('small'), gn = Math.floor(f / 1440), st = Math.floor(f % 1440 / 60); s.append(el('span', 'Sıradaki etkinlik'), ': ', el('span', sira.ad), ', ', el('span', gn ? `${gn} gün ${st} saat sonra` : st ? `${st} saat ${f % 60} dakika sonra` : `${f} dakika sonra`)); g.append(s); }
+  if (sira && window.CICEK?.ozel(u.ad)) { const f = Math.max(1, Math.round((new Date(sira.utc) - Date.now()) / 6e4)), s = el('small'), gn = Math.floor(f / 1440), st = Math.floor(f % 1440 / 60); s.append(el('span', 'Sıradaki etkinlik'), ': ', el('span', sira.ad), ', ', el('span', gn ? `${gn} gün ${st} saat sonra` : st ? `${st} saat ${f % 60} dakika sonra` : `${f} dakika sonra`)); g.append(s); }
   if (mesaj) g.append(el('span', k.metin.trim(), 'selammesaj'));
   d.id = 'karsilama'; d.className = 'selam'; d.setAttribute('role', 'status'); x.type = 'button'; x.setAttribute('aria-label', 'Kapat'); cizgi.style.animationDuration = sn + 's';
   const git = () => { d.classList.add('git'); setTimeout(() => d.remove(), 400); }; x.onclick = git; d.append(g, x, cizgi); document.body.append(d); if (ornek) return;
   if (window.CICEK?.ozel(u.ad)) return CICEK.ac(d, g, git);
   let son = Date.now(), gecen = 0; const z = setInterval(() => { const n = Date.now(); if (!document.hidden) gecen += n - son; son = n; if (!d.isConnected || gecen >= sn * 1000) { clearInterval(z); if (d.isConnected) git(); } }, 200);
 }
+window.tanisAc = async () => { const s = await tanis(); if (s) selamla(s.rutbe, s.durum); };
 window.karsilama = async () => {
   const bekle = async () => { for (let i = 0; i < 20 && !sonTakvim.length; i++) await new Promise(r => setTimeout(r, 150)); };
   let u = ben(), l = null; try { l = await uyeOku(u?.itt || ittifak); } catch {}

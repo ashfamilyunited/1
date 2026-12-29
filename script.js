@@ -102,6 +102,7 @@ async function ciz() {
     ...(nap.tesisler?.some(x => x.sahip && x.sahip !== '-') && !TESIS.dolu(nap) ? [pencere(t('tesisler'), tesisler(nap.tesisler), metinListe(nap.tesisler))] : []),
     ...(nap.kurallar?.length ? [pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n'))] : []));
   sonTakvim = etkinlikler || []; sonKodlar = kodlar || [];
+  if (tumIttifaklar.length && etk && kod) hafiza.yaz('on', {z: Date.now(), ayar: {ad: ayar.ad, duzen: ayar.duzen}, sozluk, dil, itt: secim, liste: tumIttifaklar, etk: etk.etkinlikler || [], kod: kod.kodlar || []});
   anaSayfa(etkinlikler, kodlar);
   say();
   planlariCiz();
@@ -417,6 +418,7 @@ function uygulamaAnlat() {
 /* Kurucunun yazdığı karşılama: girince görünür, süresi dolunca kendiliğinden kaybolur */
 function karsilama() {
   const k = ayar.karsilama; if (!k?.aktif || !k.metin?.trim() || $('#karsilama')) return;
+  try { if (sessionStorage.getItem('karsi') === k.metin) return; sessionStorage.setItem('karsi', k.metin); } catch {}   // aynı ziyarette bir kez
   const d = el('div'), p = el('p', k.metin.trim()), x = el('button', '✕', 'ince'), cizgi = el('i'), sn = Math.min(60, Math.max(3, +k.sure || 8)); d.id = 'karsilama'; d.setAttribute('role', 'status'); x.setAttribute('aria-label', 'Kapat');
   const git = () => { d.classList.add('git'); setTimeout(() => d.remove(), 400); }; x.onclick = git; cizgi.style.animationDuration = sn + 's'; d.append(p, x, cizgi); document.body.append(d);
   let son = Date.now(), gecen = 0; const s = setInterval(() => { const n = Date.now(); if (!document.hidden) gecen += n - son; son = n; if (!d.isConnected || gecen >= sn * 1000) { clearInterval(s); if (d.isConnected) git(); } }, 200);
@@ -620,9 +622,12 @@ async function dilAyarla(kod) {
   sozluk = await oku(`diller/${kod}.json`) || await oku('diller/tr.json') || {};
   dil = kod;
   anaBaslik = true; hafiza.yaz('dil', kod);
-  document.documentElement.lang = kod;
-  document.documentElement.dir = ['ar','fa','he','ur'].includes(kod) ? 'rtl' : 'ltr';
-  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  dilYaz();
+}
+function dilYaz() {
+  document.documentElement.lang = dil; document.documentElement.classList.remove('dilbekle');
+  document.documentElement.dir = ['ar','fa','he','ur'].includes(dil) ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(e => { const y = t(e.dataset.i18n); if (e.textContent !== y) e.textContent = y; });
 }
 /* Kırık görsel yerine logo */
 addEventListener('error', e => {
@@ -641,15 +646,27 @@ function aileCiz(liste) {
   }
 }
 const aileSec = () => document.querySelectorAll('.arma').forEach(b => { const v = b.dataset.itt === ittifak; b.classList.toggle('secili', v); b.setAttribute('aria-pressed', v); });
+let tumIttifaklar = [];
 const evSahibi = x => /^\[?ASH\]?$/i.test(x.etiket?.trim());   // sitenin sahibi ittifak listede hep önce gelir
+/* Son açılıştaki bilgiler hemen gösterilir, yenisi gelince değişir: açılışta boş sayfa görünmez */
+const secenek = (s, l) => $(s).replaceChildren(...l.map(([a, b]) => new Option(a, b)));
+function onCiz() {
+  const h = hafiza.al('on'); if (!h?.liste?.length || Date.now() - h.z > 14 * 864e5) return;
+  try {
+    ayar = h.ayar || {}; sozluk = h.sozluk || {}; dil = h.dil; ittifak = h.itt; dilYaz(); secenek('#ittifak', h.liste.map(i => [i.etiket, i.id])); $('#ittifak').value = ittifak; aileCiz(h.liste); aileSec(); if (ayar.ad) $('#ad').textContent = ayar.ad;
+    const e = h.etk.map(ileriTarih).filter(gecerli).sort((a, b) => new Date(a.utc) - new Date(b.utc)); sonTakvim = e; sonKodlar = h.kod.filter(gecerli); gorunum(); anaSayfa(e, sonKodlar);
+  } catch (x) { console.warn(x); }
+}
 async function basla() {
+  onCiz();
+  const listeIste = oku('veri/ittifaklar.json');
   ayar = await oku('veri/ayarlar.json') || {};
   if (ayar.duzen?.tuval?.menu && String(ayar.duzen.tuval.zaman) < '2026-12-29T10:30') delete ayar.duzen.tuval.menu;   // eski düzenleyicinin menü kaydı: Operasyon odası düğmesini saklıyordu, 'Yeni düğme' bırakmıştı
-  const liste = ((await oku('veri/ittifaklar.json'))?.ittifaklar || [{id:'TUR', etiket:'TUR'}])
+  const liste = ((await listeIste)?.ittifaklar || [{id:'TUR', etiket:'TUR'}])
     .sort((a, b) => evSahibi(b) - evSahibi(a));   // yeni gelen önce ASH'ı görür
   const diller = [{kod:'tr', ad:'Türkçe'}, {kod:'en', ad:'English'}];  // yeni dil buraya
-  $('#dil').append(...diller.map(d => new Option(d.ad, d.kod)));
-  $('#ittifak').append(...liste.map(i => new Option(i.etiket, i.id))); aileCiz(liste);
+  secenek('#dil', diller.map(d => [d.ad, d.kod]));
+  secenek('#ittifak', liste.map(i => [i.etiket, i.id])); aileCiz(liste); tumIttifaklar = liste;
   const tarayici = 'tr';   // herkes Türkçe açar; tarayıcı kendi diline çevirir
   let ilk = hafiza.al('dil', tarayici);
   if (!diller.some(d => d.kod === ilk)) ilk = diller.some(d => d.kod === 'en') ? 'en' : 'tr';

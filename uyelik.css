@@ -52,7 +52,7 @@ body:has(#menu>a[href="#uyeler"].t-mgizli) .anasekme a[href="#uyeler"],body:has(
 .ek-gizli{display:none!important}.ek-cizgi{border-style:solid!important;border-width:2px!important}
 .ek-kutu:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.ek-kutu>*{flex:none;width:100%;margin:0!important;min-width:0}@media(min-width:700px){.ek-kutu>[style*="--ek-en"]{width:var(--ek-en)}}
 .ek-sira:not([hidden]){display:flex;flex-direction:column}
-.ek-px{width:min(94vw,var(--ek-px))!important}dialog.ek-yer,dialog.tanis.ek-yer{position:fixed;margin:0;left:50%;top:var(--ek-y);translate:-50% 0;right:auto;bottom:auto;max-height:calc(100dvh - 20px)}#karsilama.ek-yer{top:var(--ek-y)}@media(min-width:700px){dialog.tanis.ek-yer,#karsilama.ek-yer{left:var(--ek-x)}}
+.ek-px{width:min(94vw,var(--ek-px))!important}dialog.ek-yer,dialog.tanis.ek-yer{position:fixed;margin:0;left:50%;top:var(--ek-y);translate:-50% 0;right:auto;bottom:auto;max-height:calc(100dvh - 20px)}#karsilama.ek-yer{top:var(--ek-y);bottom:auto}@media(min-width:700px){dialog.tanis.ek-yer,#karsilama.ek-yer{left:var(--ek-x)}}
 #karsilama[style*="--yazi"] :is(p,button){color:inherit}
 /* ek düzen: düzenleme ekranı */
 .ek-arac[hidden]{display:none!important}.ek-cubuk{position:fixed;z-index:2147483000;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0b111b;border-top:2px solid #ff912e;color:#e9eef5}

@@ -103,6 +103,7 @@ async function selamVeri(ilk) {
   const [, tak, kart_, oz, gir] = await Promise.all([uyeOku().catch(() => {}), veriOku(sahip, 'etkinlikler').catch(() => null), kayit('yayinlar', sahip, 'katil').catch(() => undefined), kayit('yayinlar', '_site', 'sozler').catch(() => null), ilk ? girisOku().catch(() => ({})) : {}]);
   if (sahip !== itt || !oturum) return null; if (oz) ozel = oz;
   y.etk = (tak?.etkinlikler || []).map(x => ({ad: x.ad, z: +new Date(siradakiTekrar(x.utc, x.tekrar, 0))})).filter(x => x.z > Date.now()).sort((a, b) => a.z - b.z)[0];
+  y.tak = takvimAl(tak); y.takZ = Date.now();
   y.hafta = uyeler.filter(x => x.onaylayan && U.ozu(x.onaylayan) === U.ozu(kim()) && Date.now() - new Date(x.onay_zamani) < 7 * 864e5).length;
   y.kartYok = kart_ === null; y.kartEski = !!kart_?.z && Date.now() - new Date(kart_.z) > 21 * 864e5;
   const onceki = gir?.[oturum.ad || 'İsimsiz']; y.uzak = !!onceki && Date.now() - new Date(onceki) > 4 * 864e5; return y;
@@ -119,13 +120,36 @@ let sonSoz = ['', ''];
 function selam(tur) {
   const k = $$('selam'); if (!oturum || !durum) return; if (tur !== 'yenile' || !sonSoz[0] || bekler().length === 0) sonSoz = sozler(tur);
   else sonSoz = [sonSoz[0], sozler('')[1]];
-  const r = rutbem(), n = bekler().length, h = yeni('h2'); h.append(yeni('span', U.SIMGE[r] + ' '), yeni('span', 'Hoş geldin'), oturum.ad ? ' ' : '', ham(yeni('span', oturum.ad || '')));
-  const git = b => () => bolumAc(b), is = kutu('selamis', n > 0 && dg(`${n} üye onay bekliyor`, git('uye'), 'ana'), durum.etk && dg(`${CEVIRI.cevir(durum.etk.ad)} · ${kalan(durum.etk.z)}`, git('savas')), durum.kartYok && dg('Katılım kartını doldur', git('katil')), durum.kartEski && dg('Katılım kartını güncelle', git('katil')));
+  const r = rutbem(), h = yeni('h2'); h.append(yeni('span', U.SIMGE[r] + ' '), yeni('span', 'Hoş geldin'), oturum.ad ? ' ' : '', ham(yeni('span', oturum.ad || '')));
   const x = dg('Küçült', () => k.classList.toggle('kucuk'), 'selamx'); x.setAttribute('aria-label', 'Karşılamayı küçült ya da aç');
   const d = kutu('selamust', h, dg('Başka bir söz', () => { sonSoz = sozler(''); ps[0].textContent = sonSoz[0]; ps[1].textContent = sonSoz[1]; dur(); }, 'selambaska'), x), ps = sonSoz.map((s, i) => ham(yeni('p', s, i ? 'selamalt' : 'selamsoz')));
-  k.replaceChildren(d, ...ps, is); if (tur !== 'yenile') k.classList.remove('kucuk'); if (tur !== 'yenile' && window.CICEK?.ozel(oturum.ad)) CICEK.ac(null, k); goster_(); dur();
+  k.replaceChildren(d, ...ps); isCiz(); if (tur !== 'yenile') k.classList.remove('kucuk'); if (tur !== 'yenile' && window.CICEK?.ozel(oturum.ad)) CICEK.ac(null, k); goster_(); dur();
 }
 const dur = () => {};
+/* Bugün yapılacaklar: eksikleri site kendisi bulur, dokununca doğru yer açılır */
+const takvimAl = tak => (tak?.etkinlikler || []).map(x => ({ad: String(x.ad), z: +new Date(siradakiTekrar(x.utc, x.tekrar, 0))})).filter(x => x.z > Date.now()).sort((a, b) => a.z - b.z);
+const gecilen = () => { let g; try { g = JSON.parse(localStorage.getItem('oda_gec')); } catch {} return g?.gun === new Date().toDateString() ? g : {gun: new Date().toDateString(), l: []}; };
+function isler() {
+  const l = [], n = bekler().length, o = onayli(), ekle = (id, sim, ad, alt, f) => l.push({id: itt + id, sim, ad, alt, f}), git = b => () => bolumAc(b);
+  if (n) ekle('onay' + n, '👥', `${n} üye onay bekliyor`, ['Adlarına bak, onayla.'], git('uye'));
+  const ev = Object.entries(OLAYLAR).map(([id, v]) => ({id, v, p: planlar[id], z: durum.tak.find(x => x.ad.startsWith(v.ad))?.z})).sort((a, b) => (a.z || 9e15) - (b.z || 9e15)), saat = 36e5;
+  for (const {id, v, p, z} of ev) if (z && z - Date.now() < 72 * saat && !SADE_OLAY.includes(id) && !p?.yayinda) ekle('kadro' + id, '⚔️', v.ad, ['Kadro yayınlanmadı', ' · ', kalan(z)], () => etkinlikAc(id));
+  for (const {id, v, p, z} of ev) if (z && z - Date.now() < 48 * saat) { const m = p ? (p.lejyonlar?.length > 1 ? p.lejyonlar.map(x => x.talimat ?? p.talimat) : [p.talimat]) : ['']; if (m.every(x => !x?.trim() || x.trim() === HAZIR_MESAJ[id])) ekle('mesaj' + id, '✏️', v.ad, ['Üyelere mesaj yazılmadı', ' · ', kalan(z)], () => etkinlikAc(id)); }
+  for (const {id, v, z} of ev) if (!z && ['ayi', 'joe', 'dokumhane'].includes(id)) ekle('saat' + id, '🕐', v.ad, ['Takvimde saati yok'], () => etkinlikAc(id));
+  if (kurulu && o.length < 10) ekle('az', '📋', 'Üye listesi eksik', ['Listedeki kişi sayısı', ': ' + o.length], git('uye'));
+  else if (kurulu && !o.some(x => x.rutbe === 'R5')) ekle('r5', '👑', 'R5 listede yok', ['Üyeler sayfasından rütbesini ver.'], git('uye'));
+  if (durum.kartYok) ekle('kart', '❄️', 'Katılım kartını doldur', ['Eyalete gelmek isteyenler bunu görür.'], git('katil')); else if (durum.kartEski) ekle('karteski', '❄️', 'Katılım kartını güncelle', ['Üç haftadır değişmedi.'], git('katil'));
+  const g = gecilen().l; return l.filter(x => !g.includes(x.id));
+}
+let isHepsi = false;
+function isCiz() {
+  const k = $$('bugunIs'); if (!k || !oturum || !durum || uyeSahip !== itt) return; const l = isler(), b = yeni('h3'); b.append(yeni('span', 'Bugün yapılacaklar'), ham(yeni('em', l.length || '✓')));
+  const s = l.slice(0, isHepsi ? 99 : 4).map(x => { const d = dg('', dene(x.f), 'isac'), y = yeni('span'), a = yeni('small'); a.append(...x.alt.map(m => yeni('span', m))); y.append(yeni('b', x.ad), a); d.append(ham(yeni('i', x.sim)), y, ham(yeni('i', '›')));
+    const c = dg('✕', () => { const g = gecilen(); g.l.push(x.id); try { localStorage.setItem('oda_gec', JSON.stringify(g)); } catch {} isCiz(); }, 'isgec'); c.title = 'Bugün gösterme'; c.setAttribute('aria-label', 'Bugün gösterme'); return kutu('issatir', d, c); });
+  k.hidden = false; k.replaceChildren(b, ...(s.length ? s : [yeni('p', 'Her şey tamam, bugün yapılacak iş yok. 🎉', 'ipucu')]), ...(l.length > 4 ? [dg(isHepsi ? 'Daha az göster' : `${l.length - 4} iş daha`, () => { isHepsi = !isHepsi; isCiz(); }, 'ikinci isdaha')] : []));
+}
+/* Etkinlik listesine dönünce yeniden bakılır */
+window.isYenile = async () => { if (!durum) return; isCiz(); if (Date.now() - (durum.takZ || 0) < 8e3) return; const sahip = itt; durum.takZ = Date.now(); try { const t = takvimAl(await veriOku(sahip, 'etkinlikler')); if (sahip === itt && durum) { durum.tak = t; isCiz(); } } catch {} };
 const kalan = z => { const d = Math.max(1, Math.round((z - Date.now()) / 6e4)), g = Math.floor(d / 1440), s = Math.floor(d % 1440 / 60), en = CEVIRI.dil === 'en'; return g ? `${g} ${en ? 'd' : 'gün'} ${s} ${en ? 'h' : 'saat'}` : s ? `${s} ${en ? 'h' : 'saat'} ${d % 60} ${en ? 'min' : 'dk'}` : `${d} ${en ? 'min' : 'dk'}`; };
 let odaB = ''; const goster_ = () => $$('selam').hidden = !!odaB || !oturum || !durum || !$('giris').hidden || !$('etkinlik').hidden;
 /* Kurucu: kendi sözlerini ekler, beğenmediği hazır sözü gizler */

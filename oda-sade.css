@@ -35,3 +35,6 @@ main>section>.baslikk{margin:18px 0 4px}main>section>.baslikk:first-child{margin
 /* Ayı Avı ve Çılgın Joe: harita, bina ve oyuncu dağıtımı yok; yalnız saat ve mesaj */
 .sadeOlay #binaKart,.sadeOlay .yan>.ilkadim,.sadeOlay #kopyaKutu,.sadeOlay .yan>.sadeek,.sadeOlay #digerKutu,.sadeOlay #zamanKart .adim,#cubuk.sadeOlay #oto,#cubuk.sadeOlay #geri{display:none!important}
 #etkinlik.sadeOlay .duzen{display:block;max-width:560px}
+/* Bugün yapılacaklar */
+#bugunIs{padding:14px 16px}#bugunIs h3{display:flex;align-items:center;gap:9px;margin:0 0 6px}#bugunIs h3 em{font:700 .9rem/1 sans-serif;padding:5px 9px;border-radius:12px;background:var(--ates);color:#1d0f02}
+.issatir{display:flex;align-items:center;border-top:1px solid var(--cizgi)}.issatir .isac{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:7px 4px;background:none;border:0;color:var(--yazi);text-align:start;font-weight:400}.isac>i{font:normal 1.25rem/1 sans-serif;flex:none}.isac>i:last-child{color:var(--soluk)}.isac>span{flex:1;min-width:0}.isac b{display:block;font-weight:700}.isac small{color:var(--soluk);font-size:.88rem}.issatir .isgec{flex:none;width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--soluk)}.isac:hover b{color:var(--acik)}#bugunIs .isdaha{margin-top:8px}

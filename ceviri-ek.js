@@ -87,6 +87,26 @@ Etkinlikler|Events
 Tesisler|Facilities
 Harita, 74 tesis, koruma süreleri ve haftalık savaşlar.|Map, 74 facilities, protection timers and weekly battles.
 Tesis haritası|Facility map
+Adımı yaz|Enter my name
+Seni tanıyalım|Let us know you
+Adını bir kez yaz, savaştaki görevin hep burada dursun.|Enter your name once and your battle task will always be here.
+Kaydın R4 onayı bekliyor.|Your registration is waiting for R4 approval.
+Senin için|For you
+Hazırlığını şimdiden yap.|Get ready ahead of time.
+Bugün yapılacaklar|To do today
+Adlarına bak, onayla.|Check the names and approve.
+Kadro yayınlanmadı|Lineup not published
+Üyelere mesaj yazılmadı|No message written for members
+Takvimde saati yok|No time in the calendar
+Üye listesi eksik|Member list is incomplete
+Listedeki kişi sayısı|People on the list
+R5 listede yok|No R5 on the list
+Üyeler sayfasından rütbesini ver.|Give the rank on the members page.
+Eyalete gelmek isteyenler bunu görür.|People who want to join the state see this.
+Üç haftadır değişmedi.|Unchanged for three weeks.
+Bugün gösterme|Hide for today
+Her şey tamam, bugün yapılacak iş yok. 🎉|All done, nothing to do today. 🎉
+Daha az göster|Show less
 Tesis kuralları|Facility rules
 Bütün araçlar|All tools
 Ayı Avı hesabı|Bear Hunt calculator
@@ -924,6 +944,7 @@ window.CEVIRI_DESEN = c => [
   [/^(.*) · (\d)\. (Tuzak|Lejyon)$/, m => `${c(m[1])} · ${m[3] === 'Tuzak' ? 'Trap' : 'Legion'} ${m[2]}`],
   [/^(.*?): (RALLİ LİDERİ, )?(.*) \(([^()]*?) · ([^()]*?), (\d)\. (tuzak|lejyon), (.*)\)$/, m => `${m[1]}: ${m[2] ? 'RALLY LEADER, ' : ''}${c(m[3])} (${m[4]} · ${c(m[5])}, ${m[7] === 'tuzak' ? 'trap' : 'legion'} ${m[6]}, ${m[8]})`],
   [/^(\d+) \/ (\d+) tamam · 00:00 UTC'de sıfırlanır$/, m => `${m[1]} / ${m[2]} done · resets at 00:00 UTC`],
+  [/^(\d+) yeni hediye kodu$/, m => `${m[1]} new gift code${m[1] === '1' ? '' : 's'}`], [/^(\d+) iş daha$/, m => `${m[1]} more`],
   [/^(\d+)\. gün$/, m => `Day ${m[1]}`], [/^(\d+)\. gün \/ (\d+)$/, m => `Day ${m[1]} / ${m[2]}`],
   [/^(\d+) gün (\d+) sa(?: (\d+) dk)?$/, m => `${m[1]} d ${m[2]} h${m[3] != null ? ` ${m[3]} min` : ''}`], [/^(\d+) sa (\d+) dk$/, m => `${m[1]} h ${m[2]} min`],
   [/^([\d.]+) paketinden \(adet\)$/, m => `Packs of ${m[1]} (count)`],

@@ -36,7 +36,22 @@ function bakanlikCiz() {
   k.replaceChildren(t);
 }
 window.bakanlikYenile = bakanlikCiz;
+/* Ana sayfanın üstündeki kişiye özel şerit: görevin, hazırlığın, girmediğin kodlar */
+window.benimCiz = () => {
+  const k = $('#anaBenim'); if (!k) return;
+  const u = hafiza.al('uye') || {}, ad = u.ad || profil().ad, sat = (sim, ...l) => { const d = el('div', null, 'benimsatir'), y = el('div'); y.append(...l.filter(Boolean)); d.append(typeof sim === 'string' ? el('i', sim) : sim, y); return d; };
+  if (!ad) { const b = el('button', 'Adımı yaz', 'dugme ana'); b.type = 'button'; b.onclick = () => window.tanisAc ? tanisAc() : location.hash = '#profil'; const d = sat('👋', el('b', 'Seni tanıyalım'), el('span', 'Adını bir kez yaz, savaştaki görevin hep burada dursun.')); d.classList.add('genis'); return k.replaceChildren(d, b); }
+  const isim = el('b', ad); isim.translate = false; const g = gorevlerim(ad).slice(0, 2), l = [], ilk = sonTakvim.find(x => +new Date(x.utc) > Date.now());
+  l.push(sat('👋', isim, el('span', u.durum === 'bekliyor' ? 'Kaydın R4 onayı bekliyor.' : 'Senin için')));
+  for (const x of g) { const s = el('u', null, 'sayac'); s.dataset.z = +new Date(x.z); const d = sat(etkinlikResmi(x.ad), el('b', x.ad + x.ek), el('span', (x.lider ? 'Ralli lideri · ' : '') + x.yer), el('small', SAAT.metin(x.z, {weekday: 'long'}))); d.append(s); l.push(d); }
+  if (!g.length && ilk) { const h = bas(HAZIRLIK, ilk.ad), r = bas(REHBER, ilk.ad), a = r && el('a', 'Nasıl oynanır?'); if (a) a.href = r; l.push(sat(etkinlikResmi(ilk.ad), el('b', ilk.ad), el('span', h || 'Hazırlığını şimdiden yap.'), a)); }
+  const yeni = sonKodlar.filter(x => !hafiza.al('kullandim', []).includes(x.kod)).length;
+  if (yeni) { const a = el('a', 'Kodlara git'); a.href = '#kod'; l.push(sat('🎁', el('b', `${yeni} yeni hediye kodu`), a)); }
+  k.replaceChildren(...l); say();
+};
+addEventListener('hashchange', () => { if (['', '#ana'].includes(location.hash)) benimCiz(); });
 window.bugunCiz = () => {
+  benimCiz();
   const kutu = $('#bugun > div'); if (!kutu) return;
   const simdi = Date.now(), bugun = new Date().toISOString().slice(0, 10), p = profil(), parca = [];
   $('#bugunTarih').textContent = new Date().toLocaleDateString(dil, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · UTC';

@@ -505,3 +505,12 @@ svg.suzulu .thnok:not(.var){opacity:.12;pointer-events:none}
 .bilet{flex-wrap:wrap}.bilet div{flex:1 1 calc(100% - 60px)}.bilet div code{white-space:nowrap}.bilet button{flex:0 0 auto}
 /* Menüde kaydırma çubuğu çıkınca beş arma yine tek sırada kalır */
 #menu{scrollbar-width:thin;scrollbar-color:#3a475c transparent}#menu .armalar{flex-wrap:nowrap}#menu .arma{flex:0 1 36px;min-width:28px}
+/* Karşılama: altta, küçük; sayfanın düğmelerini kapatmaz. Busenyx'inki ortada kalır */
+#karsilama:not(.ozelselam):not(.ek-yer){top:auto;bottom:18px;left:18px;translate:none;width:min(380px,calc(100vw - 130px));padding:11px 10px 14px 14px;align-items:center;border-radius:12px}#karsilama:not(.ozelselam):not(.ek-yer) p{font-size:1.02rem;line-height:1.3}#karsilama:not(.ozelselam):not(.ek-yer) .selamad{font-size:1.12rem}#karsilama:not(.ozelselam):not(.ek-yer).selam small{font-size:.88rem;margin-top:1px}#karsilama:not(.ozelselam):not(.ek-yer) .selammesaj{margin-top:6px;padding-top:6px;font-size:.95rem}#karsilama:not(.ozelselam):not(.ek-yer) button{min-width:44px;min-height:44px;padding:0}
+@media(min-width:900px){#karsilama:not(.ozelselam):not(.ek-yer){left:252px}}@media(max-width:899px){#karsilama:not(.ozelselam):not(.ek-yer){left:12px;width:calc(100vw - 86px);bottom:calc(76px + env(safe-area-inset-bottom))}}
+/* Yazılar gelene kadar */
+.dilbekle [data-i18n]{visibility:hidden}
+/* Kişiye özel şerit */
+.benimserit{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 26px;padding:12px 16px;border:1px solid var(--cizgi);border-inline-start:4px solid var(--ates);border-radius:14px;background:var(--kart)}.benimserit>p{margin:6px 0}
+.benimsatir{display:flex;align-items:center;gap:11px;min-width:0;flex:0 1 auto}.benimsatir.genis{flex:1 1 230px}.benimsatir>i{font:normal 1.5rem/1 sans-serif}.benimsatir>img{width:40px;height:40px;object-fit:contain;flex:none}.benimsatir>div{min-width:0}.benimsatir b{display:block;font:700 1.08rem/1.2 var(--baslik);overflow-wrap:anywhere}.benimsatir span,.benimsatir small{display:block;color:var(--soluk);font-size:.9rem;line-height:1.35}.benimsatir a{display:inline-block;padding:3px 0;color:var(--acik);font-size:.92rem}.benimsatir>u{margin-inline-start:6px;color:var(--acik);font-weight:700;text-decoration:none;white-space:nowrap}.benimserit>button{align-self:center}
+@media(max-width:699px){.benimsatir.genis{flex:none}.benimserit{flex-direction:column;gap:12px;padding:12px 14px}.benimsatir>u{margin-inline-start:auto}.benimserit>button{align-self:stretch}}
