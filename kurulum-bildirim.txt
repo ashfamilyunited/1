@@ -14,6 +14,7 @@ create table if not exists public.bildirim (
   dil text not null default 'tr' check (dil in ('tr', 'en', 'iki')),
   ek text not null default ''
 );
+alter table public.bildirim add column if not exists notlu boolean not null default true, add column if not exists kadrolu boolean not null default true;
 create table if not exists public.bildirim_gecmis (
   id bigint generated always as identity primary key,
   ittifak text not null, ad text not null, zaman timestamptz not null, dk int not null,
@@ -46,7 +47,7 @@ begin
   end if;
   if p_dil in ('en', 'iki') then
     e := a;
-    foreach c slice 1 in array array[['Ayı Avı','Bear Hunt'],['Dökümhane Savaşı','Foundry Battle'],['Dökümhane','Foundry'],['Kanyon Çatışması','Canyon Clash'],['Güneş Kalesi','Sunfire Castle'],['SvS Kale Savaşı','SvS Castle Battle'],['Çılgın Joe','Crazy Joe'],['İttifak Şampiyonası','Alliance Championship'],['Tuzak','Trap'],['Lejyon','Legion']]
+    foreach c slice 1 in array array[['Ayı Avı','Bear Hunt'],['Dökümhane Savaşı','Foundry Battle'],['Dökümhane','Foundry'],['Kanyon Çatışması','Canyon Clash'],['Güneş Kalesi','Sunfire Castle'],['SvS Kale Savaşı','SvS Castle Battle'],['Çılgın Joe','Crazy Joe'],['İttifak Şampiyonası','Alliance Championship'],['Kale ve Sığınak Savaşı','Fortress Battle'],['İttifak Seferberliği','Alliance Mobilization'],['İttifak Kapışması','Alliance Showdown'],['Buz Alanı Kralı','King of Icefield'],['Şefler Salonu','Hall of Chiefs'],['Silah Arkadaşları','Brothers in Arms'],['Kahramanlar Salonu','Hall of Heroes'],['Şans Çarkı','Lucky Wheel'],['Balık Turnuvası','Fishing Tournament'],['Buz Ejderi Zorbası','Frostdragon Tyrant'],['Tuzak','Trap'],['Lejyon','Legion']]
     loop e := replace(e, c[1], c[2]); end loop;
     s := s || case when s = '' then '' else E'\n\n' end
       || '🔔 <b>' || e || '</b> ' || case when p_dk = 0 then 'is starting now!' when p_dk = 60 then 'starts in 1 hour!' when p_dk % 60 = 0 then 'starts in ' || p_dk / 60 || ' hours!' else 'starts in ' || p_dk || ' minutes!' end
@@ -55,6 +56,41 @@ begin
   end if;
   if btrim(coalesce(p_ek, '')) <> '' then s := s || E'\n\n' || replace(replace(replace(p_ek, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'); end if;
   return s;
+end $f$;
+
+-- Operasyon odasında yayınlanan "Herkese görünecek mesaj" ve kadro. Gizli not hiçbir zaman gönderilmez (yayınlanan plana zaten yazılmaz).
+create or replace function public.bildirim_not(p_itt text, p_ad text, p_acik text, p_zaman timestamptz, p_not boolean, p_kadro boolean) returns text
+language plpgsql stable set search_path = '' as $f$
+declare o text; no int := coalesce(substring(p_ad from '(\d)\s*\.?\s*(?:[Ll]ejyon|[Tt]uzak)')::int, 0); y jsonb; l jsonb; c jsonb; s text := ''; m text; k text; i int; n int;
+begin
+  select x.id into o from (values ('dokumhane', 'Dökümhane'), ('kanyon', 'Kanyon Çatışması'), ('gunes', 'Güneş Kalesi'), ('svs', 'SvS Kale Savaşı'), ('ayi', 'Ayı Avı'), ('joe', 'Çılgın Joe'), ('sampiyona', 'İttifak Şampiyonası')) x(id, ad) where p_ad like x.ad || '%';
+  if o is not null then select v.icerik::jsonb into y from public.yayinlar v where v.ittifak = p_itt and v.id = o; end if;
+  l := case when jsonb_typeof(y -> 'lejyonlar') = 'array' then y -> 'lejyonlar' else '[]'::jsonb end; n := jsonb_array_length(l);
+  if p_not then
+    m := '';
+    for i in 0 .. n - 1 loop
+      if no > 0 and i <> no - 1 then continue; end if;
+      k := btrim(coalesce(l -> i ->> 'talimat', y ->> 'talimat', ''));
+      if k <> '' and k <> 'Ralli liderleri ralli açar, herkes kendi grubunun rallisine katılır.' and position(k in m) = 0 then m := m || case when m = '' then '' else E'\n' end || k; end if;
+    end loop;
+    if btrim(coalesce(p_acik, '')) <> '' then m := btrim(m || E'\n' || btrim(p_acik), E'\n'); end if;
+    if m <> '' then s := '📝 ' || left(m, 1500); end if;
+  end if;
+  if p_kadro and o not in ('ayi', 'joe') then
+    m := '';
+    for i in 0 .. n - 1 loop
+      c := l -> i;
+      if no > 0 and i <> no - 1 then continue; end if;
+      if abs(extract(epoch from coalesce(nullif(c ->> 'saat', ''), nullif(y ->> 'saat', ''))::timestamptz - p_zaman)) > 86400 then continue; end if;   -- önceki savaşın kadrosu gönderilmez
+      select string_agg('▶ ' || (b.v ->> 'ad') || ': ' || a.adlar, E'\n' order by b.sira) into k
+        from jsonb_array_elements(y -> 'bolgeler') with ordinality b(v, sira), lateral (select string_agg(t, ', ') as adlar from jsonb_array_elements_text(case when jsonb_typeof(c -> 'binalar' -> (b.v ->> 'id')) = 'array' then c -> 'binalar' -> (b.v ->> 'id') else '[]'::jsonb end) t) a
+        where a.adlar is not null;
+      if k is not null then m := m || case when m = '' then '' else E'\n' end || case when no = 0 and n > 1 then (i + 1) || E'. Lejyon\n' else '' end || k; end if;
+    end loop;
+    if m <> '' then s := s || case when s = '' then '' else E'\n\n' end || '👥 Kadro' || E'\n' || left(m, 1700); end if;
+  end if;
+  return s;
+exception when others then return s;   -- plan bozuksa hatırlatma yine gider
 end $f$;
 
 -- Telegram'ın cevaplarını okur. Grup "süper gruba" dönüşürse numarası değişir; yenisi kendiliğinden alınır.
@@ -92,7 +128,9 @@ begin
           if p_simdi >= z - d * interval '1 minute' and p_simdi < z - d * interval '1 minute' + interval '5 minutes' and p_simdi < z + interval '1 minute' then
             insert into public.bildirim_gecmis (ittifak, ad, zaman, dk) values (b.ittifak, e ->> 'ad', z, d) on conflict do nothing returning id into k;
             if k is not null then
-              update public.bildirim_gecmis set istek = public.bildirim_yolla(b.anahtar, b.sohbet, public.bildirim_yazi(e ->> 'ad', z, greatest(0, round(extract(epoch from z - p_simdi) / 60))::int, b.dil, b.ek), false) where id = k;
+              update public.bildirim_gecmis set istek = public.bildirim_yolla(b.anahtar, b.sohbet, public.bildirim_yazi(e ->> 'ad', z, greatest(0, round(extract(epoch from z - p_simdi) / 60))::int, b.dil,
+                btrim(public.bildirim_not(b.ittifak, e ->> 'ad', e ->> 'aciklama', z, b.notlu,   -- kadro yalnız ilk hatırlatmada gider
+                  b.kadrolu and not exists (select 1 from public.bildirim_gecmis h where h.ittifak = b.ittifak and h.ad = e ->> 'ad' and h.zaman = z and h.dk > d)) || E'\n\n' || b.ek, E'\n ')), false) where id = k;
               n := n + 1; k := null;
             end if;
           end if;
@@ -110,7 +148,7 @@ begin
   perform public.bildirim_kurucu(); perform public.bildirim_cevap();
   select * into b from public.bildirim where ittifak = p_itt;
   return jsonb_build_object('ortakVar', exists (select 1 from public.bildirim o where o.ittifak <> p_itt and o.anahtar <> ''), 'anahtarVar', coalesce(b.anahtar, '') <> '', 'grup', coalesce(b.grup, ''), 'acik', coalesce(b.acik, false), 'dakika', coalesce(to_jsonb(b.dakika), '[10]'::jsonb),
-    'secili', to_jsonb(b.secili), 'dil', coalesce(b.dil, 'tr'), 'ek', coalesce(b.ek, ''),
+    'notlu', coalesce(b.notlu, true), 'kadrolu', coalesce(b.kadrolu, true), 'secili', to_jsonb(b.secili), 'dil', coalesce(b.dil, 'tr'), 'ek', coalesce(b.ek, ''),
     'son', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'ad', h.ad, 'zaman', h.zaman, 'dk', h.dk, 'gonderim', h.gonderim, 'durum', h.durum, 'hata', h.hata) order by h.id desc)
       from (select * from public.bildirim_gecmis where ittifak = p_itt order by id desc limit 5) h), '[]'::jsonb));
 end $f$;
@@ -130,12 +168,29 @@ begin
   update public.bildirim b set
     anahtar = case when a <> '' then a else b.anahtar end,
     sohbet = coalesce(p_v ->> 'sohbet', b.sohbet), grup = left(coalesce(p_v ->> 'grup', b.grup), 100),
-    acik = coalesce((p_v ->> 'acik')::boolean, b.acik),
+    acik = coalesce((p_v ->> 'acik')::boolean, b.acik), notlu = coalesce((p_v ->> 'notlu')::boolean, b.notlu), kadrolu = coalesce((p_v ->> 'kadrolu')::boolean, b.kadrolu),
     dakika = case when jsonb_typeof(p_v -> 'dakika') = 'array' then coalesce((select array_agg(distinct least(1440, greatest(0, x::int))) from jsonb_array_elements_text(p_v -> 'dakika') x), '{10}') else b.dakika end,
     secili = case when p_v ? 'secili' then case when jsonb_typeof(p_v -> 'secili') = 'array' then array(select jsonb_array_elements_text(p_v -> 'secili')) else null end else b.secili end,
     dil = coalesce(p_v ->> 'dil', b.dil), ek = left(coalesce(p_v ->> 'ek', b.ek), 300)
   where b.ittifak = p_itt;
   return public.bildirim_oku(p_itt);
+end $f$;
+
+-- Sıradaki mesajın gruba gitmeden önceki görünüşü
+create or replace function public.bildirim_ornek(p_itt text) returns text language plpgsql security definer set search_path = '' as $f$
+declare b public.bildirim; e jsonb; z timestamptz; t numeric; u text; ez timestamptz; ee jsonb;
+begin
+  perform public.bildirim_kurucu(); select * into b from public.bildirim where ittifak = p_itt; if not found then return ''; end if;
+  for e in select x from public.veriler v, jsonb_array_elements(case when jsonb_typeof(v.icerik::jsonb -> 'etkinlikler') = 'array' then v.icerik::jsonb -> 'etkinlikler' else '[]'::jsonb end) x where v.ittifak = p_itt and v.dosya = 'etkinlikler' loop
+    begin
+      u := e ->> 'utc'; if coalesce(u, '') = '' or coalesce(e ->> 'ad', '') = '' or (b.secili is not null and not (e ->> 'ad') = any (b.secili)) then continue; end if;
+      z := case when u ~ '(Z|[+-]\d\d:?\d\d)$' then u::timestamptz else (u || 'Z')::timestamptz end; t := coalesce(nullif(e ->> 'tekrar', '')::numeric, 0);
+      if t > 0 and z < now() then z := z + ceil(extract(epoch from now() - z) / (t * 86400)) * (t * 86400) * interval '1 second'; end if;
+      if z > now() and (ez is null or z < ez) then ez := z; ee := e; end if;
+    exception when others then null; end;
+  end loop;
+  if ee is null then return ''; end if;
+  return public.bildirim_yazi(ee ->> 'ad', ez, (select max(x) from unnest(b.dakika) x), b.dil, btrim(public.bildirim_not(p_itt, ee ->> 'ad', ee ->> 'aciklama', ez, b.notlu, b.kadrolu) || E'\n\n' || b.ek, E'\n '));
 end $f$;
 
 -- Başka ittifakta kayıtlı botu, zamanları ve dili bu ittifak için de kullanır. Grup ayrı seçilir, bildirim kapalı başlar.
@@ -189,9 +244,9 @@ begin
   return k;
 end $f$;
 
-revoke all on function public.bildirim_kurucu(), public.bildirim_yolla(text, text, text, boolean), public.bildirim_yazi(text, timestamptz, int, text, text), public.bildirim_cevap(), public.bildirim_gonder(timestamptz),
+revoke all on function public.bildirim_kurucu(), public.bildirim_yolla(text, text, text, boolean), public.bildirim_yazi(text, timestamptz, int, text, text), public.bildirim_not(text, text, text, timestamptz, boolean, boolean), public.bildirim_ornek(text), public.bildirim_cevap(), public.bildirim_gonder(timestamptz),
   public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_ortak(text), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) from public, anon, authenticated;
-grant execute on function public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_ortak(text), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) to authenticated;
+grant execute on function public.bildirim_oku(text), public.bildirim_ornek(text), public.bildirim_kaydet(text, jsonb), public.bildirim_ortak(text), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) to authenticated;
 
 select cron.schedule('bildirim-gonder', '* * * * *', 'select public.bildirim_gonder()');
 select cron.schedule('bildirim-temizle', '17 3 * * *', $t$delete from cron.job_run_details where end_time < now() - interval '3 days'; delete from public.bildirim_gecmis where gonderim < now() - interval '30 days'$t$);

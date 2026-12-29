@@ -12,7 +12,7 @@ Kanyon Çatışması|events/canyon-clash
 SvS|events/svs-state-of-power
 SvS (Eyalet Savaşı)|events/svs-state-of-power
 Güneş Kalesi|events/sunfire-castle
-Kale ve Hisar Savaşı|skins/stromhold-fortress
+Kale ve Sığınak Savaşı|skins/stromhold-fortress
 İttifak Şampiyonası|events/alliance-championship
 İttifak etkinlikleri|events/alliance-showdown
 Eyalet etkinlikleri|events/state-merger

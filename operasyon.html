@@ -4,7 +4,7 @@
 <script src="utc.js?v=46"></script><script src="yerel-saat.js?v=1"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Operasyon odası</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=51">
+<title>Operasyon odası</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=52">
 <style>
 body{padding-bottom:90px}
 .ust{position:sticky;top:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--cizgi)}
@@ -180,13 +180,14 @@ pre.metin{max-height:none;line-height:1.7;font-size:.9rem;overflow-wrap:anywhere
 .trozet{--r:var(--cizgi);display:inline-block;min-width:40px;padding:2px 7px;border-radius:6px;border:1px solid var(--r);background:color-mix(in srgb,var(--r) 22%,transparent);font-size:.8rem;text-align:center}
 .tyontem{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tyontem button{margin:0;width:100%}
 .tkatla summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
-.ttur{padding:8px 12px}.ttur summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;cursor:pointer;list-style:none}.ttur summary::-webkit-details-marker{display:none}
+.tkartlar{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));align-items:start}.tfoto{width:104px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:2px solid var(--r)}.kart.ttur{padding:8px 12px 8px 8px;margin:0;border-inline-start:5px solid var(--r)}.ttur summary{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;list-style:none}.ttur summary::-webkit-details-marker{display:none}
 .tad b{display:block}.tad small{display:block}.tcips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:190px}
 .tyer{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--cizgi)}.tyer .kilit{display:flex;align-items:center;gap:4px;white-space:nowrap}.tesisDuzen .kilit input{width:20px;min-height:20px}
 .tsaat{grid-column:2/-1}.tsaat summary{cursor:pointer;color:var(--soluk);min-height:32px;display:flex;align-items:center;gap:4px}.tsaat input{margin-bottom:6px}
 .tduzen .tsavas{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1.6fr);gap:6px;align-items:center;margin-top:6px}
 .tadet{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--soluk);margin-top:6px}.tesisDuzen .tadet input{width:76px}
-#napKale{grid-template-columns:1fr 1fr;display:grid;gap:8px}#napKale input:not([type=checkbox]){width:100%;min-width:0}
+.nkresim{display:block;width:64px;height:64px;object-fit:contain;margin-bottom:6px}#napKale{grid-template-columns:1fr 1fr;display:grid;gap:8px}#napKale input:not([type=checkbox]){width:100%;min-width:0}
+@media(max-width:620px){.ttur summary{grid-template-columns:104px minmax(0,1fr);gap:4px 12px}.ttur .tfoto{grid-row:1/3}.ttur .tcips{justify-content:flex-start;max-width:none}.ttur .tcips .trozet{min-width:34px;padding:1px 5px;font-size:.74rem}.ttur summary>b{grid-row:1/3}}
 .tyayin{position:sticky;bottom:0;z-index:5;background:var(--zemin);padding:8px 0;margin:8px 0 0;display:grid;grid-template-columns:2fr 1fr;gap:6px}.tyayin button{margin:0}
 </style>
 <link rel="stylesheet" href="uyelik.css?v=47">
@@ -244,7 +245,7 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
   <p class="ortakNot">Herkes için ortaktır. Onaylamadan yayınlanmaz.</p>
   <div class="tsekme" id="tSekme" role="group" aria-label="Bölüm"><button type="button" data-s="dagit">⚖️ Dağıt</button><button type="button" data-s="tesis">🏭 Tesisler</button><button type="button" data-s="kale">🏰 Kale</button><button type="button" data-s="diger">📜 Diğer</button></div>
   <div id="napTesis" class="tesisDuzen"></div>
-  <div class="kart" data-p="kale"><h3>Kale ve taretler</h3><div class="napIzgara" id="napKale"></div></div>
+  <div class="kart" data-p="kale"><h3>Güneş Kalesi ve taretler</h3><div class="napIzgara" id="napKale"></div></div>
   <div class="kart" data-p="diger"><h3>Kurallar</h3><textarea id="napKural" placeholder="Her satıra bir kural"></textarea></div>
   <details id="gunluk" class="kart" data-p="diger"><summary>🕘 Kim neyi değiştirdi (son 40)</summary><p id="sonGiris"></p><div id="gunlukListe"></div></details>
   <div class="dugmeler tyayin"><button class="ana" id="napKaydet">Onayla ve yayınla</button><button class="ikinci" id="napKopya">Kopyala</button></div>
@@ -291,7 +292,8 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
   <div class="kart" id="zamanKart"><div class="kbas"><h3>Saat ve mesaj</h3></div>
    <label class="alan"><span id="saatAd">Etkinlik saati (UTC)</span><input type="datetime-local" id="saat"></label>
    <p class="ipucu" id="lejSaatler" hidden></p>
-   <label class="alan"><span id="mesajAd">Herkese görünecek mesaj</span><textarea id="talimat"></textarea></label>
+   <label class="alan"><span id="mesajAd">Herkese görünecek mesaj</span><textarea id="talimat" placeholder="Örnek: Jeronimo ve Jessie getirin. Oran 50 / 20 / 30."></textarea></label>
+   <p class="ipucu" id="botIpucu">📨 Yayınladığında bu mesaj sitede görünür. İttifakının Telegram botu açıksa etkinlik saatinde gruba da yazılır.</p>
    <details><summary>Gizli not (sadece R4/R5 görür)</summary><textarea id="gizli" aria-label="Gizli not"></textarea></details>
    <p id="yayinDurum" class="ipucu"></p><button class="tehlike" id="kaldir" hidden>Yayından kaldır</button></div>
   </div>
@@ -324,9 +326,9 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
 <div class="cubuk" id="cubuk" hidden><button class="ikinci" id="geri" disabled>Geri al</button><button id="oto">Oyuncuları dağıt</button><button id="yayinla">Yayınla</button></div>
 <dialog id="binaPencere"><div class="bpUst"><div><b id="bpAd"></b><span id="bpSayi"></span></div><div class="bsSayi" id="bpAyar"></div><button class="ana" id="bpKapat">Tamam</button></div><p id="bpBilgi"></p><h4>Bu binada</h4><div class="cipler" id="bpIcinde"></div><h4>Eklemek için dokun</h4><input type="search" id="bpAra" placeholder="İsim ara" aria-label="İsim ara"><div class="cipler" id="bpBos"></div></dialog>
 <div id="mesaj" hidden role="status"></div>
-<script src="ceviri-ek.js?v=51"></script><script src="ceviri-uye.js?v=48"></script><script src="ceviri.js?v=48"></script>
+<script src="ceviri-ek.js?v=52"></script><script src="ceviri-uye.js?v=48"></script><script src="ceviri.js?v=48"></script>
 <script src="yz.js?v=44"></script>
-<script src="resimler.js?v=44"></script><script src="harita.js?v=44"></script><script src="tesis.js?v=51"></script>
+<script src="resimler.js?v=52"></script><script src="harita.js?v=52"></script><script src="tesis.js?v=53"></script>
 <script>
 const SB = 'https://kublpqfyydhamuxlcwop.supabase.co', SB_KEY = 'sb_publishable_ZR41-FZrJC-2Yb8sZCALwg_q0ArAjbu';
 const cv = s => window.CEVIRI ? CEVIRI.cevir(s) : s, yerel = () => window.CEVIRI?.dil === 'en' ? 'en-GB' : 'tr';
@@ -524,7 +526,7 @@ function napKutu(x) {
   const k = yeni('div'), l = yeni('label', x.ad), i = yeni('input'), c = yeni('input'), kl = yeni('label', null, 'kilit');
   i.value = x.sahip && x.sahip !== '-' ? x.sahip : ''; i.placeholder = 'Sahibi (ittifak)'; i.oninput = () => x.sahip = i.value.trim() || '-';
   c.type = 'checkbox'; c.checked = !!x.kilit; c.onchange = () => x.kilit = c.checked;
-  l.append(i); kl.append(c, 'Kilitli'); k.append(l, kl); return k;
+  l.append(i); kl.append(c, 'Kilitli'); const r = yeni('img', null, 'nkresim'); r.alt = ''; r.src = x.ad.startsWith('Güneş') ? OYUN_RESIM + 'events/sunfire-castle.png' : 'tesis/s-taret.svg'; r.onerror = () => r.remove(); l.prepend(r); k.append(l, kl); return k;
 }
 let tSekme = 'dagit';
 function sekmeGoster() {
@@ -1502,7 +1504,7 @@ if (self !== top) $('siteDon').hidden = true;   // site içinde açıldıysa
 <script src="yardimci.js?v=44"></script>
 <script src="r4ek.js?v=49"></script>
 <script src="uye-ortak.js?v=48"></script>
-<script src="oda-ek.js?v=48"></script>
+<script src="cicek.js?v=1"></script><script src="oda-ek.js?v=52"></script>
 <script src="oda-sade.js?v=1"></script>
 <script src="ekduzen.js?v=47"></script>
 <script src="yerlesim.js?v=5"></script>

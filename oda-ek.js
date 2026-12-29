@@ -123,7 +123,7 @@ function selam(tur) {
   const git = b => () => bolumAc(b), is = kutu('selamis', n > 0 && dg(`${n} üye onay bekliyor`, git('uye'), 'ana'), durum.etk && dg(`${CEVIRI.cevir(durum.etk.ad)} · ${kalan(durum.etk.z)}`, git('savas')), durum.kartYok && dg('Katılım kartını doldur', git('katil')), durum.kartEski && dg('Katılım kartını güncelle', git('katil')));
   const x = dg('Küçült', () => k.classList.toggle('kucuk'), 'selamx'); x.setAttribute('aria-label', 'Karşılamayı küçült ya da aç');
   const d = kutu('selamust', h, dg('Başka bir söz', () => { sonSoz = sozler(''); ps[0].textContent = sonSoz[0]; ps[1].textContent = sonSoz[1]; dur(); }, 'selambaska'), x), ps = sonSoz.map((s, i) => ham(yeni('p', s, i ? 'selamalt' : 'selamsoz')));
-  k.replaceChildren(d, ...ps, is); if (tur !== 'yenile') k.classList.remove('kucuk'); goster_(); dur();
+  k.replaceChildren(d, ...ps, is); if (tur !== 'yenile') k.classList.remove('kucuk'); if (tur !== 'yenile' && window.CICEK?.ozel(oturum.ad)) CICEK.ac(null, k); goster_(); dur();
 }
 const dur = () => {};
 const kalan = z => { const d = Math.max(1, Math.round((z - Date.now()) / 6e4)), g = Math.floor(d / 1440), s = Math.floor(d % 1440 / 60), en = CEVIRI.dil === 'en'; return g ? `${g} ${en ? 'd' : 'gün'} ${s} ${en ? 'h' : 'saat'}` : s ? `${s} ${en ? 'h' : 'saat'} ${d % 60} ${en ? 'min' : 'dk'}` : `${d} ${en ? 'min' : 'dk'}`; };

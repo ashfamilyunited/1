@@ -30,7 +30,7 @@ function kurulum(yeni) {   // veritabanı adımı bir kez yapılır
     mesaj(oldu ? '✓ Kopyalandı. Şimdi Supabase’i aç.' : 'Kopyalanamadı. Sayfayı yenileyip tekrar dene.', true);
   }, 'ana'); k.style.cssText = 'width:100%;margin-bottom:12px';
   const t = dg('Yaptım, kontrol et', yukle); t.style.width = '100%';
-  return kart('kurulum', yeni ? 'Küçük bir güncelleme gerekiyor (bir kez)' : 'Önce kurulum gerekiyor (bir kez)', yeni && yap('p', 'Diğer ittifakları tek dokunuşla bağlamak için. Kayıtlı ayarların silinmez.'), yap('p', '1. Kurulum yazısını kopyala.'), k, yap('p', '2. Supabase’i aç, büyük boş kutuya yapıştır ve sağ alttaki yeşil Run düğmesine bas. Uyarı çıkarsa “Run this query” de.'), a, yap('p', '3. Altta “Bildirim kurulumu tamam” yazınca buraya dön.'), t);
+  return kart('kurulum', yeni ? 'Küçük bir güncelleme gerekiyor (bir kez)' : 'Önce kurulum gerekiyor (bir kez)', yeni && yap('p', 'Bot artık etkinliğin mesajını (kahramanlar, oranlar) ve kadrosunu da gruba yazabiliyor. Bunun için aynı kurulumu bir kez daha çalıştır. Kayıtlı ayarların silinmez, bu arada eski hatırlatmalar çalışmaya devam eder.'), yap('p', '1. Kurulum yazısını kopyala.'), k, yap('p', '2. Supabase’i aç, büyük boş kutuya yapıştır ve sağ alttaki yeşil Run düğmesine bas. Uyarı çıkarsa “Run this query” de.'), a, yap('p', '3. Altta “Bildirim kurulumu tamam” yazınca buraya dön.'), t);
 }
 let ittL = [];
 function secim() { const l = yap('label', 'İttifak'), s = yap('select'); s.append(...ittL.map(x => new Option(x.etiket || x.id, x.id))); s.value = itt_; s.onchange = () => { itt_ = s.value; kirli = false; yukle(); }; l.append(s); return l; }
@@ -63,6 +63,7 @@ function ciz_() {
   const p = [ozet];
   if (!d.anahtarVar && d.ortakVar) { const b = dg('Aynı botu kullan', async () => { d = await cagir('bildirim_ortak', {p_itt: itt_}); not = ''; gruplar = null; ciz_(); mesaj('✓ Bot hazır. Şimdi grubu bağla.'); }, 'ana'); b.style.width = '100%'; p.push(kart('ortak', '1. Bot', yap('p', 'Kayıtlı botun burada da kullanılır. Kodu yeniden girmezsin, zaman ve dil ayarları da aynen gelir.'), b)); }
   else if (!d.anahtarVar) p.push('ortakVar' in d ? kodKart(true) : kurulum(true));
+  if (d.anahtarVar && !('notlu' in d)) p.push(kurulum(true));
   if (d.anahtarVar && (!d.grup || gruplar || not)) p.push(kart('grup', d.grup ? 'Grup' : '2. Grup', !d.grup && !gruplar && yap('p', `Botu ${etiketi(itt_)} grubuna ekle: aşağıdaki düğmeye dokun, grubu seç, Ekle de. Sonra Grubu bul’a bas.`), !d.grup && botEkle(), not && yap('p', not), ...(gruplar || []).map(g => { const e = g.bagli && g.bagli !== itt_ ? etiketi(g.bagli) : '', b = dg((g.ad || g.id) + (e ? ` (şu an ${e} grubu)` : ''), () => { if (!e || confirm(`Bu grup ${e} için kullanılıyor. ${etiketi(itt_)} mesajları da aynı gruba gitsin mi?`)) return grupSec(g); }); b.style.cssText = 'width:100%;margin-bottom:8px'; return b; }), not !== 'Grup aranıyor...' && dg('Grubu bul', grupBul, 'ana')));
   if (d.anahtarVar && d.grup) {
     const aciklama = yap('p', (d.acik ? '🟢 Açık. ' : '⚪ Kapalı. ') + 'Grup: ' + d.grup); aciklama.id = 'bildirimDurum';
@@ -71,9 +72,14 @@ function ciz_() {
     p.push(kart('zaman', 'Ne zaman haber versin?', ...DK.map(([n, a]) => tik(a, dk.has(n), v => { v ? dk.add(n) : dk.delete(n); d.dakika = [...dk]; }))));
     const hepsi = !d.secili, liste = [...new Set([...olaylar, ...(d.secili || [])])];
     p.push(kart('olay', 'Hangi etkinlikler?', tik('Hepsi (sonradan eklenenler de)', hepsi, v => { d.secili = v ? null : [...olaylar]; ciz_(); }), ...(hepsi ? [] : liste.map(a => tik(a, d.secili.includes(a), v => d.secili = v ? [...d.secili, a] : d.secili.filter(x => x !== a)))), !olaylar.length && yap('p', 'Takvimde etkinlik yok. Operasyon odasında plan yayınlanınca burada görünür.', 'ipucu')));
+    if ('notlu' in d) {
+      const on = yap('pre'); on.hidden = true; on.translate = false; on.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0 0;padding:12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--zemin)';
+      p.push(kart('icerik', 'Mesajda ne olsun?', tik('Etkinliğin mesajı (kahramanlar, oranlar, notlar)', d.notlu, v => d.notlu = v), tik('Kadro: kim hangi binada', d.kadrolu, v => d.kadrolu = v), yap('p', 'Mesaj, Operasyon odası > etkinlik > “Herkese görünecek mesaj” kutusundan gelir; yazıp Yayınla’ya basman yeter. Gizli not gönderilmez. Kadro yalnız ilk hatırlatmada yazılır.', 'ipucu'),
+        dg('Sıradaki mesajı göster', async () => { const m = await cagir('bildirim_ornek', {p_itt: itt_}); on.hidden = false; on.textContent = m ? new DOMParser().parseFromString(m.replace(/\n/g, '&#10;'), 'text/html').body.textContent : 'Takvimde yaklaşan etkinlik yok.'; }), on));
+    }
     const dl = yap('label', 'Dil'), ds = yap('select'); ds.append(new Option('Türkçe', 'tr'), new Option('İngilizce', 'en'), new Option('İkisi birden', 'iki')); ds.value = d.dil; ds.onchange = () => d.dil = ds.value; dl.append(ds);
     const el = yap('label', 'Mesajın sonuna eklenecek not (istersen)'), et = yap('textarea'); et.maxLength = 300; et.value = d.ek; et.oninput = () => d.ek = et.value; el.append(et);
-    const kay = dg('Ayarları kaydet', async () => { if (!d.dakika.length) return mesaj('En az bir zaman işaretle.', true); d = await cagir('bildirim_kaydet', {p_itt: itt_, p_v: {dakika: d.dakika, secili: d.secili, dil: d.dil, ek: d.ek}}); kirli = false; ciz_(); mesaj('✓ Kaydedildi.'); }, 'ana'); kay.style.width = '100%';
+    const kay = dg('Ayarları kaydet', async () => { if (!d.dakika.length) return mesaj('En az bir zaman işaretle.', true); d = await cagir('bildirim_kaydet', {p_itt: itt_, p_v: {dakika: d.dakika, secili: d.secili, dil: d.dil, ek: d.ek, ...('notlu' in d && {notlu: d.notlu, kadrolu: d.kadrolu})}}); kirli = false; ciz_(); mesaj('✓ Kaydedildi.'); }, 'ana'); kay.style.width = '100%';
     p.push(kart('mesaj', 'Mesaj', dl, el), kay);
     p.push(kart('son', 'Son gönderilenler', ...(d.son.length ? d.son.map(x => yap('p', `${{gitti: '✅', hata: '⚠️'}[x.durum] || '⏳'} ${x.ad} · ${new Date(x.gonderim).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}${x.hata ? ' · ' + x.hata : ''}`)) : [yap('p', 'Henüz mesaj gitmedi.', 'ipucu')])));
   }

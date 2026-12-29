@@ -87,6 +87,30 @@ Etkinlikler|Events
 Tesisler|Facilities
 Harita, 74 tesis, koruma süreleri ve haftalık savaşlar.|Map, 74 facilities, protection timers and weekly battles.
 Tesis haritası|Facility map
+Güneş Kalesi ve taretler|Sunfire Castle and turrets
+📨 Yayınladığında bu mesaj sitede görünür. İttifakının Telegram botu açıksa etkinlik saatinde gruba da yazılır.|📨 Once published, this message shows on the site. If your alliance's Telegram bot is on, it is also posted to the group at event time.
+Örnek: Jeronimo ve Jessie getirin. Oran 50 / 20 / 30.|Example: bring Jeronimo and Jessie. Ratio 50 / 20 / 30.
+8 tesis türü, kale ve sığınaklar, Güneş Kalesi.|8 facility types, fortresses and strongholds, Sunfire Castle.
+Kale ve sığınaklar|Fortresses and strongholds
+Güneş Kalesi|Sunfire Castle
+Kale ve sığınak kuralları →|Fortress and stronghold rules →
+Kale ve sığınaklar tesis değildir, sürekli bonus vermez. Sahibine o haftanın ödülünü ve sezon puanı kazandırır.|Fortresses and strongholds are not facilities and give no lasting bonus. They earn their owner that week's reward and season points.
+Tesis, elinde tuttuğun sürece bütün ittifaka bonus verir. Haritadaki sayı seviyedir.|A facility gives the whole alliance a bonus for as long as you hold it. The number on the map is its level.
+Eyaletin ortasındaki tek büyük kaledir, çevresinde 4 taret durur. Sahibi eyaletin başkanını seçer.|The one great castle at the center of the state, with 4 turrets around it. Its owner names the state's president.
+Bir resme dokun: haritada yalnız o kalır, yerleri ve sahipleri burada açılır.|Tap a picture: only that type stays on the map, and its places and owners open here.
+Haritada binaya dokununca o haftanın ödülü görünür.|Tap a building on the map to see that week's reward.
+Haritada 4 tane|4 on the map
+Haritada 12 tane|12 on the map
+4 sığınak|4 strongholds
+Sığınak|Stronghold
+Silah Tesisi|Weapons Facility
+Savunma Tesisi|Defense Facility
+İnşaat Tesisi|Construction Facility
+Araştırma Tesisi|Tech Facility
+Sefer Tesisi|Expedition Facility
+Eğitim Tesisi|Training Facility
+Toplama Tesisi|Gathering Facility
+Üretim Tesisi|Production Facility
 Tesis haritasını aç →|Open the facility map →
 Tesis kuralları ve bonuslar →|Facility rules and bonuses →
 Haritadaki bir resme dokun.|Tap a picture on the map.
@@ -140,12 +164,12 @@ Aynı tür ve aynı seviyeden ikincisi işe yaramaz. Farklı seviyeler toplanır
 Normal zamanda inşaat, araştırma ve eğitim tesislerini tut.|In normal times hold construction, tech and training facilities.
 SvS gibi büyük savaşlardan önce silah ve savunma tesislerine geç.|Before big battles such as SvS, switch to weapons and defense facilities.
 Her cuma yapılır, savaş 2 saat sürer. Sezon 8 haftadır.|Held every Friday; the battle lasts 2 hours. A season is 8 weeks.
-Eyalette 12 Kale (Fortress) ve 4 Hisar (Stronghold) vardır.|The state has 12 Fortresses and 4 Strongholds.
-Kale 1, Hisar 2 sezon puanı verir.|A Fortress gives 1 season point, a Stronghold 2.
-R4 ya da R5 her hafta 1 yeni Kale ve 1 yeni Hisar için başvurur. Elindekiler kendiliğinden kaydolur, onları da savunursun.|Each week an R4 or R5 signs up for 1 new Fortress and 1 new Stronghold. Those you hold register by themselves and must be defended too.
+Eyalette 12 Kale (Fortress) ve 4 Sığınak (Stronghold) vardır.|The state has 12 Fortresses and 4 Strongholds.
+Kale 1, Sığınak 2 sezon puanı verir.|A Fortress gives 1 season point, a Stronghold 2.
+R4 ya da R5 her hafta 1 yeni Kale ve 1 yeni Sığınak için başvurur. Elindekiler kendiliğinden kaydolur, onları da savunursun.|Each week an R4 or R5 signs up for 1 new Fortress and 1 new Stronghold. Those you hold register by themselves and must be defended too.
 Başvuruda 5 saatten 3 tanesi seçilir: 03:00, 09:00, 13:00, 14:00 ve 17:00 UTC. En çok oy alan saat olur.|Pick 3 of 5 times: 03:00, 09:00, 13:00, 14:00 and 17:00 UTC. The time with the most votes is used.
 30 dakika kesintisiz tutan ya da süre bittiğinde içeride olan kazanır.|Hold it for 30 minutes in a row, or be inside when time runs out, to win.
-Yeni eyaletin ilk sezonunda Hisarlar yaklaşık 4. haftada açılır.|In a new state's first season, Strongholds open around week 4.
+Yeni eyaletin ilk sezonunda Sığınaklar yaklaşık 4. haftada açılır.|In a new state's first season, Strongholds open around week 4.
 8. haftadan sonra bütün binalar sıfırlanır.|All buildings reset after week 8.
 Yerleri ve haftalık ödülleri haritada gör →|See places and weekly rewards on the map →
 Savaş|Battle
@@ -187,7 +211,7 @@ Taret|Turret
 12 kale|12 fortresses
 4 hisar|4 strongholds
 Kale savaşları (12)|Fortress battles (12)
-Hisar savaşları (4)|Stronghold battles (4)
+Sığınak savaşları (4)|Stronghold battles (4)
 12. nesilden sonrası için kaynaklarda ortak bir kadro yok. En güçlü yeni nişancını dene ya da|After Gen 12 the sources do not agree on one lineup. Try your strongest new Marksman or see
 bölümüne bak.|.
 19. nesil: Balor (Piyade), Luca (Mızraklı) ve Aurora (Nişancı).|Gen 19: Balor (Infantry), Luca (Lancer) and Aurora (Marksman).
@@ -377,7 +401,7 @@ Güçlendirme serumu|Strengthening Serum
 Güçlü kadro|Strong lineup
 Haftalık etkinlik: 6 ittifak 5 tur karşılaşır.|Weekly event: 6 alliances meet over 5 rounds.
 Haftalık özet|Weekly summary
-Haftalıktır. Toplam 12 Kale ve 4 Hisar vardır. Sezon 8 haftadır.|Weekly. There are 12 Fortresses and 4 Strongholds. A season is 8 weeks.
+Haftalıktır. Toplam 12 Kale ve 4 Sığınak vardır. Sezon 8 haftadır.|Weekly. There are 12 Fortresses and 4 Strongholds. A season is 8 weeks.
 Halk dinlenir.|Survivors rest here.
 Halkı doyurur; et harcar.|Feeds survivors; uses meat.
 Hangi malzeme hangi gün|Which item on which day
@@ -400,7 +424,7 @@ Hedef seviye, şimdiki seviyeden büyük olmalı.|The target level must be highe
 Hedef seviyedeki yükseltme malzemesi de hesaba katılır.|Advancement materials at the target level are included.
 Hepsini sil|Delete all
 Her gün yap|Do every day
-Her hafta 1 Kale ve 1 Hisar seçilir; R4/R5 birer tane daha ekleyebilir.|Each week 1 Fortress and 1 Stronghold are chosen; R4/R5 can add one more of each.
+Her hafta 1 Kale ve 1 Sığınak seçilir; R4/R5 birer tane daha ekleyebilir.|Each week 1 Fortress and 1 Stronghold are chosen; R4/R5 can add one more of each.
 Her hafta cuma|Every Friday
 Her yürüyüş|Per march
 Hız bonusu (%)|Speed bonus (%)
@@ -415,7 +439,7 @@ Kahraman Ekipmanı|Hero Gear
 Kahraman gelişimi|Hero Development
 Kahraman nesli ve ocak dönemi hedefle aynı|Hero generation and furnace era match the target
 Kahramanın özel ekipmanı ek güç verir: Zinman savunmada tüm askerin saldırısını %15 artırır; Alonso nişancının öldürücülüğünü yükseltir.|Exclusive gear adds power: Zinman raises all troop attack by 15% on defense; Alonso raises Marksman lethality.
-Kale ve Hisar Savaşı|Fortress Battle
+Kale ve Sığınak Savaşı|Fortress Battle
 Kalkan işe yaramaz, kaybedince kaynak gitmez.|Shields do not work, and you lose no resources when beaten.
 Kamyon gönderir, rakip kamyonlara baskın yaparsın.|Send trucks and raid enemy trucks.
 Kar temizliği|Snowbusters
@@ -891,7 +915,7 @@ Bu dosya bir site yedeği değil.|This file is not a site backup.
 `;
 /* Sayı içeren yazılar */
 window.CEVIRI_DESEN = c => [
-  [/^Almak için (\d+) dakika kesintisiz tut\.$/, m => `Hold for ${m[1]} minutes in a row to take it.`], [/^(\d+)\. hafta$/, m => `Week ${m[1]}`], [/^Hisar (\d+)$/, m => `Stronghold ${m[1]}`], [/^Kale (\d+)$/, m => `Fortress ${m[1]}`],
+  [/^Almak için (\d+) dakika kesintisiz tut\.$/, m => `Hold for ${m[1]} minutes in a row to take it.`], [/^(\d+)\. hafta$/, m => `Week ${m[1]}`], [/^Sığınak (\d+)$/, m => `Stronghold ${m[1]}`], [/^Kale (\d+)$/, m => `Fortress ${m[1]}`],
   [/^(Asker saldırısı|Asker savunması|Asker eğitim hızı|İnşaat hızı|Araştırma hızı|Yürüyüş hızı|Kaynak üretimi) \+%(\d+)$/, m => ({'Asker saldırısı': 'Troop attack', 'Asker savunması': 'Troop defense', 'Asker eğitim hızı': 'Training speed', 'İnşaat hızı': 'Construction speed', 'Araştırma hızı': 'Research speed', 'Yürüyüş hızı': 'March speed', 'Kaynak üretimi': 'Resource production'})[m[1]] + ` +${m[2]}%`],
   [/^(.*) · (\d)\. (Tuzak|Lejyon)$/, m => `${c(m[1])} · ${m[3] === 'Tuzak' ? 'Trap' : 'Legion'} ${m[2]}`],
   [/^(.*?): (RALLİ LİDERİ, )?(.*) \(([^()]*?) · ([^()]*?), (\d)\. (tuzak|lejyon), (.*)\)$/, m => `${m[1]}: ${m[2] ? 'RALLY LEADER, ' : ''}${c(m[3])} (${m[4]} · ${c(m[5])}, ${m[7] === 'tuzak' ? 'trap' : 'legion'} ${m[6]}, ${m[8]})`],

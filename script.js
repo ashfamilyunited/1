@@ -98,8 +98,7 @@ async function ciz() {
   const napKutu = $('#nap .izgara');
   if (!nap) napKutu.replaceChildren(kart(t('hata'), 'veri/eyalet-nap.json'));
   else napKutu.replaceChildren(
-    TESIS.goster(nap, $('#ittifak').selectedOptions[0]?.text || secim),
-    pencere(t('kale'), kaleHaritasi(nap.kale), metinListe(nap.kale)),
+    TESIS.goster(nap, $('#ittifak').selectedOptions[0]?.text || secim, kaleHaritasi(nap.kale)),
     ...(nap.tesisler?.some(x => x.sahip && x.sahip !== '-') && !TESIS.dolu(nap) ? [pencere(t('tesisler'), tesisler(nap.tesisler), metinListe(nap.tesisler))] : []),
     ...(nap.kurallar?.length ? [pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n'))] : []));
   sonTakvim = etkinlikler || []; sonKodlar = kodlar || [];
@@ -332,11 +331,11 @@ function kaleHaritasi(l) {
 }
 function yapiKutusu(x) {
   const bos = !x.sahip || x.sahip === '-', k = el('div', null, 'yapi' + (bos ? ' bos' : ''));
-  const yr = el('img', null, 'yapiresim'); yr.alt = ''; yr.src = OYUN_RESIM + (x.ad.startsWith('Güneş') ? 'events/sunfire-castle' : 'facilities/Lighthouse') + '.png'; yr.onerror = () => yr.remove(); k.append(yr, el('span', x.ad + (x.kilit ? ' 🔒' : '')), el('b', bos ? 'Boş' : x.sahip)); return k;
+  const yr = el('img', null, 'yapiresim'); yr.alt = ''; yr.src = x.ad.startsWith('Güneş') ? OYUN_RESIM + 'events/sunfire-castle.png' : 'tesis/s-taret.svg'; yr.onerror = () => yr.remove(); k.append(yr, el('span', x.ad + (x.kilit ? ' 🔒' : '')), el('b', bos ? 'Boş' : x.sahip)); return k;
 }
 function tesisler(l) { const k = el('div', null, 'tesisler'); k.append(...l.map(yapiKutusu)); return k; }
 function kurallar(l) { const u = el('ul'); u.append(...l.map(m => el('li', m))); return u; }
-const ETKINLIK_RESMI = {'Kale ve Hisar Savaşı': 'sunfire-castle', 'Buz Ateşi Madeni': 'frostfire-mine', 'Tundra Silah Ligi': 'tundra-arms-league', 'Tundra Ticaret Yolu': 'tundra-trade-route', 'Paralı Asker İtibarı': 'mercenary-prestige', 'Buz Ejderi Zorbası': 'frostdragon-tyrant', 'Eyalet Transferi': 'state-transfer-event', 'SvS Kale Savaşı': 'svs-state-of-power', 'Ayı Avı': 'bear-hunt', 'Dökümhane Savaşı': 'foundry-battle', 'Kanyon Çatışması': 'canyon-clash', 'Güneş Kalesi Savaşı': 'sunfire-castle', 'SvS Eyalet Gücü': 'svs-state-of-power', 'Çılgın Joe': 'crazy-joe', 'İttifak Şampiyonası': 'alliance-championship', 'İttifak Seferberliği': 'alliance-mobilization', 'İttifak Kapışması': 'alliance-showdown', 'Buz Alanı Kralı': 'king-of-icefield', 'Şefler Salonu': 'hall-of-chief', 'Silah Arkadaşları': 'brothers-in-arms', 'Kahramanlar Salonu': 'hall-of-heroes', 'Şans Çarkı': 'lucky-wheel', 'Subay Projesi': 'officer-project', 'Yakındaki Canavarlar': 'defeat-nearby-beasts', 'Balık Turnuvası': 'fishing-tournament'};
+const ETKINLIK_RESMI = {'Kale ve Sığınak Savaşı': 'sunfire-castle', 'Buz Ateşi Madeni': 'frostfire-mine', 'Tundra Silah Ligi': 'tundra-arms-league', 'Tundra Ticaret Yolu': 'tundra-trade-route', 'Paralı Asker İtibarı': 'mercenary-prestige', 'Buz Ejderi Zorbası': 'frostdragon-tyrant', 'Eyalet Transferi': 'state-transfer-event', 'SvS Kale Savaşı': 'svs-state-of-power', 'Ayı Avı': 'bear-hunt', 'Dökümhane Savaşı': 'foundry-battle', 'Kanyon Çatışması': 'canyon-clash', 'Güneş Kalesi Savaşı': 'sunfire-castle', 'SvS Eyalet Gücü': 'svs-state-of-power', 'Çılgın Joe': 'crazy-joe', 'İttifak Şampiyonası': 'alliance-championship', 'İttifak Seferberliği': 'alliance-mobilization', 'İttifak Kapışması': 'alliance-showdown', 'Buz Alanı Kralı': 'king-of-icefield', 'Şefler Salonu': 'hall-of-chief', 'Silah Arkadaşları': 'brothers-in-arms', 'Kahramanlar Salonu': 'hall-of-heroes', 'Şans Çarkı': 'lucky-wheel', 'Subay Projesi': 'officer-project', 'Yakındaki Canavarlar': 'defeat-nearby-beasts', 'Balık Turnuvası': 'fishing-tournament'};
 function etkinlikResmi(ad) {
   const i = el('img'); i.alt = ''; i.loading = 'lazy';
   i.src = RESIM + 'events/' + (ETKINLIK_RESMI[ad] || ETKINLIK_RESMI[Object.keys(ETKINLIK_RESMI).find(k => ad.startsWith(k))] || 'tundra-games') + '.png'; i.onerror = () => i.remove(); return i;

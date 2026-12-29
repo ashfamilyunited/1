@@ -52,6 +52,7 @@ function selamla(rutbe, yeni, ornek) {
   if (mesaj) g.append(el('span', k.metin.trim(), 'selammesaj'));
   d.id = 'karsilama'; d.className = 'selam'; d.setAttribute('role', 'status'); x.type = 'button'; x.setAttribute('aria-label', 'Kapat'); cizgi.style.animationDuration = sn + 's';
   const git = () => { d.classList.add('git'); setTimeout(() => d.remove(), 400); }; x.onclick = git; d.append(g, x, cizgi); document.body.append(d); if (ornek) return;
+  if (window.CICEK?.ozel(u.ad)) return CICEK.ac(d, g, git);
   let son = Date.now(), gecen = 0; const z = setInterval(() => { const n = Date.now(); if (!document.hidden) gecen += n - son; son = n; if (!d.isConnected || gecen >= sn * 1000) { clearInterval(z); if (d.isConnected) git(); } }, 200);
 }
 window.karsilama = async () => {
