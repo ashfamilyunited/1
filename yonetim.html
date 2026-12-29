@@ -206,15 +206,12 @@ function evGoster() {
   }));
   if (kurucu()) {   // ana sayfada sürükleyerek düzenleme (duzen.js)
     const d = yap('button', null, 'ana'); d.type = 'button'; d.id = 'siteDuzenle'; d.style.gridColumn = '1/-1';
-    d.append(yap('i', '✥'), yap('span', 'Siteyi düzenle'), yap('small', 'Kutuları sürükle, boyutunu ve rengini değiştir')); d.lastChild.style.color = 'inherit';
-    d.onclick = () => parent !== self && parent.duzenAc ? parent.duzenAc({token: oturum.token}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
+    d.append(yap('i', '✥'), yap('span', 'Siteyi düzenle'), yap('small', 'Ana sayfa, operasyon odası ve yönetim: hepsi tek düzenleyicide')); d.lastChild.style.color = 'inherit';
+    d.onclick = () => parent !== self && parent.YERLESIM ? parent.YERLESIM.ac({...oturum}) : location.href = 'index.html#yduzenle';
     const c = yap('button', null, 'ana'); c.type = 'button'; c.id = 'canliDuzenle'; c.style.gridColumn = '1/-1';
-    c.append(yap('i', '✏️'), yap('span', 'Canlı düzenle'), yap('small', 'Yazıya, rehbere, tabloya ya da hesap sayısına dokun, değiştir')); c.lastChild.style.color = 'inherit';
+    c.append(yap('i', '✏️'), yap('span', 'Rehberler ve hesap sayıları'), yap('small', 'Rehber, tablo ya da hesaplayıcı sayısına dokun, değiştir')); c.lastChild.style.color = 'inherit';
     c.onclick = () => parent !== self && parent.canliAc ? parent.canliAc({...oturum}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
-    const s = yap('button', null, 'ana'); s.type = 'button'; s.id = 'ekDuzenle'; s.style.gridColumn = '1/-1';
-    s.append(yap('i', '🪟'), yap('span', 'Sekmeler ve pencereler'), yap('small', 'Üst sekmeler, giriş penceresi, karşılama yazısı')); s.lastChild.style.color = 'inherit';
-    s.onclick = () => parent !== self && parent.ekDuzenAc ? parent.ekDuzenAc({...oturum}) : mesaj('Ana sayfayı açın, menüden Yönetim’e girip tekrar dokunun.');
-    $('ev').prepend(c, d, s);
+    $('ev').prepend(d, c);
   }
 }
 async function ac(id) {
@@ -638,5 +635,6 @@ try { localStorage.removeItem('portal_anahtar'); } catch {}
 </script>
 <script src="yz.js?v=44"></script>
 <script src="yonetim-yz.js?v=44"></script>
+<script src="yerlesim.js?v=1"></script>
 </body>
 </html>

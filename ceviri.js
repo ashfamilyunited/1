@@ -788,6 +788,7 @@ function c(s) {
   if (r === undefined) for (const [re, f] of P) { const m = t.match(re); if (m) { r = f(m); break; } }
   return r === undefined ? s : s.replace(t, () => r);
 }
+window.cevirMetin = m => String(m || '').split('\n').map(c).join('\n');
 let dil = 'tr';
 const cevir = s => dil === 'tr' || !s ? s : String(s).split('\n').map(c).join('\n');
 const canliMetin = n => { try { return (window.CANLI || parent.CANLI)?.metin(n, n.__tr) ?? null; } catch { return null; } };   // kurucunun değiştirdiği yazılar
