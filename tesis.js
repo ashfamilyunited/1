@@ -19,7 +19,7 @@ const TESIS = (() => {
   const SAAT = 36e5, KORUMA = 72 * SAAT, ACIK = 24 * SAAT;
   const h = (t, m, s) => { const e = document.createElement(t); if (m != null) e.textContent = m; if (s) e.className = s; return e; };
   const cev = m => { try { if (m === ' gün ') return document.documentElement.lang === 'en' ? 'd ' : m; return window.CEVIRI?.en && document.documentElement.lang === 'en' ? CEVIRI.en(m) : m; } catch { return m; } };
-  const TRESIM = {silah: 'chief-gear/Weapon-Legendary', savunma: 'items/24h-shield', insaat: 'items/speedups/speedup-construction-1h', arastirma: 'items/speedups/speedup-research-1h', sefer: 'items/march-accelerator-ii', egitim: 'items/speedups/speedup-troop-1h', toplama: 'items/meat', uretim: 'buildings/Sawmill', kale: 'skins/stromhold-fortress', hisar: 'skins/treasure-stronghold'};
+  const TRESIM = {silah: 'items/troops-attack-up-i-2hrs', savunma: 'items/troops-defense-up-i-2hrs', insaat: 'alliance-tech/adaptive-tools-i', arastirma: 'alliance-tech/mechanisms-i', sefer: 'items/march-accelerator-ii', egitim: 'alliance-tech/advanced-training-i', toplama: 'items/gathering-speed-boost-24h', uretim: 'buildings/Sawmill', kale: 'buildings/CommandCenter', hisar: 'daybreak-island/snow-castle'};
   const tbas = (id, ad) => { const b = h('b'), y = TRESIM[id.replace(/\d/, '')]; if (y) { const i = h('img', null, 'oyunresim'); i.alt = ''; i.loading = 'lazy'; i.src = OYUN_RESIM + y + '.png'; i.onerror = () => i.remove(); b.append(i); } b.append(ad); return b; };
   const bosMu = s => !s || s === '-';
   /* Eksik alanları tamamlar; kayıtlı olanı bozmaz */
@@ -89,68 +89,81 @@ const TESIS = (() => {
     for (const [id, , , ne, yuzde] of TUR) if (t.kutu[id].some(k => k.sahip === ad && !(simdi && durum(k.z)?.korunur === false))) b.set(ne, (b.get(ne) || 0) + yuzde);
     return [...b];
   }
-  /* Eyalet haritası: seviyeye göre süzülür, dokununca ayrıntı açılır */
-  let hSec = '4';
+  /* Eyalet haritası: oyundaki gibi baklava biçiminde, her tür ayrı renkte. Yanındaki tabloda bir türe dokununca yalnız o tür kalır. */
+  const RENK = {silah: '#ee3a22', savunma: '#12a98b', insaat: '#2b86f3', arastirma: '#f08419', sefer: '#ff5fc4', egitim: '#e3d51c', toplama: '#b93bea', uretim: '#3bc91a', kale: '#d9a514', hisar: '#9aa5b4'};
+  const GRUP = ['silah', 'savunma', 'insaat', 'arastirma', 'sefer', 'egitim', 'toplama', 'uretim', 'kale', 'hisar'], kok_ = id => id.replace(/\d/, '');
+  const GAD = g => g === 'kale' ? 'Hisar' : g === 'hisar' ? 'Kale' : TUR.find(x => kok_(x[0]) === g)[1];
+  let hSec = '';
   function harita(t, bizim) {
-    const k = h('article', null, 'kart tharita'), dg = h('div', null, 'tsekme2'), bilgi = h('div', null, 'thbilgi'), N = 'http://www.w3.org/2000/svg', svg = document.createElementNS(N, 'svg');
-    bilgi.setAttribute('role', 'status'); svg.setAttribute('viewBox', '0 0 1224 1224'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', 'Tesis haritası');
+    const k = h('article', null, 'kart tharita'), yan = h('div', null, 'thyan'), sar = h('div', null, 'thsar'), tablo = h('div', null, 'thtablo'), bilgi = h('div', null, 'thbilgi'), ayr = h('div', null, 'thayr'), N = 'http://www.w3.org/2000/svg', svg = document.createElementNS(N, 'svg');
+    bilgi.setAttribute('role', 'status'); svg.setAttribute('viewBox', '0 0 1240 890'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', 'Tesis haritası'); sar.append(svg);
     const ek = (ad, o, ust = svg) => { const e = document.createElementNS(N, ad); for (const a in o) e.setAttribute(a, o[a]); ust.append(e); return e; };
+    const X = (x, y) => 620 + (x - y) * .5, Y = (x, y) => 865 - (x + y) * .35;
     const haftaS = h('select'); haftaS.append(...Array.from({length: 8}, (_, i) => new Option(`${i + 1}. hafta`, i + 1))); haftaS.value = hafta(t.sezon) || 1;
     const hl = h('label', 'Sezonun kaçıncı haftası?', 'thafta'); hl.append(haftaS);
+    const resim = (ad, s) => { const i = h('img', null, s); i.alt = ''; i.loading = 'lazy'; i.src = OYUN_RESIM + ad + '.png'; i.onerror = () => i.remove(); return i; };
+    const nok = new Map(); let son = null;
     const goster_ = (id, i) => {
-      const x = TUR.find(a => a[0] === id), y = (x ? t.kutu[id] : t[id])[i], ad = x ? `${x[1]} ${x[2]}. seviye` : id === 'kale' ? `Hisar ${i + 1}` : `Kale ${i + 1}`;
+      const x = TUR.find(a => a[0] === id), y = (x ? t.kutu[id] : t[id])[i], ad = x ? `${x[1]} ${x[2]}. seviye` : `${GAD(id)} ${i + 1}`;
       const b = h('b', y.sahip || 'Boş'); if (y.sahip) b.translate = false; const s = h('p'); s.append(h('span', 'Sahibi: '), b);
       const p = [tbas(id, ad), s, h('p', yeri(id, i))];
       if (x) p.push(h('p', `${x[3]} +%${x[4]}`), h('p', `Almak için ${TUTMA[x[2]]} dakika kesintisiz tut.`), sayac(y.z));
-      else { const o = ODUL[ODUL_SIRA[id][i][haftaS.value - 1]], r = h('p'); r.append(h('span', 'Bu haftanın ödülü: ')); if (o[1]) { const im = h('img', null, 'oyunresim'); im.alt = ''; im.src = OYUN_RESIM + o[1] + '.png'; im.onerror = () => im.remove(); r.append(im); } r.append(h('b', o[0])); p.push(r, h('p', id === 'kale' ? 'Sezonda 2 puan' : 'Sezonda 1 puan')); }
-      bilgi.replaceChildren(...p); sayacYaz();
+      else { const o = ODUL[ODUL_SIRA[id][i][haftaS.value - 1]], r = h('p'); r.append(h('span', 'Bu haftanın ödülü: ')); if (o[1]) r.append(resim(o[1], 'oyunresim')); r.append(h('b', o[0])); p.push(r, h('p', id === 'kale' ? 'Sezonda 2 puan' : 'Sezonda 1 puan')); }
+      bilgi.replaceChildren(...p); bilgi.hidden = false; sayacYaz();
     };
-    let son = null;
-    const ciz = () => {
-      svg.replaceChildren(); son = null; hl.hidden = hSec !== 's';
-      for (const v of [300, 600, 900]) { ek('path', {d: `M${v} 0V1224M0 ${1224 - v}H1224`, class: 'thcizgi'}); ek('text', {x: v + 6, y: 1216, class: 'thsayi'}).textContent = v; ek('text', {x: 6, y: 1224 - v - 6, class: 'thsayi'}).textContent = v; }
-      const kl = ek('image', {href: OYUN_RESIM + 'events/sunfire-castle.png', x: 540, y: 1224 - 597 - 60, width: 120, height: 120}); kl.setAttribute('aria-hidden', 'true');
-      const l = hSec === 's' ? ['kale', 'hisar'] : TUR.filter(x => String(x[2]) === hSec).map(x => x[0]);
-      for (const id of l) (t.kutu[id] || t[id]).forEach((y, i) => {
-        const p = YER[id]?.[i]; if (!p) return; const g = ek('g', {class: 'thnok' + (y.sahip ? y.sahip === bizim ? ' bizde' : ' dolu' : ''), tabindex: 0, role: 'button', 'aria-label': `${TUR.find(a => a[0] === id)?.[1] || (id === 'kale' ? 'Hisar' : 'Kale')} ${i + 1}, ${yeri(id, i)}`});
-        ek('circle', {cx: p[0], cy: 1224 - p[1], r: 40}, g); ek('image', {href: OYUN_RESIM + TRESIM[id.replace(/\d/, '')] + '.png', x: p[0] - 28, y: 1224 - p[1] - 28, width: 56, height: 56}, g);
-        const ac = () => { son?.[0].classList.remove('secili'); son = [g, id, i]; g.classList.add('secili'); goster_(id, i); };
-        g.addEventListener('click', ac); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ac(); } });
-      });
-      bilgi.replaceChildren(h('p', 'Haritadaki bir resme dokun.', 'soluk'));
-      dg.replaceChildren(...[['4', 'Sv 4'], ['3', 'Sv 3'], ['2', 'Sv 2'], ['1', 'Sv 1'], ['s', 'Savaş']].map(([v, m]) => { const b = h('button', m, v === hSec ? 'secili' : ''); b.type = 'button'; b.setAttribute('aria-pressed', v === hSec); b.onclick = () => { hSec = v; ciz(); }; return b; }));
+    const ac = (id, i) => { nok.get(son?.join())?.classList.remove('secili'); son = [id, i]; nok.get(son.join())?.classList.add('secili'); goster_(id, i); };
+    ek('path', {d: 'M620 25L1220 445L620 865L20 445Z', class: 'thzemin'}); ek('path', {d: 'M620 235L920 445L620 655L320 445Z', class: 'thic'});
+    for (const v of [300, 600, 900]) ek('path', {d: `M${X(v, 0)} ${Y(v, 0)}L${X(v, 1200)} ${Y(v, 1200)}M${X(0, v)} ${Y(0, v)}L${X(1200, v)} ${Y(1200, v)}`, class: 'thcizgi'});
+    for (const [m, x, y, a] of [['X:0 Y:0', 650, 885, 'start'], ['X:1199', 1236, 425, 'end'], ['Y:1199', 4, 425, 'start']]) ek('text', {x, y, class: 'thsayi', 'text-anchor': a}).textContent = m;
+    ek('image', {href: OYUN_RESIM + 'events/sunfire-castle.png', x: 565, y: 390, width: 110, height: 110}).setAttribute('aria-hidden', 'true');
+    for (const id of [...TUR.map(x => x[0]), 'kale', 'hisar']) (t.kutu[id] || t[id]).forEach((y, i) => {
+      const p = YER[id]?.[i]; if (!p) return; const gr = kok_(id), x = TUR.find(a => a[0] === id), cx = X(...p), cy = Y(...p);
+      const g = ek('g', {class: 'thnok' + (y.sahip ? y.sahip === bizim ? ' bizde' : ' dolu' : ''), 'data-g': gr, tabindex: 0, role: 'button', 'aria-label': `${GAD(gr)} ${x ? x[2] + '. seviye' : i + 1}, ${yeri(id, i)}`});
+      ek('circle', {cx, cy, r: 27, class: 'thdok'}, g);
+      if (x) ek('circle', {cx, cy, r: 18, fill: RENK[gr], class: 'thp'}, g); else ek('rect', {x: cx - 20, y: cy - 20, width: 40, height: 40, rx: 9, fill: RENK[gr], class: 'thp'}, g);
+      ek('text', {x: cx, y: cy + 8, class: 'thno', 'text-anchor': 'middle', fill: ['egitim', 'kale', 'hisar', 'uretim'].includes(gr) ? '#14100a' : '#fff'}, g).textContent = x ? x[2] : i + 1;
+      if (y.sahip) { const o = ek('text', {x: cx, y: cy + 40, class: 'thsahip', 'text-anchor': 'middle'}, g); o.textContent = y.sahip; o.setAttribute('translate', 'no'); }
+      nok.set([id, i].join(), g); g.addEventListener('click', () => ac(id, i)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ac(id, i); } });
+    });
+    const yerler = (id, l) => { const u = h('div', null, 'thyerler'); u.append(...l.map((y, i) => { const b = h('button', null, y.sahip ? (y.sahip === bizim ? 'bizde' : 'dolu') : ''), a = h('b', y.sahip || 'Boş'); b.type = 'button'; if (y.sahip) a.translate = false; b.append(a, h('small', yeri(id, i), 'tyerk'), y.kilit ? ' 🔒' : '');
+      const s = sayac(y.z); if (y.z && !TUR.some(x => x[0] === id)) { delete s.dataset.tesisZ; s.dataset.savasZ = y.z; if (+new Date(y.z) > Date.now()) b.append(h('small', new Date(y.z).toLocaleString(document.documentElement.lang, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), 'tyerk')); } if (y.z) b.append(s);
+      b.onclick = () => { ac(id, i); if (innerWidth < 900) bilgi.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }; return b; })); return u; };
+    const sec = g => {
+      hSec = hSec === g ? '' : g; svg.classList.toggle('suzulu', !!hSec); nok.forEach(e => { const v = !hSec || e.dataset.g === hSec; e.classList.toggle('var', v); e.setAttribute('tabindex', v ? 0 : -1); });
+      tablo.querySelectorAll('button').forEach(b => { b.classList.toggle('secili', b.dataset.g === hSec); b.setAttribute('aria-pressed', b.dataset.g === hSec); });
+      hl.hidden = !['kale', 'hisar'].includes(hSec); if (son && hSec && kok_(son[0]) !== hSec) { nok.get(son.join())?.classList.remove('secili'); son = null; bilgi.hidden = true; }
+      if (!hSec) return ayr.replaceChildren(h('p', 'Bir türe dokun: haritada yalnız o kalır, yerleri ve sahipleri burada açılır.', 'soluk'));
+      const l = TUR.filter(x => kok_(x[0]) === hSec), p = [];
+      if (l.length) for (const x of l) p.push(h('h4', `${x[1]} ${x[2]}. seviye`), h('p', `Almak için ${TUTMA[x[2]]} dakika kesintisiz tut.`, 'soluk'), yerler(x[0], t.kutu[x[0]]));
+      else p.push(h('h4', hSec === 'kale' ? '4 hisar' : '12 kale'), h('p', 'Her cuma. Haritada binaya dokununca o haftanın ödülü görünür.', 'soluk'), yerler(hSec, t[hSec]));
+      ayr.replaceChildren(...p); sayacYaz();
     };
-    haftaS.onchange = () => son && goster_(son[1], son[2]);
-    ciz(); const a = h('a', 'Tesis kuralları ve bonuslar →'); a.href = '#b-tesisler';
-    k.append(h('h3', 'Tesis haritası'), dg, svg, h('p', 'Harita şemadır, yönü oyundakinden farklı görünebilir. Koordinatlar oyundakiyle aynıdır.', 'soluk'), hl, bilgi, a); return k;
+    const bas = h('div', null, 'thbas'); bas.append(h('span', 'Tür'), ...[1, 2, 3, 4].map(n => h('i', 'Sv ' + n))); tablo.append(bas);
+    for (const g of GRUP) {
+      const b = h('button'), l = TUR.filter(x => kok_(x[0]) === g), ad = h('span', null, 'thad'), y = h('span'); b.type = 'button'; b.dataset.g = g; b.style.setProperty('--r', RENK[g]);
+      y.append(h('b', GAD(g)), h('small', l.length ? l[0][3] : g === 'kale' ? '4 tane, her cuma' : '12 tane, her cuma')); ad.append(resim(TRESIM[g]), y); b.append(ad);
+      if (l.length) b.append(...[1, 2, 3, 4].map(n => { const x = l.find(a => a[2] === n); return h('i', x ? '+%' + x[4] : '–', x ? '' : 'yok'); })); else b.append(h('i', g === 'kale' ? 'Sezonda 2 puan' : 'Sezonda 1 puan', 'genis'));
+      b.onclick = () => sec(g); tablo.append(b);
+    }
+    haftaS.onchange = () => son && goster_(...son); bilgi.hidden = true;
+    const ilk = hSec; hSec = ''; sec(ilk);
+    const a = h('a', 'Tesis kuralları ve bonuslar →'); a.href = '#b-tesisler'; const sol = h('div', null, 'thsol'); sol.append(sar, bilgi); yan.append(sol, tablo);
+    k.append(h('h3', 'Tesis haritası'), h('p', 'Haritadaki bir noktaya ya da tablodaki bir türe dokun. Noktadaki sayı seviyedir.', 'soluk'), yan, hl, ayr, a);
+    const orta = () => { if (sar.scrollWidth > sar.clientWidth) sar.scrollLeft = (sar.scrollWidth - sar.clientWidth) / 2; }; new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { orta(); o.disconnect(); } }).observe(sar);
+    return k;
   }
   /* Üyelerin gördüğü bölüm */
   function goster(nap, bizim) {
     const t = hazirla(nap), kok = h('div', null, 'tesis2'), hepsi = TUR.flatMap(x => t.kutu[x[0]].map(k => [x, k]));
     const bz = hepsi.filter(([, k]) => k.sahip && k.sahip === bizim), bon = bonuslar(t, bizim, true);
-    const u = h('article', null, 'kart tbizim'); const bas = h('h3', bizim); bas.translate = false; u.append(bas, h('p', bz.length ? 'Bizdeki tesisler' : 'Bu ittifakta kayıtlı tesis yok.'));
     if (bz.length) {
+      const u = h('article', null, 'kart tbizim'), bas = h('h3', bizim); bas.translate = false; u.append(bas, h('p', 'Bizdeki tesisler'));
       const bl = h('div', null, 'tbonus'); bl.append(...bon.map(([ne, y]) => { const e = h('div'); e.append(h('b', '+%' + y), h('span', ne)); return e; }));
-      const l = h('ul', null, 'tliste'); l.append(...bz.map(([x, k]) => { const li = h('li'), ad = h('b', `${x[1]} ${x[2]}. seviye`); li.append(ad, sayac(k.z)); return li; })); u.append(bl, l);
+      const l = h('ul', null, 'tliste'); l.append(...bz.map(([x, k]) => { const li = h('li'); li.append(tbas(x[0], `${x[1]} ${x[2]}. seviye`), sayac(k.z)); return li; })); u.append(bl, l);
+      if (bz.some(([, k]) => durum(k.z)?.korunur === false)) u.append(h('p', 'Saldırıya açık tesis 24 saat bonus vermez.', 'soluk'));
+      kok.append(u);
     }
-    if (bz.some(([, k]) => durum(k.z)?.korunur === false)) u.append(h('p', 'Saldırıya açık tesis 24 saat bonus vermez.', 'soluk'));
-    kok.append(u, harita(t, bizim));
-    for (const sv of [4, 3, 2, 1]) {
-      const s = h('section', null, 'tsev'); s.append(h('h3', `${sv}. seviye tesisler`), h('p', `Almak için ${TUTMA[sv]} dakika kesintisiz tut.`, 'soluk')); const iz = h('div', null, 'tizgara');
-      for (const x of TUR.filter(x => x[2] === sv)) {
-        const k = h('article', null, 'kart ttur'), ust = h('div', null, 'tust'); ust.append(tbas(x[0], x[1]), h('span', `${x[3]} +%${x[4]}`)); const l = h('ul', null, 'tliste');
-        l.append(...t.kutu[x[0]].map((y, i) => { const li = h('li', null, y.sahip ? (y.sahip === bizim ? 'bizde' : '') : 'bosT'), b = h('b', y.sahip || 'Boş'); if (y.sahip) b.translate = false; li.append(h('i', String(i + 1)), b, y.kilit ? h('em', '🔒') : '', h('small', yeri(x[0], i), 'tyerk'), sayac(y.z)); return li; }));
-        k.append(ust, l); iz.append(k);
-      }
-      s.append(iz); kok.append(s);
-    }
-    const savas = h('section', null, 'tsev'); savas.append(h('h3', 'Hisar ve kale savaşları'), h('p', 'Her cuma. Haritada binaya dokununca o haftanın ödülü görünür.', 'soluk')); const iz = h('div', null, 'tizgara iki');
-    for (const [id, ad] of [['kale', 'Kale'], ['hisar', 'Hisar']]) {
-      const k = h('article', null, 'kart ttur'), ust = h('div', null, 'tust'); ust.append(tbas(id, id === 'kale' ? '4 hisar' : '12 kale'), h('span', id === 'kale' ? 'Sezonda 2 puan' : 'Sezonda 1 puan')); const l = h('ul', null, 'tliste');
-      l.append(...t[id].map((y, i) => { const li = h('li', null, y.sahip ? (y.sahip === bizim ? 'bizde' : '') : 'bosT'), b = h('b', y.sahip || 'Boş'), z = h('span', '', 'tsayac'); if (y.sahip) b.translate = false; if (y.z) z.dataset.savasZ = y.z; li.append(h('i', String(i + 1)), b, h('small', yeri(id, i), 'tyerk')); if (+new Date(y.z) > Date.now()) li.append(h('small', new Date(y.z).toLocaleString(document.documentElement.lang || 'tr', {weekday: 'short', hour: '2-digit', minute: '2-digit'}))); li.append(z); return li; }));
-      k.append(ust, l); iz.append(k);
-    }
-    savas.append(iz); kok.append(savas); setTimeout(sayacYaz); return kok;
+    kok.append(harita(t, bizim)); setTimeout(sayacYaz); return kok;
   }
   const say = m => { const s = String(m).trim().toUpperCase().replace(/\s/g, ''), c = {K: 1e3, M: 1e6, B: 1e9}[s.slice(-1)]; return c ? Math.round((parseFloat(s.replace(',', '.')) || 0) * c) : +s.replace(/\D/g, '') || 0; };
   const kisa = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + 'B' : n >= 1e6 ? (n / 1e6).toFixed(0) + 'M' : n ? String(n) : '';

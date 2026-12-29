@@ -81,6 +81,7 @@ function doldur(id, liste, yap, hata) {
   kutu.replaceChildren(...(liste.length ? liste.map(yap) : [kart(t('bos'), '')]));
 }
 async function ciz() {
+  aileSec();
   const secim = ittifak;
   const [rehber, kod, nap, kadro, etk] = await Promise.all([
     oku('veri/rehberler.json'),
@@ -97,10 +98,10 @@ async function ciz() {
   const napKutu = $('#nap .izgara');
   if (!nap) napKutu.replaceChildren(kart(t('hata'), 'veri/eyalet-nap.json'));
   else napKutu.replaceChildren(
+    TESIS.goster(nap, $('#ittifak').selectedOptions[0]?.text || secim),
     pencere(t('kale'), kaleHaritasi(nap.kale), metinListe(nap.kale)),
     ...(nap.tesisler?.some(x => x.sahip && x.sahip !== '-') && !TESIS.dolu(nap) ? [pencere(t('tesisler'), tesisler(nap.tesisler), metinListe(nap.tesisler))] : []),
-    ...(nap.kurallar?.length ? [pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n'))] : []),
-    TESIS.goster(nap, $('#ittifak').selectedOptions[0]?.text || secim));
+    ...(nap.kurallar?.length ? [pencere(t('kurallar'), kurallar(nap.kurallar), nap.kurallar.join('\n'))] : []));
   sonTakvim = etkinlikler || []; sonKodlar = kodlar || [];
   anaSayfa(etkinlikler, kodlar);
   say();
@@ -331,7 +332,7 @@ function kaleHaritasi(l) {
 }
 function yapiKutusu(x) {
   const bos = !x.sahip || x.sahip === '-', k = el('div', null, 'yapi' + (bos ? ' bos' : ''));
-  const yr = RESIMLER.yap(x.ad.startsWith('Güneş') ? 'Güneş Kalesi' : '', 'yapiresim'); if (yr) k.append(yr); k.append(el('span', x.ad + (x.kilit ? ' 🔒' : '')), el('b', bos ? '?' : x.sahip)); return k;
+  const yr = el('img', null, 'yapiresim'); yr.alt = ''; yr.src = OYUN_RESIM + (x.ad.startsWith('Güneş') ? 'events/sunfire-castle' : 'facilities/Lighthouse') + '.png'; yr.onerror = () => yr.remove(); k.append(yr, el('span', x.ad + (x.kilit ? ' 🔒' : '')), el('b', bos ? 'Boş' : x.sahip)); return k;
 }
 function tesisler(l) { const k = el('div', null, 'tesisler'); k.append(...l.map(yapiKutusu)); return k; }
 function kurallar(l) { const u = el('ul'); u.append(...l.map(m => el('li', m))); return u; }
@@ -642,6 +643,17 @@ addEventListener('error', e => {
   if (i.tagName === 'IMG' && !i.dataset.yedek && !i.onerror) { i.dataset.yedek = 1; i.src = yol('gorseller/logo.svg'); }
 }, true);
 
+/* İttifak ailesi: bütün ittifakların armaları yan yana; dokununca o ittifaka geçilir. Yönetim'den eklenen ittifak kendiliğinden gelir. */
+const AILE_RENK = [['#ffb04d', '#e8590c'], ['#6cc6ff', '#1f63d6'], ['#d9a3ff', '#7a35d8'], ['#7be8a8', '#0f8a58'], ['#ff9a9a', '#c9213b'], ['#ffe27a', '#b97f08'], ['#7ff0ea', '#0c8791'], ['#ffb3dd', '#c0398a']];
+function aileCiz(liste) {
+  for (const k of document.querySelectorAll('#aile,#aileUst')) {
+    const s = el('div', null, 'armalar');
+    s.append(...liste.map((x, n) => { const b = el('button', null, 'arma'), i = el('span', x.etiket); b.type = 'button'; b.dataset.itt = x.id; b.title = x.isim || x.etiket; b.style.setProperty('--a1', AILE_RENK[n % 8][0]); b.style.setProperty('--a2', AILE_RENK[n % 8][1]); b.style.setProperty('--s', n);
+      b.append(i); b.onclick = e => { e.stopPropagation(); const q = $('#ittifak'); if (q.value !== x.id) { q.value = x.id; q.dispatchEvent(new Event('change', {bubbles: true})); } }; return b; }));
+    const y = el('small', 'Tek eyalet, tek aile'); y.translate = true; k.replaceChildren(s, y);
+  }
+}
+const aileSec = () => document.querySelectorAll('.arma').forEach(b => { const v = b.dataset.itt === ittifak; b.classList.toggle('secili', v); b.setAttribute('aria-pressed', v); });
 const evSahibi = x => /^\[?ASH\]?$/i.test(x.etiket?.trim());   // sitenin sahibi ittifak listede hep önce gelir
 async function basla() {
   ayar = await oku('veri/ayarlar.json') || {};
@@ -649,7 +661,7 @@ async function basla() {
     .sort((a, b) => evSahibi(b) - evSahibi(a));   // yeni gelen önce ASH'ı görür
   const diller = [{kod:'tr', ad:'Türkçe'}, {kod:'en', ad:'English'}];  // yeni dil buraya
   $('#dil').append(...diller.map(d => new Option(d.ad, d.kod)));
-  $('#ittifak').append(...liste.map(i => new Option(i.etiket, i.id)));
+  $('#ittifak').append(...liste.map(i => new Option(i.etiket, i.id))); aileCiz(liste);
   const tarayici = 'tr';   // herkes Türkçe açar; tarayıcı kendi diline çevirir
   let ilk = hafiza.al('dil', tarayici);
   if (!diller.some(d => d.kod === ilk)) ilk = diller.some(d => d.kod === 'en') ? 'en' : 'tr';

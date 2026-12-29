@@ -90,6 +90,12 @@ Tesis haritası|Facility map
 Tesis haritasını aç →|Open the facility map →
 Tesis kuralları ve bonuslar →|Facility rules and bonuses →
 Haritadaki bir resme dokun.|Tap a picture on the map.
+Tek eyalet, tek aile|One state, one family
+Tür|Type
+4 tane, her cuma|4 of them, every Friday
+12 tane, her cuma|12 of them, every Friday
+Haritadaki bir noktaya ya da tablodaki bir türe dokun. Noktadaki sayı seviyedir.|Tap a dot on the map or a type in the table. The number on a dot is its level.
+Bir türe dokun: haritada yalnız o kalır, yerleri ve sahipleri burada açılır.|Tap a type: only that type stays on the map, and its places and owners open here.
 Harita şemadır, yönü oyundakinden farklı görünebilir. Koordinatlar oyundakiyle aynıdır.|This map is a sketch and may be turned compared to the game. Coordinates match the game.
 Sezonun kaçıncı haftası?|Which week of the season?
 Bu hafta sezonun kaçıncı haftası?|Which week of the season is it?
