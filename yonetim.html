@@ -92,6 +92,11 @@ try { const r = {mavi: ['#5fb2ff', '#a3d2ff'], yesil: ['#4fd08a', '#96e6ba'], mo
  <div id="sifreler" class="sifreKart" hidden></div>
 </section>
 
+<section id="b-bildirim" hidden>
+ <p class="ipucu">Etkinlik saati yaklaşınca Telegram grubuna kendiliğinden mesaj gider. Saatler takvimden alınır.</p>
+ <div id="bildirimKutu"></div>
+</section>
+
 <section id="b-yardim" hidden>
  <div class="alt"><button id="yedek">Yedeği indir</button><button id="yedekYukle" hidden>Yedekten geri yükle</button><input type="file" id="yedekDosya" accept=".json,application/json" hidden><button id="kontrol">Sistem kontrolü</button><button id="temizle">Önbelleği temizle</button></div>
  <p id="rapor"></p>
@@ -182,6 +187,7 @@ const BOLUMLER = [   // kimlik, simge, ad, açıklama, yalnızca kurucu
   ['eyalet-nap', '🛡', 'Tesisler ve kale', 'Kale sahipleri, rotasyon'],
   ['ittifaklar', '🤝', 'İttifaklar', 'Ekle, sil, R4/R5 şifreleri', true],
   ['ziyaret', '👥', 'Ziyaretçiler', 'Siteye kaç kişi girdi', true],
+  ['bildirim', '🔔', 'Telegram bildirimi', 'Etkinlikten önce gruba mesaj', true],
   ['yardim', '🧰', 'Yedek ve yardım', 'Yedek, sistem kontrolü']];
 const VERI = {
   etkinlikler: 'Satıra dokunup açın. Tekrar eden etkinlikler kendiliğinden ileri alınır.',
@@ -189,7 +195,7 @@ const VERI = {
   rehberler: 'Her rehber sitede ayrı bir pencere olur.',
   'eyalet-nap': 'Sahipleri seçin ya da adil rotasyonu uygulayın.',
   ittifaklar: 'Kısa kodu sonradan değiştirmeyin.'};
-const YONRESIM = {"sayfalar": "items/adventure-coin", "gorunum": "events/shining-city-pack", "duyuru": "events/trusted-chief", "etkinlikler": "events/bear-hunt", "kodlar": "items/gems", "rehberler": "items/book-of-knowledge", "eyalet-nap": "events/sunfire-castle", "ittifaklar": "events/alliance-showdown", "ziyaret": "events/hall-of-heroes", "yardim": "buildings/Storehouse"};
+const YONRESIM = {"sayfalar": "items/adventure-coin", "gorunum": "events/shining-city-pack", "duyuru": "events/trusted-chief", "etkinlikler": "events/bear-hunt", "kodlar": "items/gems", "rehberler": "items/book-of-knowledge", "eyalet-nap": "events/sunfire-castle", "ittifaklar": "events/alliance-showdown", "ziyaret": "events/hall-of-heroes", "bildirim": "events/trusted-chief", "yardim": "buildings/Storehouse"};
 const SABIT_KURUCU = ['ayarlar', 'ittifaklar', 'rehberler'];
 function kaynak() {
   if (bolum === 'sayfalar') return {tablo: 'yayinlar', sahip: '_site', ad: 'sayfalar'};
@@ -222,6 +228,7 @@ async function ac(id) {
   $('cubuk').hidden = !kaynak(); $('kaydet').disabled = true;
   scrollTo(0, 0);
   if (id === 'ziyaret') return ziyaretCiz();
+  if (id === 'bildirim') return bildirimAc();
   if (!kaynak()) return;
   const bu = bolum;
   try {
@@ -635,6 +642,7 @@ try { localStorage.removeItem('portal_anahtar'); } catch {}
 </script>
 <script src="yz.js?v=44"></script>
 <script src="yonetim-yz.js?v=44"></script>
+<script src="bildirim.js?v=1"></script>
 <script src="yerlesim.js?v=2"></script>
 </body>
 </html>

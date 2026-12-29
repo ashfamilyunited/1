@@ -1,0 +1,182 @@
+-- FamilyUnited: Telegram bildirimleri. Supabase > SQL Editor içine bir kez yapıştırıp Run deyin.
+-- Yeniden çalıştırmak zarar vermez; ayarlar silinmez.
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+create table if not exists public.bildirim (
+  ittifak text primary key,
+  anahtar text not null default '',
+  sohbet text not null default '',
+  grup text not null default '',
+  acik boolean not null default false,
+  dakika int[] not null default '{10}',
+  secili text[],
+  dil text not null default 'tr' check (dil in ('tr', 'en', 'iki')),
+  ek text not null default ''
+);
+create table if not exists public.bildirim_gecmis (
+  id bigint generated always as identity primary key,
+  ittifak text not null, ad text not null, zaman timestamptz not null, dk int not null,
+  gonderim timestamptz not null default now(), istek bigint, durum text not null default 'bekliyor', hata text,
+  unique (ittifak, ad, zaman, dk)
+);
+-- Anahtar gizlidir: tabloları siteden kimse okuyamaz, yalnız aşağıdaki işlevler kullanır
+alter table public.bildirim enable row level security;
+alter table public.bildirim_gecmis enable row level security;
+revoke all on public.bildirim, public.bildirim_gecmis from public, anon, authenticated;
+
+create or replace function public.bildirim_kurucu() returns void language plpgsql stable security definer set search_path = '' as $f$
+begin if not coalesce(public.uye_yetki('*'), false) then raise exception 'yetki yok' using errcode = '42501'; end if; end $f$;
+
+create or replace function public.bildirim_yolla(p_anahtar text, p_sohbet text, p_yazi text, p_sessiz boolean) returns bigint
+language sql security definer set search_path = '' as $f$
+  select net.http_post(url := 'https://api.telegram.org/bot' || p_anahtar || '/sendMessage',
+    body := jsonb_build_object('chat_id', p_sohbet, 'text', p_yazi, 'parse_mode', 'HTML', 'disable_notification', p_sessiz, 'link_preview_options', jsonb_build_object('is_disabled', true)),
+    headers := '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds := 10000) $f$;
+
+create or replace function public.bildirim_yazi(p_ad text, p_zaman timestamptz, p_dk int, p_dil text, p_ek text) returns text
+language plpgsql stable set search_path = '' as $f$
+declare a text := replace(replace(replace(p_ad, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'); e text; c text[]; z timestamp := p_zaman at time zone 'UTC'; s text := '';
+  ay text[] := '{Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık}';
+begin
+  if p_dil in ('tr', 'iki') then
+    s := '🔔 <b>' || a || '</b> ' || case when p_dk = 0 then 'şimdi başlıyor!' when p_dk % 60 = 0 then p_dk / 60 || ' saat sonra başlıyor!' else p_dk || ' dakika sonra başlıyor!' end
+      || E'\n🕐 ' || to_char(z, 'FMDD') || ' ' || ay[extract(month from z)::int] || ' ' || to_char(z, 'HH24:MI') || ' UTC'
+      || E'\n📋 Görevini gör: https://ashfamilyunited.github.io/1/#plan';
+  end if;
+  if p_dil in ('en', 'iki') then
+    e := a;
+    foreach c slice 1 in array array[['Ayı Avı','Bear Hunt'],['Dökümhane Savaşı','Foundry Battle'],['Dökümhane','Foundry'],['Kanyon Çatışması','Canyon Clash'],['Güneş Kalesi','Sunfire Castle'],['SvS Kale Savaşı','SvS Castle Battle'],['Çılgın Joe','Crazy Joe'],['İttifak Şampiyonası','Alliance Championship'],['Tuzak','Trap'],['Lejyon','Legion']]
+    loop e := replace(e, c[1], c[2]); end loop;
+    s := s || case when s = '' then '' else E'\n\n' end
+      || '🔔 <b>' || e || '</b> ' || case when p_dk = 0 then 'is starting now!' when p_dk = 60 then 'starts in 1 hour!' when p_dk % 60 = 0 then 'starts in ' || p_dk / 60 || ' hours!' else 'starts in ' || p_dk || ' minutes!' end
+      || E'\n🕐 ' || to_char(z, 'FMDD Mon HH24:MI') || ' UTC'
+      || E'\n📋 Your task: https://ashfamilyunited.github.io/1/#plan';
+  end if;
+  if btrim(coalesce(p_ek, '')) <> '' then s := s || E'\n\n' || replace(replace(replace(p_ek, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'); end if;
+  return s;
+end $f$;
+
+-- Telegram'ın cevaplarını okur. Grup "süper gruba" dönüşürse numarası değişir; yenisi kendiliğinden alınır.
+create or replace function public.bildirim_cevap() returns void language plpgsql security definer set search_path = '' as $f$
+declare g record; c jsonb; y text;
+begin
+  for g in select h.*, r.status_code, r.content, r.error_msg, r.timed_out from public.bildirim_gecmis h join net._http_response r on r.id = h.istek where h.durum = 'bekliyor' loop
+    begin c := g.content::jsonb; exception when others then c := null; end;
+    if g.status_code = 200 then update public.bildirim_gecmis set durum = 'gitti', hata = null where id = g.id; continue; end if;
+    y := c -> 'parameters' ->> 'migrate_to_chat_id';
+    if y is not null then
+      update public.bildirim set sohbet = y where ittifak = g.ittifak;
+      delete from public.bildirim_gecmis where id = g.id;   -- sonraki dakika yeniden denenir
+    else update public.bildirim_gecmis set durum = 'hata', hata = left(coalesce(c ->> 'description', g.error_msg, 'Telegram cevap vermedi'), 200) where id = g.id; end if;
+  end loop;
+end $f$;
+
+-- Her dakika çalışır
+create or replace function public.bildirim_gonder(p_simdi timestamptz default now()) returns int language plpgsql security definer set search_path = '' as $f$
+declare b public.bildirim; e jsonb; z timestamptz; t numeric; d int; u text; k bigint; n int := 0;
+begin
+  perform public.bildirim_cevap();
+  for b in select * from public.bildirim where acik and anahtar <> '' and sohbet <> '' loop
+    for e in select x from public.veriler v, jsonb_array_elements(case when jsonb_typeof(v.icerik::jsonb -> 'etkinlikler') = 'array' then v.icerik::jsonb -> 'etkinlikler' else '[]'::jsonb end) x
+             where v.ittifak = b.ittifak and v.dosya = 'etkinlikler' loop
+      begin
+        u := e ->> 'utc'; if coalesce(u, '') = '' or coalesce(e ->> 'ad', '') = '' then continue; end if;
+        if b.secili is not null and not (e ->> 'ad') = any (b.secili) then continue; end if;
+        z := case when u ~ '(Z|[+-]\d\d:?\d\d)$' then u::timestamptz else (u || 'Z')::timestamptz end;
+        t := coalesce(nullif(e ->> 'tekrar', '')::numeric, 0);
+        if t > 0 and z < p_simdi - interval '1 minute' then
+          z := z + ceil(extract(epoch from p_simdi - interval '1 minute' - z) / (t * 86400)) * (t * 86400) * interval '1 second';
+        end if;
+        foreach d in array b.dakika loop
+          if p_simdi >= z - d * interval '1 minute' and p_simdi < z - d * interval '1 minute' + interval '5 minutes' and p_simdi < z + interval '1 minute' then
+            insert into public.bildirim_gecmis (ittifak, ad, zaman, dk) values (b.ittifak, e ->> 'ad', z, d) on conflict do nothing returning id into k;
+            if k is not null then
+              update public.bildirim_gecmis set istek = public.bildirim_yolla(b.anahtar, b.sohbet, public.bildirim_yazi(e ->> 'ad', z, greatest(0, round(extract(epoch from z - p_simdi) / 60))::int, b.dil, b.ek), false) where id = k;
+              n := n + 1; k := null;
+            end if;
+          end if;
+        end loop;
+      exception when others then raise warning 'bildirim: % %', e ->> 'ad', sqlerrm; end;
+    end loop;
+  end loop;
+  return n;
+end $f$;
+
+-- Yönetim sayfasının kullandıkları (yalnız kurucu). Anahtar hiçbir zaman geri gönderilmez.
+create or replace function public.bildirim_oku(p_itt text) returns jsonb language plpgsql security definer set search_path = '' as $f$
+declare b public.bildirim;
+begin
+  perform public.bildirim_kurucu(); perform public.bildirim_cevap();
+  select * into b from public.bildirim where ittifak = p_itt;
+  return jsonb_build_object('anahtarVar', coalesce(b.anahtar, '') <> '', 'grup', coalesce(b.grup, ''), 'acik', coalesce(b.acik, false), 'dakika', coalesce(to_jsonb(b.dakika), '[10]'::jsonb),
+    'secili', to_jsonb(b.secili), 'dil', coalesce(b.dil, 'tr'), 'ek', coalesce(b.ek, ''),
+    'son', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'ad', h.ad, 'zaman', h.zaman, 'dk', h.dk, 'gonderim', h.gonderim, 'durum', h.durum, 'hata', h.hata) order by h.id desc)
+      from (select * from public.bildirim_gecmis where ittifak = p_itt order by id desc limit 5) h), '[]'::jsonb));
+end $f$;
+
+create or replace function public.bildirim_kaydet(p_itt text, p_v jsonb) returns jsonb language plpgsql security definer set search_path = '' as $f$
+declare a text := btrim(coalesce(p_v ->> 'anahtar', ''));
+begin
+  perform public.bildirim_kurucu();
+  if length(p_itt) not between 1 and 40 then raise exception 'İttifak yanlış'; end if;
+  if a <> '' and a !~ '^\d{5,}:[A-Za-z0-9_-]{30,}$' then raise exception 'Anahtar yanlış görünüyor'; end if;
+  if p_v ? 'sohbet' and (p_v ->> 'sohbet') !~ '^-?\d+$' then raise exception 'Grup yanlış'; end if;
+  insert into public.bildirim (ittifak) values (p_itt) on conflict do nothing;
+  update public.bildirim b set
+    anahtar = case when a <> '' then a else b.anahtar end,
+    sohbet = coalesce(p_v ->> 'sohbet', b.sohbet), grup = left(coalesce(p_v ->> 'grup', b.grup), 100),
+    acik = coalesce((p_v ->> 'acik')::boolean, b.acik),
+    dakika = case when jsonb_typeof(p_v -> 'dakika') = 'array' then coalesce((select array_agg(distinct least(1440, greatest(0, x::int))) from jsonb_array_elements_text(p_v -> 'dakika') x), '{10}') else b.dakika end,
+    secili = case when p_v ? 'secili' then case when jsonb_typeof(p_v -> 'secili') = 'array' then array(select jsonb_array_elements_text(p_v -> 'secili')) else null end else b.secili end,
+    dil = coalesce(p_v ->> 'dil', b.dil), ek = left(coalesce(p_v ->> 'ek', b.ek), 300)
+  where b.ittifak = p_itt;
+  return public.bildirim_oku(p_itt);
+end $f$;
+
+create or replace function public.bildirim_sil(p_itt text) returns void language plpgsql security definer set search_path = '' as $f$
+begin perform public.bildirim_kurucu(); delete from public.bildirim where ittifak = p_itt; end $f$;
+
+create or replace function public.bildirim_grup_ara(p_itt text) returns bigint language plpgsql security definer set search_path = '' as $f$
+declare a text;
+begin
+  perform public.bildirim_kurucu(); select anahtar into a from public.bildirim where ittifak = p_itt;
+  if coalesce(a, '') = '' then raise exception 'Önce anahtarı kaydet'; end if;
+  return net.http_get(url := 'https://api.telegram.org/bot' || a || '/getUpdates', timeout_milliseconds := 10000);
+end $f$;
+
+create or replace function public.bildirim_grup_sonuc(p_istek bigint) returns jsonb language plpgsql security definer set search_path = '' as $f$
+declare r record; c jsonb; g jsonb;
+begin
+  perform public.bildirim_kurucu();
+  select status_code, content, error_msg into r from net._http_response where id = p_istek;
+  if not found then return jsonb_build_object('durum', 'bekle'); end if;
+  begin c := r.content::jsonb; exception when others then c := null; end;
+  if r.status_code is distinct from 200 then return jsonb_build_object('durum', 'hata', 'kod', r.status_code, 'hata', coalesce(c ->> 'description', r.error_msg, 'Telegram cevap vermedi')); end if;
+  select jsonb_agg(jsonb_build_object('id', s.id, 'ad', s.ad)) into g from (
+    select distinct on (h ->> 'id') h ->> 'id' as id, coalesce(h ->> 'title', '') as ad
+    from jsonb_array_elements(c -> 'result') u, lateral (select coalesce(u #> '{message,chat}', u #> '{my_chat_member,chat}', u #> '{channel_post,chat}', u #> '{edited_message,chat}') as h) q
+    where h ->> 'type' in ('group', 'supergroup', 'channel')
+      and not exists (select 1 from jsonb_array_elements(c -> 'result') w where w #>> '{message,migrate_to_chat_id}' is not null and w #>> '{message,chat,id}' = h ->> 'id')
+    order by h ->> 'id', (u ->> 'update_id')::bigint desc) s;
+  return jsonb_build_object('durum', 'tamam', 'gruplar', coalesce(g, '[]'::jsonb));
+end $f$;
+
+create or replace function public.bildirim_dene(p_itt text) returns bigint language plpgsql security definer set search_path = '' as $f$
+declare b public.bildirim; k bigint;
+begin
+  perform public.bildirim_kurucu(); select * into b from public.bildirim where ittifak = p_itt;
+  if coalesce(b.anahtar, '') = '' or coalesce(b.sohbet, '') = '' then raise exception 'Önce anahtarı ve grubu kaydet'; end if;
+  insert into public.bildirim_gecmis (ittifak, ad, zaman, dk) values (p_itt, 'Deneme mesajı', clock_timestamp(), -1) returning id into k;
+  update public.bildirim_gecmis set istek = public.bildirim_yolla(b.anahtar, b.sohbet, '✅ <b>FamilyUnited</b> bildirimleri bağlandı. Etkinlikler yaklaşınca buraya haber gelecek.' || E'\n' || 'Event reminders are connected.', true) where id = k;
+  return k;
+end $f$;
+
+revoke all on function public.bildirim_kurucu(), public.bildirim_yolla(text, text, text, boolean), public.bildirim_yazi(text, timestamptz, int, text, text), public.bildirim_cevap(), public.bildirim_gonder(timestamptz),
+  public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) from public, anon, authenticated;
+grant execute on function public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) to authenticated;
+
+select cron.schedule('bildirim-gonder', '* * * * *', 'select public.bildirim_gonder()');
+select cron.schedule('bildirim-temizle', '17 3 * * *', $t$delete from cron.job_run_details where end_time < now() - interval '3 days'; delete from public.bildirim_gecmis where gonderim < now() - interval '30 days'$t$);
+notify pgrst, 'reload schema';
+select 'Bildirim kurulumu tamam' as sonuc;
