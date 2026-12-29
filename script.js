@@ -249,7 +249,7 @@ function katalogCiz() {
   kutu.append(sec);
   for (const tur of ['İttifak', 'Kişisel']) {
     const izgara = el('div', null, 'katalog');
-    izgara.append(...KATALOG.filter(x => x[1] === tur).map(([ad, , zaman, sure]) => {
+    izgara.append(...KATALOG.filter(x => x[1] === tur && x[0] !== 'Kale ve Sığınak Savaşı').map(([ad, , zaman, sure]) => {
       const [resim, ne, ipucu] = KATALOG_BILGI[ad] || [];
       return acilir(ad, zaman, resim, el('p', ne), el('p', 'Süre: ' + sure, 'asure'), el('p', 'İpucu: ' + ipucu, 'aipucu'));
     }));
@@ -472,7 +472,7 @@ async function ozelSayfalar() {
   document.querySelectorAll('.ozel').forEach(e => e.remove());
   for (const s of l.filter(x => !x.gizli && /^s-\w+$/.test(x.id))) {
     const a = el('a', null, 'ozel'); a.href = '#' + s.id; a.append(el('span', '📄 ' + s.baslik));
-    const araclar = $('#menu > a[href="#araclar"]'); araclar ? araclar.before(a) : $('#menu').append(a);
+    const grup = $('#menu > b.bgrup'); grup ? grup.before(a) : $('#menu').append(a);
     const b = el('section', null, 'ozel ozelsayfa'); b.id = s.id; b.hidden = true; const ic = el('div', null, 'ozelic'); ic.append(...(s.kutular || []).map(ozelKutu).filter(Boolean)); b.append(el('h2', s.baslik), ic);
     $('main').append(b);
   }
@@ -595,18 +595,6 @@ async function araclar() {
   $('#araclar div').replaceChildren(karo());
   const karolar = karo();
   $('#anaAraclar').replaceChildren(...(gizli ? [] : [baslik(t('hesaplar'), '#araclar'), karolar])); window.canliAraclar?.();
-  if (!gizli) {
-    const alt = el('div', null, 'altmenu');
-    alt.append(...[...liste].sort((a, b) => KATEGORI.indexOf(aracBilgi(a)[1]) - KATEGORI.indexOf(aracBilgi(b)[1])).map(ad => {
-      const a = el('a', aracBilgi(ad)[0]); a.href = '#h/' + encodeURIComponent(ad.slice(0, -5)); return a;
-    }));
-    const bag = $('#menu > a[href="#araclar"]'), ok = el('button', null, 'altok');
-    let acik = hafiza.al('altmenu', false);
-    const uygula = () => { alt.hidden = !acik; ok.setAttribute('aria-expanded', acik); };
-    ok.setAttribute('aria-label', 'Hesaplayıcı listesini aç/kapat');
-    ok.onclick = e => { e.preventDefault(); e.stopPropagation(); acik = !acik; hafiza.yaz('altmenu', acik); uygula(); };
-    bag.append(ok); bag.after(alt); uygula();
-  }
   sayfaGoster();
 }
 async function hesapAc(ad) {
@@ -656,6 +644,7 @@ const aileSec = () => document.querySelectorAll('.arma').forEach(b => { const v 
 const evSahibi = x => /^\[?ASH\]?$/i.test(x.etiket?.trim());   // sitenin sahibi ittifak listede hep önce gelir
 async function basla() {
   ayar = await oku('veri/ayarlar.json') || {};
+  if (ayar.duzen?.tuval?.menu && String(ayar.duzen.tuval.zaman) < '2026-12-29T10:30') delete ayar.duzen.tuval.menu;   // eski düzenleyicinin menü kaydı: Operasyon odası düğmesini saklıyordu, 'Yeni düğme' bırakmıştı
   const liste = ((await oku('veri/ittifaklar.json'))?.ittifaklar || [{id:'TUR', etiket:'TUR'}])
     .sort((a, b) => evSahibi(b) - evSahibi(a));   // yeni gelen önce ASH'ı görür
   const diller = [{kod:'tr', ad:'Türkçe'}, {kod:'en', ad:'English'}];  // yeni dil buraya
@@ -681,7 +670,7 @@ async function basla() {
   $('#menuBtn').onclick = () => $('#menu').classList.toggle('acik');
   $('#menu').onclick = () => $('#menu').classList.remove('acik');
   const degisti = async () => { await ciz(); document.querySelectorAll('iframe').forEach(gonder); };
-  $('#dil').onchange = async e => { await dilAyarla(e.target.value); degisti(); };
+  $('#dil').onchange = async e => { await dilAyarla(e.target.value); degisti(); const b = $('#anaAraclar>h2'); if (b) b.replaceWith(baslik(t('hesaplar'), '#araclar')); };
   $('#ittifak').onchange = e => { ittifak = e.target.value; hafiza.yaz('ittifak', ittifak); planSecili = ''; planLejyon = 0; $('#anaPlan').hidden = true; degisti(); };
   addEventListener('saatsecimi', degisti);
   await ciz(); setInterval(say, 1000); await araclar();
@@ -695,7 +684,7 @@ function aramaKur() {
   const hepsi = () => [
     ...[...document.querySelectorAll('#menu > a[href^="#"]')].filter(a => !a.hidden).map(a => [a.querySelector('span').textContent, 'Sayfa', a.getAttribute('href')]),
     ...aracListe.map(ad => [aracBilgi(ad)[0], 'Hesaplayıcı', '#h/' + encodeURIComponent(ad.slice(0, -5))]),
-    ...KATALOG.map(x => [x[0], 'Etkinlik', '#etkinlik', x[0]]),
+    ...KATALOG.filter(x => x[0] !== 'Kale ve Sığınak Savaşı').map(x => [x[0], 'Etkinlik', '#etkinlik', x[0]]),
     ...RESIMLER.kahramanlar.map(x => [x, 'Kahraman', '#h/kahramanlar', '', x])];
   // başlıkta yoksa rehberlerin içinde de arar
   const icinde = q => q.length < 3 ? [] : [...document.querySelectorAll('.byazisayfa')].filter(x => kucuk(x.textContent).includes(q)).map(x => [x.querySelector('h2').textContent.trim(), 'Rehber', '#' + x.id]);

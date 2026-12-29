@@ -419,10 +419,10 @@ a.arac:hover{border-color:var(--ates)}
 /* açılır menü başlıkları */
 nav b.katla{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:4px 0;padding:8px 12px;border-radius:8px;border-bottom:1px solid var(--cizgi);color:var(--yazi);font-size:1rem;cursor:pointer}
 nav b.katla::after{content:'▸'}nav b.katla[aria-expanded=true]::after{content:'▾'}nav b.katla[hidden]{display:none}
-nav>.kapali{display:none!important}nav a.byazi{padding-inline-start:24px}
+nav>.kapali{display:none!important}nav a.byazi{padding-inline-start:24px}nav a.byazi>svg{display:none}
 .byazisayfa article{max-width:760px;line-height:1.6}.byazisayfa h3{margin:14px 0 4px;color:var(--ates)}.byazisayfa table{width:100%;border-collapse:collapse}.byazisayfa td,.byazisayfa th{text-align:start;padding:7px;border-bottom:1px solid var(--cizgi)}
 nav .altmenu,nav .altok{display:none!important}
-#menu>a[href="#araclar"],#menu>a[href="#rehber"]:not(.byazi){display:none!important}
+#menu>a[href="#araclar"]:not(.byazi),#menu>a[href="#rehber"]:not(.byazi){display:none!important}
 
 .byazisayfa table{width:100%;border-collapse:collapse;table-layout:auto}
 .byazisayfa th,.byazisayfa td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;width:auto;white-space:normal;word-break:normal;overflow-wrap:normal}

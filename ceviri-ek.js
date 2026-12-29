@@ -87,6 +87,10 @@ Etkinlikler|Events
 Tesisler|Facilities
 Harita, 74 tesis, koruma süreleri ve haftalık savaşlar.|Map, 74 facilities, protection timers and weekly battles.
 Tesis haritası|Facility map
+Tesis kuralları|Facility rules
+Bütün araçlar|All tools
+Ayı Avı hesabı|Bear Hunt calculator
+Transfer hesabı|Transfer calculator
 Güneş Kalesi ve taretler|Sunfire Castle and turrets
 📨 Yayınladığında bu mesaj sitede görünür. İttifakının Telegram botu açıksa etkinlik saatinde gruba da yazılır.|📨 Once published, this message shows on the site. If your alliance's Telegram bot is on, it is also posted to the group at event time.
 Örnek: Jeronimo ve Jessie getirin. Oran 50 / 20 / 30.|Example: bring Jeronimo and Jessie. Ratio 50 / 20 / 30.
