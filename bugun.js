@@ -50,6 +50,7 @@ window.benimCiz = () => {
   k.replaceChildren(...l); say();
 };
 addEventListener('hashchange', () => { if (['', '#ana'].includes(location.hash)) benimCiz(); });
+if (!(hafiza.al('uye')?.ad || profil().ad)) benimCiz();   // adı yoksa planları beklemeye gerek yok
 window.bugunCiz = () => {
   benimCiz();
   const kutu = $('#bugun > div'); if (!kutu) return;
