@@ -31,8 +31,8 @@ const siralar = () => Object.entries(bakanlik?.sira || {}).filter(([, ad]) => ad
 function bakanlikCiz() {
   const k = $('#bakanlikYeri'); if (!k) return;
   const l = siralar(); if (!l.length) return k.replaceChildren(el('p', 'Şu an yayınlanmış bakanlık sırası yok. R4 yayınlayınca burada görünür.'));
-  const t = el('table'), b = el('tr'); b.append(...['Saat (UTC)', 'Görev', 'Oyuncu'].map(x => el('th', x))); t.append(b);
-  for (const x of l) { const r = el('tr'), a = el('td', x.ad); a.translate = false; if (kucuk(x.ad) === kucuk(profil().ad)) r.className = 'ben'; r.append(el('td', new Date(x.z).toLocaleString(dil, {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' + x.z.slice(11, 16)), el('td', x.gorev), a); t.append(r); }
+  const t = el('table'), b = el('tr'); b.append(...['Saat', 'Görev', 'Oyuncu'].map(x => el('th', x))); t.append(b);
+  for (const x of l) { const r = el('tr'), a = el('td', x.ad); a.translate = false; if (kucuk(x.ad) === kucuk(profil().ad)) r.className = 'ben'; r.append(SAAT.koy(el('td'), x.z, {weekday: 'short', day: 'numeric', month: 'short'}), el('td', x.gorev), a); t.append(r); }
   k.replaceChildren(t);
 }
 window.bakanlikYenile = bakanlikCiz;
@@ -44,8 +44,8 @@ window.bugunCiz = () => {
   const gorev = gorevlerim(p.ad), sira = siralar().filter(x => p.ad && kucuk(x.ad) === kucuk(p.ad));
   if (gorev.length || sira.length) {
     const k = el('article', null, 'kart'); k.append(el('h3', 'Senin görevlerin'));
-    for (const x of gorev) { const s = el('u', null, 'sayac'); s.dataset.z = +new Date(x.z); const d = resimli(x.ad, [el('b', x.ad + x.ek), el('span', (x.lider ? 'Ralli lideri · ' : '') + x.yer), el('small', new Date(x.z).toLocaleString(dil, {weekday: 'long', hour: '2-digit', minute: '2-digit'}))], 'bsatir'); d.append(s); k.append(d); }
-    for (const x of sira) { const s = el('u', null, 'sayac'); s.dataset.z = +new Date(x.z); const d = resimli('SvS', [el('b', x.gorev), el('small', x.z.slice(11, 16) + ' UTC')], 'bsatir'); d.append(s); k.append(d); }
+    for (const x of gorev) { const s = el('u', null, 'sayac'); s.dataset.z = +new Date(x.z); const d = resimli(x.ad, [el('b', x.ad + x.ek), el('span', (x.lider ? 'Ralli lideri · ' : '') + x.yer), el('small', SAAT.metin(x.z, {weekday: 'long'}))], 'bsatir'); d.append(s); k.append(d); }
+    for (const x of sira) { const s = el('u', null, 'sayac'); s.dataset.z = +new Date(x.z); const d = resimli('SvS', [el('b', x.gorev), el('small', SAAT.metin(x.z, {weekday: 'long'}))], 'bsatir'); d.append(s); k.append(d); }
     parca.push(k);
   }
   // önümüzdeki 24 saat
@@ -53,7 +53,7 @@ window.bugunCiz = () => {
   if (!yakin.length) k1.append(el('p', 'Takvimde etkinlik yok.', 'soluk'));
   for (const x of yakin) {
     const s = el('u', null, 'sayac'), h = bas(HAZIRLIK, x.ad), g = bas(REHBER, x.ad); s.dataset.z = +new Date(x.utc);
-    const y = [el('b', x.ad), el('small', x.utc.slice(11, 16) + ' UTC')]; if (h) y.push(el('span', h)); if (g) { const a = el('a', 'Nasıl oynanır?'); a.href = g; y.push(a); }
+    const y = [el('b', x.ad), el('small', SAAT.metin(x.utc, {weekday: 'long'}))]; if (h) y.push(el('span', h)); if (g) { const a = el('a', 'Nasıl oynanır?'); a.href = g; y.push(a); }
     const d = resimli(x.ad, y, 'bsatir'); d.append(s); k1.append(d);
   }
   parca.push(k1);
@@ -99,7 +99,7 @@ async function hatirlat() {
   for (const x of sonTakvim) {
     const k = +new Date(x.utc) - Date.now(), id = x.ad + x.utc; if (k <= 0 || k > 9e5 || eski.includes(id)) continue;
     eski.push(id); hafiza.yaz('hatirlatilan', eski.slice(-40));
-    (await navigator.serviceWorker.ready).showNotification(CEVIRI.cevir(x.ad), {body: `${x.utc.slice(11, 16)} UTC · ${Math.ceil(k / 6e4)} dk`, icon: yol('icon.png'), tag: id});
+    (await navigator.serviceWorker.ready).showNotification(CEVIRI.cevir(x.ad), {body: `${SAAT.metin(x.utc)} · ${Math.ceil(k / 6e4)} dk`, icon: yol('icon.png'), tag: id});
   }
 }
 setInterval(hatirlat, 3e4);

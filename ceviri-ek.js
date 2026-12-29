@@ -919,5 +919,6 @@ window.CEVIRI_DESEN = c => [
   [/^([\d.]+) taş$/, m => `${m[1]} gems`], [/^Yaklaşık %(\S+)$/, m => `About ${m[1].replace(',', '.')}%`], [/^Bilinen en düşük değer ([\d.]+) taş\. Biraz daha biriktir\.$/, m => `The lowest known value is ${m[1]} gems. Save a bit more.`],
   [/^(\d+) harf$/, m => `${m[1]} characters`], [/^(\d+)\. çerçeve$/, m => `Frame ${m[1]}`], [/^(.*) kopyala$/, m => `Copy ${c(m[1])}`],
   [/^(Ralli askerlerinin|Savunan askerlerin) (saldırısı|savunması|öldürücülüğü|canı): \+%(\d+)$/, m => `${m[1][0] === 'R' ? 'Rally' : 'Defending'} troops' ${{saldırısı: 'attack', savunması: 'defense', öldürücülüğü: 'lethality', canı: 'health'}[m[2]]}: +${m[3]}%`],
-  [/^Seferde öldürücülük \+%(\S+), can \+%(\S+)$/, m => `Expedition: lethality +${m[1]}%, health +${m[2]}%`], [/^Keşifte saldırı \+(\S+), savunma \+(\S+), can \+(\S+)$/, m => `Exploration: attack +${m[1]}, defense +${m[2]}, health +${m[3]}`]
+  [/^Seferde öldürücülük \+%(\S+), can \+%(\S+)$/, m => `Expedition: lethality +${m[1]}%, health +${m[2]}%`], [/^Keşifte saldırı \+(\S+), savunma \+(\S+), can \+(\S+)$/, m => `Exploration: attack +${m[1]}, defense +${m[2]}, health +${m[3]}`],
+  [/^Senin saatin: (.*)$/, m => `Your time: ${m[1]}`], [/^Senin saatinle: (.*)$/, m => `In your time: ${m[1]}`], [/^Benim saatim$/, () => 'My time'], [/^Saatler nasıl görünsün\?$/, () => 'How should times be shown?'], [/^Görevini gör →$/, () => 'See your task →'], [/^(.*) \/ Senin saatin: (.*)$/, m => `${m[1]} / Your time: ${m[2]}`], [/^(.* UTC) \(Senin saatin: (.*)\)$/, m => `${m[1]} (Your time: ${m[2]})`]
 ];

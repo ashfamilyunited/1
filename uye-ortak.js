@@ -326,7 +326,7 @@ function kart(etiket, k, takvim = [], ek = {}) {
   u.append(ham(e('b', etiket.slice(0, 6), 'ikrozet')), e('span', k.alim === false ? 'Şu an doluyuz' : k.yer > 0 ? `Üye alıyoruz · ${k.yer} yer` : 'Üye alıyoruz', 'ikdurum')); a.append(u);
   if (k.tanitim) a.append(e('p', k.tanitim, 'iktanitim'));
   const d = e('dl'); for (const [ad, v] of [['En az güç', k.guc], ['En az ocak', k.ocak], ['Dil', k.dil], ['Aktif saatler', k.saatler]]) if (v) { const s = e('div'); s.append(e('dt', ad), e('dd', v)); d.append(s); } if (d.childElementCount) a.append(d);
-  const l = (k.etkinlik || []).map(x => { const t = takvim.find(y => y.ad === x.ad), li = e('li'); li.append(e('b', x.ad)); const s = [t && kacGunde(t.tekrar), x.saat && t?.utc && new Date(t.utc).toISOString().slice(11, 16) + ' UTC'].filter(Boolean).join(', '); if (s) li.append(e('span', s)); return li; });
+  const l = (k.etkinlik || []).map(x => { const t = takvim.find(y => y.ad === x.ad), li = e('li'); li.append(e('b', x.ad)); const s = [t && kacGunde(t.tekrar), x.saat && t?.utc && (window.SAAT ? SAAT.metin(t.utc) : new Date(t.utc).toISOString().slice(11, 16) + ' UTC')].filter(Boolean).join(', '); if (s) li.append(e('span', s)); return li; });
   if (l.length || k.not) { a.append(e('h4', 'Etkinliklerimiz')); if (l.length) { const ul = e('ul', null, 'iketk'); ul.append(...l); a.append(ul); } if (k.not) a.append(e('p', k.not, 'iknot')); }
   if (k.kime) { const p = e('p', null, 'ikkime'); p.append(e('span', 'Oyunda yaz:'), ' ', ham(e('b', k.kime))); a.append(p); }
   if (ek.alt) a.append(ek.alt);

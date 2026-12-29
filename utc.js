@@ -1,7 +1,8 @@
 /* Tüm site UTC (oyun saati) ile çalışır: okunan, yazılan ve gösterilen her saat UTC'dir.
    Bu dosya her sayfada ilk sırada yüklenmelidir. */
 (() => {
-  const D = Date, P = D.prototype;
+  const D = Date, P = D.prototype, asilFark = P.getTimezoneOffset;
+  window.GERCEK_FARK = z => -asilFark.call(new D(z));   // cihazın UTC'den farkı, dakika
   for (const a of ['Hours', 'Minutes', 'Seconds', 'Milliseconds', 'Date', 'Month', 'FullYear']) { P['get' + a] = P['getUTC' + a]; P['set' + a] = P['setUTC' + a]; }
   P.getDay = P.getUTCDay; P.getTimezoneOffset = () => 0;
   P.toDateString = function () { return isNaN(this) ? 'Invalid Date' : this.toISOString().slice(0, 10); };

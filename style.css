@@ -463,3 +463,14 @@ footer .hak{display:block;margin-top:6px;color:var(--soluk);font-size:.78rem}
 .thbilgi{padding:10px 12px;margin:10px 0;background:var(--zemin);border:1px solid var(--cizgi);border-radius:10px}.thbilgi p{margin:4px 0}.thafta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.thafta[hidden]{display:none}.thafta select{min-height:44px}.tyerk,.tsyer{color:var(--soluk);font-size:.8rem;font-variant-numeric:tabular-nums}.tduzen .tsyer{grid-column:2/-1}
 .kart.tharita>svg[viewBox]{width:100%;height:auto;aspect-ratio:1;fill:initial;stroke:none;stroke-width:0;padding:0;flex:none}
 .tsaat small{white-space:nowrap}
+
+/* İki saat birlikte: seçilen büyük, öteki altında küçük */
+small.ikisaat{display:block!important;color:var(--soluk);font-size:.78rem;font-weight:400;line-height:1.3;white-space:nowrap}
+.vitrin #sonrakiZaman{font-size:1.15rem;color:var(--yazi)}.vitrin #sonrakiZaman small.ikisaat{font-size:.9rem;color:#a9bdd9}
+.saatsec{display:inline-flex;margin:8px 0 0;border:1px solid var(--cizgi);border-radius:999px;overflow:hidden;background:#0b111b66}.saatsec[hidden]{display:none}
+.saatsec button{min-height:36px;padding:4px 14px;border:0;border-radius:0;background:transparent;color:#c9d6ea;font-weight:600;font-size:.85rem}
+.saatsec button[aria-pressed=true]{background:var(--ates);color:#1d0f02}
+#saatSecEtk{margin:0 0 14px;width:max-content;background:var(--kart)}#saatSecEtk button:not([aria-pressed=true]){color:var(--yazi)}
+small.saatipucu{display:block;margin-top:4px;color:var(--acik);font-size:.85rem}small.saatipucu[hidden]{display:none}
+.gunluk u{text-align:end}.gunluk small.ikisaat{white-space:normal;font-size:.72rem}.gunluk u{display:block}
+@media(min-width:700px){.anagrid .gunluk u{text-align:inherit}}

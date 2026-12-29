@@ -136,9 +136,9 @@ async function planlariCiz() {
     .filter(p => OLAYLAR[p.olay] && planSonu(p) > Date.now() - 432e5).sort((a, b) => new Date(a.saat) - new Date(b.saat));
   sonPlanlar = l; window.bugunCiz?.();
   const adi = p => `${etiket(p.itt)} · ${OLAYLAR[p.olay].ad}`;
-  const ana = $('#anaPlan'), bizim = l.find(x => x.itt === secim) || l[0];
-  ana.hidden = !l.length;
-  if (l.length) ana.replaceChildren(el('small', `Yayında olan plan: ${l.length}`), el('b', adi(bizim)), el('span', new Date(planSiradaki(bizim)).toLocaleString(dil, {dateStyle: 'medium', timeStyle: 'short'}) + ' · Görevini gör →'));
+  const ana = $('#anaPlan'), kendi = l.filter(x => x.itt === secim), bizim = kendi[0] || l[0];
+  ana.hidden = !kendi.length;   // ana sayfada yalnızca seçili ittifakın planı
+  if (kendi.length) ana.replaceChildren(el('small', `Yayında olan plan: ${kendi.length}`), el('b', adi(bizim)), SAAT.koy(el('span'), planSiradaki(bizim), {day: 'numeric', month: 'long', weekday: 'long'}), el('span', 'Görevini gör →'));
   const rehber = el('div');
   rehber.append(el('h3', 'Bina bilgileri'), ...['dokumhane', 'kanyon'].map(id => { const d = el('details', null, 'kart'); d.append(el('summary', OLAYLAR[id].ad + ': binalar ve bonuslar'), binaRehberi(OLAYLAR[id])); return d; }));
   if (!l.length) {
@@ -158,7 +158,7 @@ async function planlariCiz() {
   const ara = el('input');
   const lejyonCiz = () => {
     const lj = p.lejyonlar[planLejyon], lz = lejZaman(p, planLejyon), s = el('div', null, 'sayac'), ms = lj.talimat ?? p.talimat; s.dataset.z = +new Date(lz);
-    zaman.replaceChildren(el('b', adi(p) + (p.lejyonlar.length > 1 ? ` · ${planLejyon + 1}. ${DILIM(p.olay)}` : '')), el('span', new Date(lz).toLocaleString(dil, {dateStyle: 'full', timeStyle: 'short'})), s, ...(p.tasindi ? [el('small', 'Son yayınlanan kadro. R4 değiştirince burada yenilenir.', 'tasindi')] : []), ...(ms ? [el('p', ms)] : []), takvimDugme({ad: OLAYLAR[p.olay].ad + (p.lejyonlar.length > 1 ? ` ${planLejyon + 1}. ${DILIM(p.olay)}` : ''), utc: lz, aciklama: ms || ''})); say(); kat.replaceChildren(katilimKutu(p, ara, planLejyon));
+    zaman.replaceChildren(el('b', adi(p) + (p.lejyonlar.length > 1 ? ` · ${planLejyon + 1}. ${DILIM(p.olay)}` : '')), SAAT.koy(el('span'), lz, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), s, ...(p.tasindi ? [el('small', 'Son yayınlanan kadro. R4 değiştirince burada yenilenir.', 'tasindi')] : []), ...(ms ? [el('p', ms)] : []), takvimDugme({ad: OLAYLAR[p.olay].ad + (p.lejyonlar.length > 1 ? ` ${planLejyon + 1}. ${DILIM(p.olay)}` : ''), utc: lz, aciklama: ms || ''})); say(); kat.replaceChildren(katilimKutu(p, ara, planLejyon));
     lejSekme.replaceChildren(...p.lejyonlar.map((_, i) => { const b = el('button', `${i + 1}. ${DILIM(p.olay)}`, i === planLejyon ? 'secili' : ''); b.onclick = () => { planLejyon = i; lejyonCiz(); }; return b; }));
     haritaCiz(harita, p.bolgeler.filter(b => !lj.kapali?.includes(b.id)), id => lj.binalar[id] || [], p.arka);
     liste.replaceChildren(...p.bolgeler.filter(b => !b.gorev && lj.binalar[b.id]?.length).map(b => kart(b.ad, lj.binalar[b.id].join('\n'))), ...(lj.yedek.length ? [kart('Yedekler', lj.yedek.join('\n'))] : []));
@@ -169,7 +169,7 @@ async function planlariCiz() {
     const q = ara.value.trim().toLocaleLowerCase('tr'), bulunan = [];
     // ad bütün ittifakların planlarında aranır
     if (q.length > 1) l.forEach(pl => pl.lejyonlar.forEach((lj, i) => {
-      const yaz = (ad, yer, gorev) => { if (ad.toLocaleLowerCase('tr').includes(q)) bulunan.push(`${ad.replace('★', '')}: ${ad.startsWith('★') ? 'RALLİ LİDERİ, ' : ''}${yer} (${adi(pl)}${pl.lejyonlar.length > 1 ? `, ${i + 1}. ${DILIM(pl.olay).toLocaleLowerCase('tr')}` : ''}, ${new Date(lejZaman(pl, i)).toLocaleString(dil, {weekday: 'short', hour: '2-digit', minute: '2-digit'})})` + (gorev || []).map((g, n) => `\n   ${n + 1}. aşama: ${g}`).join('')); };
+      const yaz = (ad, yer, gorev) => { if (ad.toLocaleLowerCase('tr').includes(q)) bulunan.push(`${ad.replace('★', '')}: ${ad.startsWith('★') ? 'RALLİ LİDERİ, ' : ''}${yer} (${adi(pl)}${pl.lejyonlar.length > 1 ? `, ${i + 1}. ${DILIM(pl.olay).toLocaleLowerCase('tr')}` : ''}, ${SAAT.metin(lejZaman(pl, i), {weekday: 'short'}, ' / ')})` + (gorev || []).map((g, n) => `\n   ${n + 1}. aşama: ${g}`).join('')); };
       for (const b of pl.bolgeler) (lj.binalar[b.id] || []).forEach(ad => yaz(ad, b.ad, b.gorev));
       lj.yedek.forEach(ad => yaz(ad, 'Yedek'));
     }));
@@ -183,7 +183,7 @@ async function planlariCiz() {
 }
 /* Bütün etkinlikler ve lejyonların saatleri; kadrosu yayınlanmamış olan da görünür */
 function planOzeti(l, secim) {
-  const k = el('div', null, 'planozet'), kisaZ = z => new Date(z).toLocaleString(dil, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  const k = el('div', null, 'planozet'), kisaZ = z => SAAT.metin(z, {weekday: 'short', day: 'numeric', month: 'short'}, ' / ');
   for (const [id, o] of Object.entries(OLAYLAR)) {
     const p = l.find(x => x.itt === secim && x.olay === id), b = el('button', null, planSecili === (p ? p.anahtar : 'bos|' + id) ? 'secili' : ''), y = el('span');
     const tk = sonTakvim.filter(x => String(x.ad).startsWith(o.ad)), sat = p ? p.lejyonlar.map((_, i) => [p.lejyonlar.length > 1 ? `${i + 1}. ${DILIM(id)}` : '', lejZaman(p, i)]) : tk.map(x => [/(\d)\. (Lejyon|Tuzak)/.exec(x.ad)?.[0] || String(x.ad).slice(o.ad.length).trim(), x.utc]);
@@ -308,11 +308,11 @@ function pencere(baslik, icerik, kopya, adres) {
   g.append(...[icerik].flat()); p.append(u, g); return p;
 }
 function etkinlikSatiri(x) {
-  const z = new Date(x.utc), r = el('article', null, 'etkinlik');
+  const z = SAAT.kay(x.utc), r = el('article', null, 'etkinlik');
   const tarih = el('div', null, 'tarih'); tarih.append(el('b', z.getDate()), el('span', z.toLocaleString(dil, {month: 'short'})));
   const orta = el('div', null, 'orta');
-  orta.append(el('b', x.ad), el('span', `${z.toLocaleTimeString(dil, {hour: '2-digit', minute: '2-digit'})}`));
-  const s = el('div', null, 'sayac'); s.dataset.z = +z;
+  orta.append(el('b', x.ad), SAAT.koy(el('span'), x.utc, {weekday: 'long'}));
+  const s = el('div', null, 'sayac'); s.dataset.z = +new Date(x.utc);
   const d = el('button', t('kopyala'), 'ince'); d.onclick = () => kopyala(`${x.ad}: ${x.utc.slice(0, 16).replace('T', ' ')} UTC`);
   if (x.aciklama) orta.append(el('span', x.aciklama, 'talimat'));
   orta.append(takvimDugme(x)); r.append(tarih, orta, s, d); return r;
@@ -362,7 +362,6 @@ function etkinlikResmi(ad) {
   const i = el('img'); i.alt = ''; i.loading = 'lazy';
   i.src = RESIM + 'events/' + (ETKINLIK_RESMI[ad] || ETKINLIK_RESMI[Object.keys(ETKINLIK_RESMI).find(k => ad.startsWith(k))] || 'tundra-games') + '.png'; i.onerror = () => i.remove(); return i;
 }
-const saatYaz = z => z.toISOString().slice(11, 16);
 function baslik(metin, adres, adresMetni) {
   const h = el('h2', metin);
   if (adres) { const a = el('a', adresMetni || t('tumu')); a.href = adres; h.append(a); }
@@ -370,22 +369,21 @@ function baslik(metin, adres, adresMetni) {
 }
 /* Önümüzdeki 7 gün; "kaç günde bir" tekrarları da sayılır */
 function haftaCiz(etkinlikler) {
-  const bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+  const bugun = SAAT.kay(Date.now()); bugun.setHours(0, 0, 0, 0);   // günler, seçilen saate göre bölünür
   const izgara = el('div', null, 'hafta');
   for (let g = 0; g < 7; g++) {
     const bas = new Date(bugun); bas.setDate(bas.getDate() + g);
     const son = new Date(bas); son.setDate(son.getDate() + 1);
     const gunun = [];
     for (const x of etkinlikler) {
-      let z = +new Date(x.utc); const ara = +x.tekrar * 864e5;
-      if (ara > 0 && z < +bas) z += Math.ceil((+bas - z) / ara) * ara;
-      if (z >= +bas && z < +son) gunun.push({ad: x.ad, z: new Date(z)});
+      const ilk = +new Date(x.utc), ara = +x.tekrar * 864e5, n = ara > 0 ? Math.max(0, Math.floor((+bas - ilk) / ara) - 1) : 0;
+      for (let i = n; i <= n + (ara > 0 ? Math.ceil(3 * 864e5 / ara) + 2 : 0); i++) { const z = ilk + i * (ara || 0), g2 = +SAAT.kay(z); if (g2 >= +bas && g2 < +son) gunun.push({ad: x.ad, z}); }
     }
     gunun.sort((a, b) => a.z - b.z);
     const k = el('div', null, 'gun' + (g ? '' : ' bugun'));
     k.append(el('small', bas.toLocaleDateString(dil, {weekday: 'short'})), el('b', bas.getDate()));
     const l = el('div', null, 'gunluk');
-    l.append(...gunun.map(x => { const d = el('div'); d.append(etkinlikResmi(x.ad), el('span', x.ad), el('u', saatYaz(x.z))); return d; }));
+    l.append(...gunun.map(x => { const d = el('div'); d.append(etkinlikResmi(x.ad), el('span', x.ad), SAAT.koy(el('u'), x.z)); return d; }));
     if (!gunun.length) l.append(el('i', t('bosgun')));
     k.append(l); izgara.append(k);
   }
@@ -396,7 +394,8 @@ function anaSayfa(etkinlikler = [], kodlar = []) {
   document.querySelectorAll('img[data-r]').forEach(i => i.src = RESIM + i.dataset.r);
   const gelecek = etkinlikler.filter(x => new Date(x.utc) > Date.now()), ilk = gelecek[0];
   $('#sonrakiAd').textContent = ilk ? ilk.ad : t('tarihyok');
-  $('#sonrakiZaman').textContent = ilk ? new Date(ilk.utc).toLocaleString(dil, {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) : '';
+  if (ilk) SAAT.koy($('#sonrakiZaman'), ilk.utc, {weekday: 'long', day: 'numeric', month: 'long'}); else $('#sonrakiZaman').textContent = '';
+  $('#saatSec').dataset.bos = ilk ? '' : '1'; SAAT.ciz();
   const s = $('#sonrakiSayac'); s.textContent = ''; delete s.dataset.z; s.hidden = !ilk;
   if (ilk) s.dataset.z = +new Date(ilk.utc);
   const k = $('#saatKopya'); k.hidden = !ilk; $('#takvimGit').hidden = !!ilk;
@@ -407,7 +406,7 @@ function anaSayfa(etkinlikler = [], kodlar = []) {
   const liste = el('ul', null, 'satirlar');
   liste.append(...gelecek.slice(1, 4).map(x => {
     const li = el('li'), d = el('div'), z = new Date(x.utc), sayac = el('u', null, 'sayac');
-    d.append(el('b', x.ad), el('span', z.toLocaleString(dil, {weekday: 'long', hour: '2-digit', minute: '2-digit'})));
+    d.append(el('b', x.ad), SAAT.koy(el('span'), x.utc, {weekday: 'long'}));
     sayac.dataset.z = +z; li.append(etkinlikResmi(x.ad), d, sayac); return li;
   }));
   yak.replaceChildren(baslik(t('yaklasan'), '#etkinlik'), liste.childElementCount ? liste : el('p', t('bos'), 'bosyazi'));
@@ -694,7 +693,8 @@ async function basla() {
   $('#menu').onclick = () => $('#menu').classList.remove('acik');
   const degisti = async () => { await ciz(); document.querySelectorAll('iframe').forEach(gonder); };
   $('#dil').onchange = async e => { await dilAyarla(e.target.value); degisti(); };
-  $('#ittifak').onchange = e => { ittifak = e.target.value; hafiza.yaz('ittifak', ittifak); degisti(); };
+  $('#ittifak').onchange = e => { ittifak = e.target.value; hafiza.yaz('ittifak', ittifak); planSecili = ''; planLejyon = 0; $('#anaPlan').hidden = true; degisti(); };
+  addEventListener('saatsecimi', degisti);
   await ciz(); setInterval(say, 1000); await araclar();
   await ozelSayfalar(); if (location.hash.startsWith('#s-')) sayfaGoster();
 }

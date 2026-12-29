@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<script src="utc.js?v=44"></script>
+<script src="utc.js?v=46"></script><script src="yerel-saat.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Whiteout Survival eyalet portalı: etkinlik saatleri, hediye kodları, NAP ve etkinlik planı">
@@ -11,23 +11,23 @@
 <meta property="og:url" content="https://ashfamilyunited.github.io/1/">
 <title>ASH FamilyUnited · State 3104</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=44"><link rel="stylesheet" href="uyelik.css?v=47">
+<link rel="stylesheet" href="style.css?v=46"><link rel="stylesheet" href="uyelik.css?v=47">
 <script src="resimler.js?v=44"></script>
 <script src="harita.js?v=44" defer></script>
 <script src="tesis.js?v=44" defer></script>
 <script src="bilgi.js?v=44" defer></script>
-<script src="script.js?v=45" defer></script>
-<script src="bugun.js?v=44" defer></script>
-<script src="uye-ortak.js?v=47" defer></script>
+<script src="script.js?v=46" defer></script>
+<script src="bugun.js?v=46" defer></script>
+<script src="uye-ortak.js?v=48" defer></script>
 <script src="uyelik.js?v=47" defer></script>
 <script src="ekduzen.js?v=47" defer></script>
 <script src="canli.js?v=44" defer></script>
 <script src="yz.js?v=44" defer></script>
 <script src="duzen.js?v=47" defer></script>
-<script src="yerlesim.js?v=2" defer></script>
-<script src="ceviri-ek.js?v=44"></script><script src="ceviri-uye.js?v=47"></script><script src="ceviri.js?v=48"></script>
+<script src="yerlesim.js?v=3" defer></script>
+<script src="ceviri-ek.js?v=46"></script><script src="ceviri-uye.js?v=47"></script><script src="ceviri.js?v=48"></script>
 <script src="sor-dil.js?v=44" defer></script>
-<script src="sor.js?v=44" defer></script>
+<script src="sor.js?v=46" defer></script>
 </head>
 <body class="portal">
 <div id="duyuru" hidden></div>
@@ -61,7 +61,7 @@
  <section id="ana">
   <div class="anagrid">
    <div class="vitrin">
-    <div class="yazi"><p data-i18n="sonraki"></p><h1 id="sonrakiAd"></h1><p id="sonrakiZaman"></p>
+    <div class="yazi"><p data-i18n="sonraki"></p><h1 id="sonrakiAd"></h1><p id="sonrakiZaman"></p><div id="saatSec" class="saatsec" hidden></div>
      <div class="sayac bloklu" id="sonrakiSayac"></div>
      <div class="vdugme"><a class="dugme ana" href="#plan" data-i18n="gorevim"></a><a class="dugme" href="#bugun">Bugün ne yapmalıyım</a><button class="dugme" id="saatKopya" data-i18n="saatkopya" hidden></button><a class="dugme" id="takvimGit" href="#etkinlik" data-i18n="takvim"></a></div></div>
     <img class="firin" alt="" src="https://cdn.jsdelivr.net/gh/chiefpansancolt/whiteout-survival-data@7358aa30ab22aa389da0821150a3a1c944567870/images/buildings/Furnace.png">
@@ -84,7 +84,7 @@
  <section id="bugun"><h2>Bugün ne yapmalıyım</h2><p class="sayfaalt" id="bugunTarih"></p><div></div></section>
  <section id="profil"><h2>Profilim</h2><p class="sayfaalt">Bir kez yaz, hesaplayıcılar ve günlük liste kendiliğinden dolsun. Bilgilerin yalnızca bu cihazda kalır.</p><div></div></section>
  <section id="plan"><h2>Etkinlik planı</h2><p class="sayfaalt">Yayınlanan etkinlik planını aç, oyundaki adını yazıp görevini bul.</p><div></div></section>
- <section id="etkinlik"><h2 data-i18n="etkinlik"></h2><p class="sayfaalt">Kayıtlı tarihler üstte, oyundaki tüm etkinlikler altta.</p><div class="izgara"></div><div id="katalog"></div></section>
+ <section id="etkinlik"><h2 data-i18n="etkinlik"></h2><p class="sayfaalt">Kayıtlı tarihler üstte, oyundaki tüm etkinlikler altta.</p><div id="saatSecEtk" class="saatsec" hidden></div><div class="izgara"></div><div id="katalog"></div></section>
  <section id="rehber"><h2 data-i18n="rehber"></h2><p class="sayfaalt">Savaşlarda neyin ne işe yaradığını buradan öğren.</p><div class="izgara"></div></section>
  <section id="kod"><h2 data-i18n="kod"></h2><p class="sayfaalt">Kodu kopyala, oyunda kullan.</p><div class="izgara"></div></section>
  <section id="nap"><h2 data-i18n="nap"></h2><p class="sayfaalt">Harita, 74 tesis, koruma süreleri ve haftalık savaşlar.</p><div class="izgara"></div></section>
