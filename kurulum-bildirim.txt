@@ -109,20 +109,24 @@ declare b public.bildirim;
 begin
   perform public.bildirim_kurucu(); perform public.bildirim_cevap();
   select * into b from public.bildirim where ittifak = p_itt;
-  return jsonb_build_object('anahtarVar', coalesce(b.anahtar, '') <> '', 'grup', coalesce(b.grup, ''), 'acik', coalesce(b.acik, false), 'dakika', coalesce(to_jsonb(b.dakika), '[10]'::jsonb),
+  return jsonb_build_object('ortakVar', exists (select 1 from public.bildirim o where o.ittifak <> p_itt and o.anahtar <> ''), 'anahtarVar', coalesce(b.anahtar, '') <> '', 'grup', coalesce(b.grup, ''), 'acik', coalesce(b.acik, false), 'dakika', coalesce(to_jsonb(b.dakika), '[10]'::jsonb),
     'secili', to_jsonb(b.secili), 'dil', coalesce(b.dil, 'tr'), 'ek', coalesce(b.ek, ''),
     'son', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'ad', h.ad, 'zaman', h.zaman, 'dk', h.dk, 'gonderim', h.gonderim, 'durum', h.durum, 'hata', h.hata) order by h.id desc)
       from (select * from public.bildirim_gecmis where ittifak = p_itt order by id desc limit 5) h), '[]'::jsonb));
 end $f$;
 
 create or replace function public.bildirim_kaydet(p_itt text, p_v jsonb) returns jsonb language plpgsql security definer set search_path = '' as $f$
-declare a text := btrim(coalesce(p_v ->> 'anahtar', ''));
+declare a text := btrim(coalesce(p_v ->> 'anahtar', '')); o text;
 begin
   perform public.bildirim_kurucu();
   if length(p_itt) not between 1 and 40 then raise exception 'İttifak yanlış'; end if;
   if a <> '' and a !~ '^\d{5,}:[A-Za-z0-9_-]{30,}$' then raise exception 'Anahtar yanlış görünüyor'; end if;
   if p_v ? 'sohbet' and (p_v ->> 'sohbet') !~ '^-?\d+$' then raise exception 'Grup yanlış'; end if;
   insert into public.bildirim (ittifak) values (p_itt) on conflict do nothing;
+  if a <> '' then   -- botun kodu yenilenince aynı botu kullanan bütün ittifaklarda yenilenir
+    select anahtar into o from public.bildirim where ittifak = p_itt;
+    update public.bildirim set anahtar = a where (o <> '' and anahtar = o) or split_part(anahtar, ':', 1) = split_part(a, ':', 1);
+  end if;
   update public.bildirim b set
     anahtar = case when a <> '' then a else b.anahtar end,
     sohbet = coalesce(p_v ->> 'sohbet', b.sohbet), grup = left(coalesce(p_v ->> 'grup', b.grup), 100),
@@ -131,6 +135,19 @@ begin
     secili = case when p_v ? 'secili' then case when jsonb_typeof(p_v -> 'secili') = 'array' then array(select jsonb_array_elements_text(p_v -> 'secili')) else null end else b.secili end,
     dil = coalesce(p_v ->> 'dil', b.dil), ek = left(coalesce(p_v ->> 'ek', b.ek), 300)
   where b.ittifak = p_itt;
+  return public.bildirim_oku(p_itt);
+end $f$;
+
+-- Başka ittifakta kayıtlı botu, zamanları ve dili bu ittifak için de kullanır. Grup ayrı seçilir, bildirim kapalı başlar.
+create or replace function public.bildirim_ortak(p_itt text) returns jsonb language plpgsql security definer set search_path = '' as $f$
+declare b public.bildirim;
+begin
+  perform public.bildirim_kurucu();
+  if length(p_itt) not between 1 and 40 then raise exception 'İttifak yanlış'; end if;
+  select * into b from public.bildirim where ittifak <> p_itt and anahtar <> '' order by acik desc, (ittifak = 'TUR') desc, ittifak limit 1;
+  if not found then raise exception 'Kayıtlı bot yok'; end if;
+  insert into public.bildirim (ittifak, anahtar, dakika, dil) values (p_itt, b.anahtar, b.dakika, b.dil)
+    on conflict (ittifak) do update set anahtar = excluded.anahtar, dakika = excluded.dakika, dil = excluded.dil, sohbet = '', grup = '', acik = false;
   return public.bildirim_oku(p_itt);
 end $f$;
 
@@ -153,7 +170,7 @@ begin
   if not found then return jsonb_build_object('durum', 'bekle'); end if;
   begin c := r.content::jsonb; exception when others then c := null; end;
   if r.status_code is distinct from 200 then return jsonb_build_object('durum', 'hata', 'kod', r.status_code, 'hata', coalesce(c ->> 'description', r.error_msg, 'Telegram cevap vermedi')); end if;
-  select jsonb_agg(jsonb_build_object('id', s.id, 'ad', s.ad)) into g from (
+  select jsonb_agg(jsonb_build_object('id', s.id, 'ad', s.ad, 'bagli', (select min(o.ittifak) from public.bildirim o where o.sohbet = s.id))) into g from (
     select distinct on (h ->> 'id') h ->> 'id' as id, coalesce(h ->> 'title', '') as ad
     from jsonb_array_elements(c -> 'result') u, lateral (select coalesce(u #> '{message,chat}', u #> '{my_chat_member,chat}', u #> '{channel_post,chat}', u #> '{edited_message,chat}') as h) q
     where h ->> 'type' in ('group', 'supergroup', 'channel')
@@ -173,8 +190,8 @@ begin
 end $f$;
 
 revoke all on function public.bildirim_kurucu(), public.bildirim_yolla(text, text, text, boolean), public.bildirim_yazi(text, timestamptz, int, text, text), public.bildirim_cevap(), public.bildirim_gonder(timestamptz),
-  public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) from public, anon, authenticated;
-grant execute on function public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) to authenticated;
+  public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_ortak(text), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) from public, anon, authenticated;
+grant execute on function public.bildirim_oku(text), public.bildirim_kaydet(text, jsonb), public.bildirim_ortak(text), public.bildirim_sil(text), public.bildirim_grup_ara(text), public.bildirim_grup_sonuc(bigint), public.bildirim_dene(text) to authenticated;
 
 select cron.schedule('bildirim-gonder', '* * * * *', 'select public.bildirim_gonder()');
 select cron.schedule('bildirim-temizle', '17 3 * * *', $t$delete from cron.job_run_details where end_time < now() - interval '3 days'; delete from public.bildirim_gecmis where gonderim < now() - interval '30 days'$t$);
